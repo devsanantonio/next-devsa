@@ -415,6 +415,14 @@ export function Footer({ communities }: { communities: CommunityLink[] }) {
                 Browse the directory
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
+              {/* the directory's other side: bring your group. Same words as /organizers and its share card */}
+              <Link
+                href="/organizers"
+                className="mt-2 flex w-fit items-center gap-1.5 text-[#ef426f] hover:text-[#fbbf24] text-[13px] font-medium leading-normal transition-colors"
+              >
+                Run a group? Your seat is open
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </motion.div>
         </div>

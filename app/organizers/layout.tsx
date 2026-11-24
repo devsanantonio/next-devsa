@@ -5,7 +5,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 
 const title = "Organizer Access"
 const description =
-  "One platform for everyone building San Antonio. Publish to the DEVSA community calendar, run your community page, and see who's coming — free for San Antonio tech communities."
+  "Your seat is open. Run a community group or a student org? Organizer access puts it on one calendar, one directory, one audience: post events with co-hosts, keep your group's page current, take RSVPs and open calls for speakers. Free for San Antonio tech communities."
 
 /**
  * noindex, but the share card still matters: this is the link an organizer
@@ -22,14 +22,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${title} | DEVSA`,
     description,
-    url: `${siteUrl}/signin`,
+    url: `${siteUrl}/organizers`,
     siteName: "DEVSA",
     images: [
       {
-        url: `${siteUrl}/api/og/signin`,
+        url: `${siteUrl}/api/og/organizers`,
         width: 1200,
         height: 630,
-        alt: "One platform for everyone building San Antonio — DEVSA organizer access",
+        alt: "Your seat is open. DEVSA organizer access",
         type: "image/png",
       },
     ],
@@ -40,11 +40,11 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${title} | DEVSA`,
     description,
-    images: [`${siteUrl}/api/og/signin`],
+    images: [`${siteUrl}/api/og/organizers`],
   },
 }
 
-export default function SignInLayout({
+export default function OrganizersLayout({
   children,
 }: {
   children: React.ReactNode

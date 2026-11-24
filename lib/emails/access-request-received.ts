@@ -6,7 +6,7 @@ interface AccessRequestReceivedEmailProps {
 }
 
 /**
- * Confirmation for an organizer access request from /signin. Says what was
+ * Confirmation for an organizer access request from /organizers. Says what was
  * asked for, what access gives, and what happens next.
  */
 export function AccessRequestReceivedEmail({ name, communityOrg }: AccessRequestReceivedEmailProps): string {

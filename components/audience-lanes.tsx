@@ -122,7 +122,7 @@ const lanes: Lane[] = [
     headlineTail: ".",
     body: "Get organizer access to the admin portal: publish to the community calendar, manage event registration, and export your RSVPs. Your group keeps its own name, its own people and its own data.",
     cta: "Start your group",
-    href: "/signin",
+    href: "/organizers",
     accent: "text-[#ff8200]",
     /* Re-cut from the camera original with headroom above the banner, and
        renamed because the file changed.

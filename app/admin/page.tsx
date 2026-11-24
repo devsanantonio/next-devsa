@@ -2377,7 +2377,7 @@ export default function AdminPage() {
                 <p className="mt-5 text-center text-[13px] leading-relaxed text-neutral-500">
                   Organize a community and need access?{" "}
                   <Link
-                    href="/signin"
+                    href="/organizers"
                     className="font-medium text-[#ef426f] transition-colors hover:text-[#ff7096]"
                   >
                     Request it here

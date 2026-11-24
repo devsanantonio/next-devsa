@@ -70,7 +70,7 @@ ${byTopic.map(([topic, groups]) => `- **${topic}**: ${groups.map((g) => `[${g.na
 
 - **Builders and career changers**: find the groups and events in your field.
 - **Students and parents**: student groups such as ACM UTSA and UTSA CyberJedis are in the directory, alongside youth and workforce programs among DEVSA's partners.
-- **Community organizers**: publish events to the calendar and run a page in the directory (organizer access: ${SITE}/signin).
+- **Community organizers**: publish events to the calendar and run a page in the directory (organizer access: ${SITE}/organizers).
 - **Employers, partners and sponsors**: reach the engineers, analysts, designers and students doing the work, not only the executives.
 - **Funders and the public sector**: DEVSA is community infrastructure for the city's learners and builders, shared and public.`)
 

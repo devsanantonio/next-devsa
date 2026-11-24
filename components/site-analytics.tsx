@@ -18,7 +18,7 @@ import { Analytics } from "@vercel/analytics/next"
  * Returning null drops the event before it is sent. Staff are not anonymous to
  * Vercel either way; they just stop being in the numbers.
  */
-const PRIVATE_PREFIXES = ["/admin", "/signin"]
+const PRIVATE_PREFIXES = ["/admin", "/organizers"]
 
 /**
  * The event `url` is normally absolute, but a base keeps this from throwing if

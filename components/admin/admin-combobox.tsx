@@ -24,7 +24,7 @@ export interface AdminComboboxOption {
  *
  * `variant="dark"` (the default) is the admin portal's neutral-800 surface.
  * `variant="light"` is the same control on a white page — used by the public
- * /signin access request form, which is why this lives on more than the admin
+ * /organizers access request form, which is why this lives on more than the admin
  * routes despite the name.
  *
  * Keyboard: ArrowUp/Down to move, Enter/Space to select, Escape to close.

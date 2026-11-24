@@ -102,6 +102,10 @@ const nextConfig: NextConfig = {
       // /buildingtogether#donate can't be read off a TV. Not permanent, so a
       // /donate page could replace it later without browsers holding the hop.
       { source: "/donate", destination: "/buildingtogether#donate", permanent: false },
+      // The organizer access page was /signin, but it never signed anyone in (that's /admin): it's the
+      // request form. /signin is printed on both DEVSA TV episodes' closing slides, aired Dec 2026 and
+      // Jan 2027, and in old emails and posts, so it redirects for good.
+      { source: "/signin", destination: "/organizers", permanent: true },
       // The Get Involved form's short link, on every spotlight end card and the
       // YouTube channel. It was a page that called permanentRedirect(), which
       // fires after streaming has begun and so lands as a client-side

@@ -689,7 +689,7 @@ function OpenCalendarBand({
       icon: <Plus className="h-5 w-5" />,
       title: "Run a group? Publish once.",
       body: "Live the moment you save, with a poster sized for socials.",
-      act: <Link href="/signin" className={action}>Add your event {arrow}</Link>,
+      act: <Link href="/organizers" className={action}>Add your event {arrow}</Link>,
     },
   ]
 
@@ -1109,7 +1109,7 @@ export function CommunityEventsSection({
                 Subscribe to the calendar
               </button>
               <Link
-                href="/signin"
+                href="/organizers"
                 className="group inline-flex items-center gap-1.5 text-sm font-medium text-white/70 underline underline-offset-4 decoration-white/30 transition-colors hover:text-white hover:decoration-white/60"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -1300,7 +1300,7 @@ export function CommunityEventsSection({
                         Subscribe
                       </button>
                       <Link
-                        href="/signin"
+                        href="/organizers"
                         className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-[13px] font-medium text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50"
                       >
                         <Plus className="h-3.5 w-3.5" />
