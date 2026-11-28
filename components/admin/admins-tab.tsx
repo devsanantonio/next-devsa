@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Edit, Plus, Trash2 } from "lucide-react"
+import { Edit, Plus, Trash2, UserRound } from "lucide-react"
 import {
   TabHeader,
   DataTable,
@@ -31,6 +31,11 @@ import { AdminCombobox } from "@/components/admin/admin-combobox"
  * first recorded on 2026-10-12, when the portal moved to Firebase sign-in; no
  * record exists before that, so an empty value means "not since then", not
  * "never".
+ *
+ * "Profile" fills in someone's name, role and directory listing for them: most
+ * organizers never opened their own profile, so they had no name and weren't in the
+ * organizer directory. A missing name is suggested from their access request. Same
+ * rules as Edit (the server checks them again), and every save is in the Activity tab.
  */
 
 export interface AdminRow {
@@ -43,6 +48,11 @@ export interface AdminRow {
   organizerOf?: string[] | null
   firstName?: string
   lastName?: string
+  title?: string | null
+  contactEmail?: string | null
+  linkedin?: string | null
+  gradTerm?: string | null
+  inDirectory?: boolean
 }
 
 const sortBySignIn = (list: AdminRow[]) =>
@@ -64,6 +74,7 @@ export function AdminsTab({
   adminFetch,
   onChanged,
   onError,
+  requestNames = {},
 }: {
   admins: AdminRow[]
   /** Open with the add form showing: the Overview's "Add an organizer". */
@@ -76,6 +87,8 @@ export function AdminsTab({
   /** Re-read the dashboard's data after a change. */
   onChanged: () => Promise<void> | void
   onError: (message: string) => void
+  /** email -> the name they gave on their access request, to suggest when a profile has none */
+  requestNames?: Record<string, string>
 }) {
   const [open, setOpen] = useState(autoOpen)
   useEffect(() => {
@@ -94,6 +107,44 @@ export function AdminsTab({
   const [saving, setSaving] = useState(false)
 
   const nameOf = (id: string) => communities.find((c) => c.id === id)?.name || id
+
+  // The profile drawer: someone else's name, role and directory listing
+  const [profileFor, setProfileFor] = useState<AdminRow | null>(null)
+  const [pf, setPf] = useState({ firstName: "", lastName: "", title: "", contactEmail: "", linkedin: "", inDirectory: true })
+  const [savingProfile, setSavingProfile] = useState(false)
+  const nameOfPerson = (a: AdminRow) => [a.firstName, a.lastName].filter(Boolean).join(" ").trim()
+  const startProfile = (admin: AdminRow) => {
+    let firstName = admin.firstName || "", lastName = admin.lastName || ""
+    if (!firstName && !lastName && requestNames[admin.email]) {
+      const [f, ...rest] = requestNames[admin.email].trim().split(/\s+/)
+      firstName = f; lastName = rest.join(" ")
+    }
+    setPf({ firstName, lastName, title: admin.title || "", contactEmail: admin.contactEmail || "", linkedin: admin.linkedin || "", inDirectory: admin.inDirectory !== false })
+    setProfileFor(admin)
+  }
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!profileFor) return
+    setSavingProfile(true)
+    try {
+      const res = await adminFetch("/api/admin/auth", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetEmail: profileFor.email, ...pf }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        onError(data.error || "Couldn't save the profile")
+        return
+      }
+      setProfileFor(null)
+      await onChanged()
+    } catch {
+      onError("Couldn't save the profile")
+    } finally {
+      setSavingProfile(false)
+    }
+  }
 
   const close = () => {
     setOpen(false)
@@ -199,8 +250,8 @@ export function AdminsTab({
               <Tr key={admin.id}>
                 <Td>
                   <PrimaryCell
-                    title={admin.email}
-                    sub={isProtectedAdmin(admin.email) ? "Site owner · can't be removed" : admin.email === myEmail ? "You" : undefined}
+                    title={nameOfPerson(admin) || admin.email}
+                    sub={[nameOfPerson(admin) ? admin.email : null, isProtectedAdmin(admin.email) ? "Site owner · can't be removed" : admin.email === myEmail ? "You" : null, admin.inDirectory ? null : "Not in the directory"].filter(Boolean).join(" · ") || undefined}
                   />
                 </Td>
                 <Td>
@@ -237,6 +288,11 @@ export function AdminsTab({
                 <Td align="right">
                   {/* Never the site's owner; an admin only for the owner; never yourself to remove. */}
                   <RowActions>
+                    {canChange(admin) && admin.email !== myEmail && (
+                      <RowAction onClick={() => startProfile(admin)} icon={<UserRound className="h-4 w-4" />}>
+                        Profile
+                      </RowAction>
+                    )}
                     {canChange(admin) && (
                       <RowAction onClick={() => startEdit(admin)} icon={<Edit className="h-4 w-4" />}>
                         Edit
@@ -308,6 +364,58 @@ export function AdminsTab({
             </button>
           </div>
         </form>
+      </SlideDrawer>
+
+      <SlideDrawer open={!!profileFor} onClose={() => setProfileFor(null)} title="Edit profile">
+        {profileFor && (
+          <form onSubmit={saveProfile} className="space-y-5">
+            <p className="text-sm text-neutral-400">
+              For <span className="text-white">{profileFor.email}</span>
+              {profileFor.role === "organizer" && profileFor.communityId ? <> · {nameOf(profileFor.communityId)}</> : null}.
+              They can change any of this themselves from their own profile.
+            </p>
+            {!profileFor.firstName && !profileFor.lastName && requestNames[profileFor.email] && (
+              <p className="rounded-lg border border-neutral-700 bg-neutral-800/50 px-3 py-2 text-xs text-neutral-300">Name filled in from their access request. Check it before saving.</p>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="pf-first" className="mb-2 block text-sm font-semibold text-neutral-300">First name</label>
+                <input id="pf-first" type="text" maxLength={60} value={pf.firstName} onChange={(e) => setPf({ ...pf, firstName: e.target.value })} className={field} />
+              </div>
+              <div>
+                <label htmlFor="pf-last" className="mb-2 block text-sm font-semibold text-neutral-300">Last name</label>
+                <input id="pf-last" type="text" maxLength={60} value={pf.lastName} onChange={(e) => setPf({ ...pf, lastName: e.target.value })} className={field} />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="pf-title" className="mb-2 block text-sm font-semibold text-neutral-300">Their role in the group</label>
+              <input id="pf-title" type="text" maxLength={60} value={pf.title} onChange={(e) => setPf({ ...pf, title: e.target.value })} placeholder="Organizer, President, Co-lead" className={field} />
+            </div>
+            <div>
+              <label htmlFor="pf-email" className="mb-2 block text-sm font-semibold text-neutral-300">Contact email</label>
+              <input id="pf-email" type="email" value={pf.contactEmail} onChange={(e) => setPf({ ...pf, contactEmail: e.target.value })} placeholder={profileFor.email} className={field} />
+            </div>
+            <div>
+              <label htmlFor="pf-linkedin" className="mb-2 block text-sm font-semibold text-neutral-300">LinkedIn</label>
+              <input id="pf-linkedin" type="text" inputMode="url" value={pf.linkedin} onChange={(e) => setPf({ ...pf, linkedin: e.target.value })} placeholder="linkedin.com/in/theirname" className={field} />
+            </div>
+            <label className="flex items-start gap-3 rounded-xl border border-neutral-700 bg-neutral-800/50 p-4">
+              <input type="checkbox" checked={pf.inDirectory} onChange={(e) => setPf({ ...pf, inDirectory: e.target.checked })} className="mt-1 h-4 w-4 accent-[#ef426f]" />
+              <span>
+                <span className="block text-sm font-semibold text-white">Show them in the organizer directory</span>
+                <span className="mt-1 block text-xs text-neutral-400">Other organizers in the portal see their name, role, email and LinkedIn. Never on the public site.</span>
+              </span>
+            </label>
+            <div className="flex gap-3 pt-4">
+              <button type="button" onClick={() => setProfileFor(null)} className="flex-1 rounded-xl border border-neutral-700 px-4 py-3 text-sm font-semibold text-neutral-300 transition-colors hover:bg-neutral-800">
+                Cancel
+              </button>
+              <button type="submit" disabled={savingProfile} className="flex-1 rounded-xl bg-[#ef426f] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d63760] disabled:opacity-50">
+                Save profile
+              </button>
+            </div>
+          </form>
+        )}
       </SlideDrawer>
     </div>
   )

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifiedEmail } from '@/lib/admin-auth';
-import { logActivity } from '@/lib/activity-log';
+import { logActivity, diffFields } from '@/lib/activity-log';
 import { getDb, COLLECTIONS, type ApprovedAdmin, type AccessRequest } from '@/lib/firebase-admin';
 import { isProtectedAdmin } from '@/lib/protected-admins';
 import { resend, EMAIL_FROM, EMAIL_REPLY_TO, isResendConfigured } from '@/lib/resend';
@@ -185,7 +185,10 @@ export async function POST(request: NextRequest) {
     if (!existingQuery.empty) {
       // Update existing
       const was = existingQuery.docs[0].data() as ApprovedAdmin;
+      // No name yet: take it from their access request, as a new approval does.
+      const requestedName = !was.firstName && !was.lastName ? await nameFromRequest(db, normalizedEmail) : null;
       await existingQuery.docs[0].ref.update({
+        ...(requestedName ? { firstName: requestedName.firstName, lastName: requestedName.lastName } : {}),
         role,
         communityId: communityId ?? null,
         ...(role === 'organizer' ? { organizerOf: null } : organizerOf ? { organizerOf } : {}),
@@ -212,7 +215,10 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Create new approved admin (filter out undefined values for Firestore)
+    // Create new approved admin (filter out undefined values for Firestore). Their name
+    // comes from their access request, which requires one, so they don't start as a blank
+    // profile: the organizer directory and Manage Admins show a name from day one.
+    const requested = await nameFromRequest(db, normalizedEmail);
     const approvedAdmin: ApprovedAdmin = {
       email: normalizedEmail,
       approvedAt: new Date(),
@@ -220,6 +226,7 @@ export async function POST(request: NextRequest) {
       role,
       ...(communityId && { communityId }),
       ...(organizerOf && organizerOf.length ? { organizerOf } : {}),
+      ...(requested ? { firstName: requested.firstName, lastName: requested.lastName } : {}),
     };
 
     const added = await db.collection(COLLECTIONS.APPROVED_ADMINS).add(approvedAdmin);
@@ -356,11 +363,29 @@ export async function DELETE(request: NextRequest) {
   }
 }
 
-// Update admin profile: name and photo, and the organizer directory fields
+/**
+ * The name someone gave on their access request, split into first and last ("Ednalyn De Dios" ->
+ * Ednalyn, De Dios), or null if they never filed one. The most recent request wins.
+ */
+async function nameFromRequest(db: FirebaseFirestore.Firestore, email: string): Promise<{ firstName: string; lastName: string } | null> {
+  const snap = await db.collection(COLLECTIONS.ACCESS_REQUESTS).where('email', '==', email).get();
+  const latest = snap.docs.map((d) => d.data() as AccessRequest)
+    .sort((a, b) => String((b.submittedAt as unknown as { toDate?: () => Date })?.toDate?.()?.toISOString() ?? b.submittedAt).localeCompare(String((a.submittedAt as unknown as { toDate?: () => Date })?.toDate?.()?.toISOString() ?? a.submittedAt)))[0];
+  const name = cleanText(latest?.name, 120);
+  if (!name) return null;
+  const [first, ...rest] = name.split(/\s+/);
+  return { firstName: first.slice(0, 60), lastName: rest.join(' ').slice(0, 60) };
+}
+
+// Update admin profile: name and photo, and the organizer directory fields.
+// Your own, or, for an admin, someone else's (`targetEmail`): the Manage Admins tab's
+// "Profile" action, so an admin can fill in an organizer who never did. The same rules
+// as Edit there: an admin can edit an organizer's profile, only the site's owner an
+// admin's, and nobody the owner's. Editing someone else's never confirms it for them
+// (profileConfirmedAt stays theirs to set) and goes in the activity log.
 export async function PATCH(request: NextRequest) {
   try {
     const body = await request.json();
-    // Your own profile only: the email is the signed-in one, not a field.
     const { firstName, lastName, profileImage, title, contactEmail, linkedin, gradTerm, inDirectory, organizerOf } = body;
     const email = await verifiedEmail(request);
 
@@ -372,7 +397,21 @@ export async function PATCH(request: NextRequest) {
     }
 
     const db = getDb();
-    const normalizedEmail = email.toLowerCase();
+    const callerEmail = email.toLowerCase();
+    const target = typeof body.targetEmail === 'string' && body.targetEmail.trim() ? body.targetEmail.trim().toLowerCase() : callerEmail;
+    const forOther = target !== callerEmail;
+    const normalizedEmail = target;
+
+    if (forOther) {
+      const callerQuery = await db.collection(COLLECTIONS.APPROVED_ADMINS).where('email', '==', callerEmail).limit(1).get();
+      const callerRole = callerQuery.empty ? null : (callerQuery.docs[0].data() as ApprovedAdmin).role;
+      if (!callerRole || !isAdminRole(callerRole)) {
+        return NextResponse.json({ error: "Only admins can edit someone else's profile" }, { status: 403 });
+      }
+      if (isProtectedAdmin(target)) {
+        return NextResponse.json({ error: "The site owner's profile can't be changed" }, { status: 403 });
+      }
+    }
 
     // Find the admin record
     const adminQuery = await db
@@ -387,6 +426,9 @@ export async function PATCH(request: NextRequest) {
         { status: 404 }
       );
     }
+    if (forOther && isAdminRole((adminQuery.docs[0].data() as ApprovedAdmin).role) && !isProtectedAdmin(callerEmail)) {
+      return NextResponse.json({ error: "Only the site's owner can edit an admin's profile" }, { status: 403 });
+    }
 
     // Update profile fields
     const updateData: Partial<ApprovedAdmin> = {};
@@ -395,7 +437,7 @@ export async function PATCH(request: NextRequest) {
     // A photo is set only by uploading one (/api/upload, purpose=profile). Here it can
     // only be removed, so no other address can ever be stored as someone's photo.
     let removedPhoto: string | null = null;
-    if (profileImage === null || profileImage === '') {
+    if (!forOther && (profileImage === null || profileImage === '')) {
       const current = adminQuery.docs[0].data().profileImage;
       updateData.profileImage = null;
       if (isProfilePhotoUrl(current)) removedPhoto = current;
@@ -424,7 +466,7 @@ export async function PATCH(request: NextRequest) {
     // The groups an admin also runs. Admins only: an organizer's group is set by
     // whoever approved them, and isn't theirs to widen. Ids must be real groups.
     const me = adminQuery.docs[0].data() as ApprovedAdmin;
-    if (organizerOf !== undefined && isAdminRole(me.role)) {
+    if (!forOther && organizerOf !== undefined && isAdminRole(me.role)) {
       const wanted = Array.isArray(organizerOf)
         ? [...new Set(organizerOf.filter((id: unknown): id is string => typeof id === 'string' && id.length > 0))].slice(0, 10)
         : [];
@@ -433,9 +475,20 @@ export async function PATCH(request: NextRequest) {
     }
     // Any save is a confirmation that the profile is current; the directory shows its age.
     const touchesDirectory = [title, contactEmail, linkedin, gradTerm, inDirectory, firstName, lastName].some((v) => v !== undefined);
-    if (touchesDirectory) updateData.profileConfirmedAt = new Date();
+    if (touchesDirectory && !forOther) updateData.profileConfirmedAt = new Date();
 
     await adminQuery.docs[0].ref.update(updateData);
+    if (forOther) {
+      await logActivity({
+        actor: callerEmail,
+        action: 'updated',
+        kind: 'admin',
+        targetId: adminQuery.docs[0].id,
+        label: normalizedEmail,
+        changes: diffFields(me as unknown as Record<string, unknown>, updateData as Record<string, unknown>),
+        detail: 'profile',
+      });
+    }
     if (removedPhoto) {
       await del(removedPhoto).catch((err) => console.error('Removed profile photo not deleted:', err));
     }
@@ -446,7 +499,7 @@ export async function PATCH(request: NextRequest) {
       firstName: updateData.firstName ?? null,
       lastName: updateData.lastName ?? null,
       profileImage: updateData.profileImage === null ? null : undefined,
-      profileConfirmedAt: updateData.profileConfirmedAt?.toISOString() ?? null,
+      profileConfirmedAt: updateData.profileConfirmedAt?.toISOString() ?? (forOther ? me.profileConfirmedAt ?? null : null),
       groups: isAdminRole(me.role) ? groupsOf({ ...me, ...updateData }) : [],
     });
   } catch (error) {

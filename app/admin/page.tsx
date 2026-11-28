@@ -3758,6 +3758,7 @@ export default function AdminPage() {
               adminFetch={adminFetch}
               onChanged={() => fetchData(adminEmail, adminRole ?? undefined, adminCommunityId ?? undefined)}
               onError={setError}
+              requestNames={Object.fromEntries(accessRequests.filter((r) => r.name).map((r) => [r.email.toLowerCase(), r.name]))}
             />
           )}
 
