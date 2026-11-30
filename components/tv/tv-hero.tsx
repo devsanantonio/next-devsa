@@ -179,8 +179,8 @@ export function TvHero() {
           <div className="max-w-2xl">
             {/* No eyebrow: "Coming this December" repeated the facts row's last
                 entry, and the headline needs nothing over it. */}
-            <h1 className="text-balance font-sans text-5xl font-black leading-[0.95] tracking-[-0.02em] text-white md:text-6xl lg:text-7xl">
-              DEVSA is coming to <span className="font-light italic text-white/55">your</span> TV.
+            <h1 className="text-balance font-sans text-5xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-6xl lg:text-7xl">
+              DEVSA is coming to <span className="font-serif font-normal text-white/55">your</span> TV.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70 md:text-xl">
               <strong className="font-semibold text-white">From the meetup room to your living room.</strong> The
@@ -200,7 +200,7 @@ export function TvHero() {
                 />
                 ,
               </span>{" "}
-              San Antonio&apos;s public access channel, starting this December.
+              San Antonio&apos;s public access channel, twice a week starting this December.
             </p>
             <a
               href="https://www.youtube.com/@devsatx"

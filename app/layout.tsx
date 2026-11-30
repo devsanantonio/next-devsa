@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Oswald, Space_Grotesk } from "next/font/google"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
+import { GeistSerif } from "geist/font/serif/variable" // the plain variable face only, not the heart/square/triangle sets
 import {
   GeistPixelSquare,
   GeistPixelGrid,
@@ -71,6 +72,15 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
  */
 const SITE_DESCRIPTION =
   "San Antonio tech meetups, workshops and conferences in one calendar — Python, Linux, .NET, AI, agents, game dev, UX, design, data, security, AWS, Google."
+
+/**
+ * What a shared link says (November 2026). Search keeps the keyword title and description above, which name what
+ * people type; a link pasted into Discord or LinkedIn is read by a person who already has it, so it carries the
+ * homepage's own story instead: its hero line and the why, as the share card (/api/og/home) sets them.
+ */
+const SHARE_TITLE = "DEVSA — Where San Antonio Builds"
+const SHARE_DESCRIPTION =
+  "San Antonio never lacked builders. It lacked anything connecting them. DEVSA is that connection: every tech group's meetups, workshops and conferences on one channel."
 
 export const metadata: Metadata = {
   title: {
@@ -157,8 +167,8 @@ export const metadata: Metadata = {
      a client component and can't export metadata, needs none, because a page
      with no canonical is taken as canonical at its own address. */
   openGraph: {
-    title: "DEVSA — San Antonio Tech Meetups, Workshops and Conferences",
-    description: SITE_DESCRIPTION,
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     url: siteUrl,
     siteName: "DEVSA",
     images: [
@@ -166,7 +176,7 @@ export const metadata: Metadata = {
         url: `${siteUrl}/api/og/home`,
         width: 1200,
         height: 630,
-        alt: "DEVSA — the community calendar for San Antonio tech",
+        alt: "Where San Antonio builds: DEVSA, the connection between the city's tech groups",
         type: "image/png",
       },
     ],
@@ -175,8 +185,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "DEVSA — San Antonio Tech Meetups, Workshops and Conferences",
-    description: SITE_DESCRIPTION,
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     images: [`${siteUrl}/api/og/home`],
     creator: "@devsatx",
     site: "@devsatx",
@@ -226,7 +236,7 @@ export default async function RootLayout({
               // description above stays builder-first; this is what a
               // search engine or an assistant files DEVSA under.
               description:
-                "DEVSA is community infrastructure for San Antonio's learners and builders: the shared calendar, the public directory, the channel to follow and the rooms where they find each other.",
+                "DEVSA is community infrastructure for San Antonio's learners and builders: one channel for what's on, who's who and the rooms where they find each other, from the shared calendar and public directory to DEVSA TV and four conferences a year.",
               url: "https://www.devsa.community",
               logo: "https://devsa-assets.s3.us-east-2.amazonaws.com/devsa-logo.svg",
               // Incorporated March 2024 (it started as a Discord server in
@@ -306,9 +316,9 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className={`${GeistSans.variable} ${GeistMono.variable} ${GeistPixelSquare.variable} ${GeistPixelGrid.variable} ${GeistPixelCircle.variable} ${GeistPixelTriangle.variable} ${GeistPixelLine.variable} ${spaceGrotesk.variable} ${oswald.variable} antialiased`}>
+      <body className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerif.variable} ${GeistPixelSquare.variable} ${GeistPixelGrid.variable} ${GeistPixelCircle.variable} ${GeistPixelTriangle.variable} ${GeistPixelLine.variable} ${spaceGrotesk.variable} ${oswald.variable} antialiased`}>
         <Suspense fallback={<div>Loading...</div>}>
-          <LayoutChrome communities={communities}>{children}</LayoutChrome>
+          <LayoutChrome>{children}</LayoutChrome>
           <SiteAnalytics />
         </Suspense>
       </body>

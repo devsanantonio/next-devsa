@@ -255,7 +255,7 @@ export const conferences: Conference[] = [
     key: "pysanantonio",
     name: "PySanAntonio",
     blurb:
-      "The city's Python conference, back for a second year — an afternoon of learning, networking and community building.",
+      "The city's Python conference, back for a second year: an afternoon of learning, networking and community building.",
     status: "returning",
     lastRun: "October 2, 2026",
     venue: "Geekdom",

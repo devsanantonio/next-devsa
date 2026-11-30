@@ -6,7 +6,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 
 const TITLE = "DEVSA TV — Coming to TVSA This December"
 const SHORT =
-  "DEVSA programming is coming to TVSA, San Antonio's public access channel, this December: the groups, speakers and builders DEVSA connects, on Spectrum 20, Grande 19 and AT&T 99 and on DEVSA's YouTube. Air dates and times coming soon."
+  "DEVSA programming airs on TVSA, San Antonio's public access channel, twice a week from December: the groups, speakers and builders DEVSA connects, on Spectrum 20, Grande 19 and AT&T 99, with every episode premiering on DEVSA's YouTube. The first two episodes are recorded."
 
 /**
  * DEVSA TV: one page on its own route (not under /events). TVSA approved DEVSA
@@ -83,6 +83,10 @@ export default function TvPage() {
       />
       <main className="bg-[#161616]">
         <TvHero />
+        {/* Only the hero for now (Jesse, November 2026). The first session's two sections, "The First Two Episodes"
+            (Recorded at the TVSA studios) and "The First Session" (behind the scenes, with the thanks to TVSA and
+            the volunteers), are held back, not deleted: TvEpisodes and TvBehindTheScenes are still in
+            components/tv/tv-first-session.tsx. Put them back here to restore them. */}
       </main>
     </>
   )

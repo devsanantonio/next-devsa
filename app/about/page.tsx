@@ -7,17 +7,21 @@ import {
 } from "@/components/about/origin-story"
 import { MeetTheTeam } from "@/components/partners/meet-the-team"
 import { AboutDiscord } from "@/components/about/about-discord"
+import { WhatDevsaDoes } from "@/components/about/what-devsa-does"
+import { FounderQuote } from "@/components/about/founder-quote"
+import { AboutClose } from "@/components/about/about-close"
 import { listCommunities } from "@/lib/communities"
 import { listPartners } from "@/lib/partners"
 import { calendarRecord } from "@/lib/calendar-record"
 import { jsonLdScript } from "@/lib/json-ld"
+import { discordMembers } from "@/lib/discord-members"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
 // Leads with what DEVSA is (the phrase /about's hero and story introduce),
 // then what a funder checks: nonprofit status, since when, and who runs it.
 const SHORT =
-  "Community infrastructure for San Antonio's learners and builders: one calendar, one directory, one channel and a few rooms a year. A 501(c)(3) since 2024."
+  "Community infrastructure for San Antonio's learners and builders: the calendar, the directory, DEVSA TV and four conferences a year. A 501(c)(3) since 2024."
 
 export const metadata: Metadata = {
   title: "About DEVSA — For San Antonio's Learners and Builders",
@@ -66,10 +70,11 @@ export const metadata: Metadata = {
  * hardcoded.
  */
 export default async function AboutPage() {
-  const [communities, partners, record] = await Promise.all([
+  const [communities, partners, record, discord] = await Promise.all([
     listCommunities(),
     listPartners(),
     calendarRecord(),
+    discordMembers(),
   ])
 
   return (
@@ -106,10 +111,16 @@ export default async function AboutPage() {
           eventsSince2024={record?.since2024 ?? null}
         />
         <OriginProse communityCount={communities.length} />
-        {/* What the Discord it started as is now: the page "San Antonio tech Discord" can land on. */}
-        <AboutDiscord />
+        {/* The founder's one line and the recap video, moved from the homepage (November 2026). */}
+        <FounderQuote />
+        {/* The story ends on the connective tissue DEVSA added; this lists it, ranked. */}
+        <WhatDevsaDoes />
+        {/* What the Discord it started as is now, the page "San Antonio tech Discord" can land on, and every other channel DEVSA runs. */}
+        <AboutDiscord members={discord} />
         <MeetTheTeam />
         <TheRecord />
+        {/* The close: the story's answer, for everyone; the funder's asks stay in the record above. */}
+        <AboutClose />
       </main>
     </>
   )

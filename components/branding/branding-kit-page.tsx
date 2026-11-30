@@ -268,8 +268,8 @@ export function BrandingKitPage() {
           <h2 className="text-xl font-semibold text-white mb-4">About DEVSA</h2>
           <p className="text-neutral-400 text-sm leading-relaxed mb-3">
             DEVSA is a <span className="text-[#ef426f] font-medium">501(c)(3)</span> nonprofit that connects San Antonio&apos;s learners and
-            builders: one calendar, one public directory, one channel to follow, and one room a few times a year,
-            governed by a volunteer board. The groups that use it still run themselves.
+            builders through one channel: the community calendar, the public directory, DEVSA TV and the Discord,
+            and four conferences a year of its own, governed by a volunteer board. The groups that use it still run themselves.
           </p>
           <p className="text-neutral-400 text-sm leading-relaxed mb-6">
             Our tagline: <span className="text-white font-medium">&quot;Find Your People. Build Your Future.&quot;</span>

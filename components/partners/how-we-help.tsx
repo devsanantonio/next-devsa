@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 
 /**
  * How DEVSA actually helps a community group put something on.
@@ -92,171 +93,104 @@ const GIVE_A_LOT = {
      strip is ever wanted back. */
 } as const
 
-/** What DEVSA brought, in the order a group needs it. */
+/**
+ * What DEVSA brings, in the order a group needs it, one line each (rebuilt November 2026). They were three
+ * paragraphs; the long forms are kept in git. Two notes from them still hold: "the room" is the relationship with a
+ * partner that has one, not exclusivity (a group can book the Central Library itself), and "the builders" is access
+ * to a community, never an audience to sell to.
+ */
 const ROLES = [
+  { label: "The room", body: "From a partner DEVSA already works with, so the ask arrives warm." },
+  { label: "Someone who can teach", body: "From the people DEVSA knows across the groups.", link: { href: "/give-a-talk", text: "Give a talk" } },
   {
-    label: "The room",
-    /* Not "a venue no single community group could have booked on its own",
-       which this said and which is not true — the Central Library takes
-       bookings, and a group could make one. The real thing DEVSA brought is
-       the relationship: it already works with LaunchSA, so the ask arrived
-       warm and with a concept attached rather than cold from a stranger.
-       Overclaiming exclusivity made DEVSA sound like a gatekeeper, which is
-       the opposite of what this section is arguing. */
-    body: "From a partner DEVSA already works with. LaunchSA hosted the drive on the Central Library's first floor — the relationship was already built, so the ask was a warm conversation with a concept attached rather than a cold one.",
-  },
-  {
-    label: "The people who can teach",
-    body: "From the people DEVSA knows. learnOPENtech ran two and a half hours on Linux and open source, and handled the rebuilds and the certified drive erasure.",
-  },
-  {
-    label: "Access to a network",
-    body: "A community of builders — the active learners and the frontline people already working in the industries that drive this city, from student organizations through to working professionals. Not everyone is on Discord, or LinkedIn, or X. They come here.",
+    label: "The builders",
+    body: "The learners and the people working in the industries that drive this city, from student orgs to professionals.",
   },
 ] as const
 
+/**
+ * Three Things Every Room Needs (rebuilt November 2026, one screen from lg). It was titled "We Don't Run Your Event.
+ * We Make It Possible.", which repeated the hero one section up; the title now says what a group gets. It had two intro paragraphs, three role
+ * paragraphs, the Give-a-LOT lockup with its own paragraph, and the photograph beside all of it, which read as busy
+ * once the sections around it were simplified. The message and the photograph stay; the words are fewer:
+ *
+ *   left   the title, one line of premise, the three things as a numbered list, the organizer tools in one line
+ *   right  the photograph, with the worked example on it: the Give-a-LOT lockup and who did what
+ *
+ * Volunteering was pulled from this section earlier and stays out until there is somewhere for a reader to land and
+ * the partners' own words for what they want (see git history).
+ */
 export function HowWeHelp() {
   return (
-    <section className="w-full bg-neutral-950" data-bg-type="dark">
-      <div className="page-shell py-20 md:py-28">
-        {/* Building Together's own eyebrow, matching the hero above and
-            StayConnected below: sans, text-sm md:text-base, 0.2em. The mono
-            11px form this started as belongs to /events and the conference
-            pages. white/50 clears 4.5:1 on this ground; /40 does not. */}
-        <p className="text-sm md:text-base font-medium uppercase tracking-[0.2em] text-white/50">
-          How It Works
-        </p>
-        <h2 className="mt-4 max-w-3xl text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-black tracking-[-0.02em]">
-          We Don&apos;t Run Your Event.{" "}
-          <span className="font-light italic text-white/50">
-            We Make It Possible.
-          </span>
-        </h2>
-        <p className="mt-5 max-w-2xl text-lg md:text-xl font-light leading-[1.45] text-white/65">
-          Most groups here are specialty groups with their own people and their
-          own subject. They don&apos;t need running. They need a room, someone
-          who can teach, and a way to reach the builders who would want to be
-          there.
-        </p>
-
-        {/* Stretch, not center.
-
-            The gap this section had was ~245px of nothing above the first
-            role, because the figure column was far taller than the text one.
-            Centring only moved half of it to the top; the column still ended
-            early and still looked like something was missing.
-
-            Introducing the worked example in this column instead of under the
-            photograph fixes it properly: the reader meets the three roles,
-            then meets the activation where all three happened, and the
-            photograph opposite is what that looked like. The text column grows
-            by roughly the amount it was short, and the figure stretches to
-            match it, so there is no slack left to distribute. */}
-        <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-stretch lg:gap-16">
+    <section className="flex w-full flex-col justify-center bg-neutral-950 py-16 sm:py-20 lg:min-h-[calc(100svh-48px)] lg:py-8" data-bg-type="dark">
+      <div className="page-shell w-full">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <div>
-            <ul className="space-y-8">
-              {ROLES.map((role) => (
-                <li key={role.label} className="border-l-2 border-white/15 pl-5">
-                  <p className="font-sans text-base font-semibold text-white">
-                    {role.label}
-                  </p>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-white/55">
-                    {role.body}
-                  </p>
+            <h2 className="max-w-3xl text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-semibold tracking-[-0.03em]">
+              Three Things <span className="font-serif font-normal text-white/50">Every Room Needs</span>.
+            </h2>
+            <p className="mt-5 max-w-xl text-pretty text-lg font-light leading-[1.45] text-white/70">
+              Most groups here have their own people and their own subject. What they need is the room, someone to
+              teach and the people to fill it:
+            </p>
+
+            <ol className="mt-5 max-w-xl border-t border-white/10">
+              {ROLES.map((role, i) => (
+                <li key={role.label} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 border-b border-white/10 py-2.5">
+                  <span aria-hidden className="pt-0.5 text-sm font-semibold tabular-nums text-white/50">0{i + 1}</span>
+                  <span>
+                    <span className="block text-base font-semibold text-white md:text-lg">{role.label}</span>
+                    <span className="block text-sm leading-snug text-white/65">
+                      {role.body}
+                      {/* The speakers' way in (November 2026): "someone who can teach" had no link on this page. */}
+                      {"link" in role && role.link && (
+                        <>
+                          {" "}
+                          <Link href={role.link.href} className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                            {role.link.text}
+                          </Link>
+                        </>
+                      )}
+                    </span>
+                  </span>
                 </li>
               ))}
-            </ul>
+            </ol>
 
-          {/* Volunteering was here and has been pulled.
-          
-              The copy said Youth Code Jam "needs people who can teach kids to
-              code" and Project Quest "needs the ones already in them", under
-              "when a partner needs hands". Three problems, in rising order.
-          
-              It characterised two organizations' needs without either of them
-              saying so. Project Quest has run since 1992, describes itself as
-              "nationally-recognized" and as having "helped thousands find
-              amazing in-demand careers"; Youth Code Jam runs teacher
-              professional development and free community outreach. Neither
-              presents itself as short-handed, and publishing that they are —
-              with DEVSA as the one who supplies the hands — is not ours to say.
-          
-              It had no destination. /api/volunteers is an event-specific open
-              call (Access Granted's), not a route into partner programs.
-              There is no page, form or link for this, so a reader moved by it
-              had nowhere to go.
-          
-              And it did not read as an invitation. No heading, no action, no
-              link — ambiguous enough that it was unclear whether it was copy
-              for visitors at all.
-          
-              Volunteering is still a real gap and worth saying. Putting it back
-              needs two things first: somewhere for a reader to land, and the
-              partners' own words for what they actually want. */}
+            {/* What the organizer portal does, plainly: every one of these runs today. */}
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/65">
+              And for the night itself: RSVPs, a waitlist, check-in, a poster and a reminder the day before.{" "}
+              <Link href="/organizers" className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                For organizers
+              </Link>
+            </p>
+          </div>
 
-            {/* The worked example, introduced rather than captioned.
-
-                The lockup used to sit under the photograph in the opposite
-                column, where it was a credit on a picture. Here it is the
-                thing being introduced: the three roles above are the claim,
-                and this is the afternoon all three happened on. It also gives
-                this column the height it was missing.
-
-                It stays the partner's own hand-lettered wordmark rather than
-                the drive's name set in our type — that name belongs to them,
-                on a page whose argument is that they are the ones who run
-                this. Placed, not restyled, which is the call next-sasw made
-                when it carried the activation. */}
-            <div className="mt-10 border-t border-white/10 pt-8 lg:mt-12 lg:pt-10">
-              <p className="text-[15px] leading-relaxed text-white/50">
-                All three of those, on one afternoon:
-              </p>
+          {/* The photograph, with the worked example set on it: the partner's own hand-lettered lockup (placed, not
+              restyled; the name is theirs) and the line that admits DEVSA did not run it. Height follows the window
+              so the section fits one screen. */}
+          <figure className="relative aspect-4/5 overflow-hidden rounded-2xl border border-white/10 bg-black lg:aspect-auto lg:h-[min(calc(100svh-200px),40rem)]">
+            <Image
+              src={GIVE_A_LOT.photo}
+              alt="Attendees at laptops during a learnOPENtech session at LaunchSA, one leaning in to help another, at the Give-a-LOT drive"
+              fill
+              sizes="(max-width: 1024px) 100vw, 620px"
+              className="object-cover"
+            />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/70 to-transparent px-5 pb-5 pt-24 md:px-6 md:pb-6">
               <Image
                 src={GIVE_A_LOT.lockup}
                 alt={GIVE_A_LOT.fullName}
                 width={GIVE_A_LOT.lockupWidth}
                 height={GIVE_A_LOT.lockupHeight}
                 unoptimized
-                className="mt-4 h-auto w-full max-w-[13rem]"
+                className="h-auto w-full max-w-[10rem]"
               />
-              <p className="mt-5 text-[15px] leading-relaxed text-white/70">
-                learnOPENtech ran it. LaunchSA housed it. DEVSA put it on the
-                calendar. Four days of drop-offs, one afternoon on Linux, and
-                everyone who sat through the session left with a working
-                machine.
-              </p>
-            </div>
-          </div>
-
-          {/* The photograph, and nothing else in this column.
-
-              It was a 2.5:1 letterbox strip at a fixed 224px — a slot for a
-              header image rather than a frame for a photograph — and this one
-              is documentary: a volunteer crouched beside somebody at a donated
-              laptop, a third attendee at the edge. It is the only frame of the
-              eleven from that shoot that shows what the caption claims, which
-              is that everyone who sat through the session left with a machine.
-
-              h-full from lg so the card matches whatever height the text
-              column lands at, which is what removes the gap rather than
-              hiding it. Below lg the columns stack and h-full means nothing,
-              so it keeps an explicit 3:2 there.
-
-              object-cover, and no matting needed: the frame was cut to 0.97:1
-              to match this card, so cover fills it while losing almost nothing
-              on any edge. An earlier frame here was 3:2 against a near-square
-              card, which cover cropped by a fifth on each side and contain
-              answered with a band of black — both symptoms of an asset shaped
-              for a different slot than the one it sits in. */}
-          <figure className="overflow-hidden rounded-2xl border border-white/10 bg-black lg:h-full">
-            <Image
-              src={GIVE_A_LOT.photo}
-              alt="Attendees at laptops during a learnOPENtech session at LaunchSA, one leaning in to help another, at the Give-a-LOT drive"
-              width={GIVE_A_LOT.photoWidth}
-              height={GIVE_A_LOT.photoHeight}
-              sizes="(max-width: 1024px) 100vw, 700px"
-              className="aspect-3/2 w-full object-cover lg:aspect-auto lg:h-full"
-            />
+              <span className="mt-3 block max-w-md text-sm leading-snug text-white/85">
+                All three, on one afternoon. learnOPENtech ran it, LaunchSA housed it, DEVSA put it on the calendar,
+                and everyone who sat through the session left with a working machine.
+              </span>
+            </figcaption>
           </figure>
         </div>
       </div>

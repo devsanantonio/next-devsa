@@ -28,18 +28,18 @@ export const AUDIENCE =
   "San Antonio's learners and builders: students and career-changers, developers and engineers, designers, founders and creatives. Name the people, not the industry. Not \"San Antonio tech\"."
 
 export const MISSION =
-  "DEVSA connects San Antonio's learners and builders: one calendar, one public directory, one channel to follow, and one room a few times a year, governed by a volunteer board."
+  "DEVSA connects San Antonio's learners and builders through one channel: the community calendar, the public directory, DEVSA TV and the Discord, and four conferences a year of its own, governed by a volunteer board."
 
 export const SHORT_DESCRIPTION =
-  "DEVSA is community infrastructure for San Antonio's learners and builders: the shared calendar, the public directory, the channel to follow and the rooms where they find each other."
+  "DEVSA is community infrastructure for San Antonio's learners and builders: one channel for what's on, who's who and the rooms where they find each other, from the shared calendar and public directory to DEVSA TV and four conferences a year."
 
 export const PROBLEM_STATEMENT = [
-  "San Antonio is one of the largest cities in the country, and it has never lacked people who build things. What it lacks is anything that connects them. Its tech groups run their own meetups, on their own calendars, for their own audiences, and most of them can't see each other. A student finishing a program, a developer new to the city, an engineer deciding whether to stay: none of them has one place to find the people doing the work they want to do. People stay where they've found their people, and a city that can't show its builders to each other has a harder time keeping them.",
-  "DEVSA is the community infrastructure for that first part: a shared calendar every group publishes to, a public directory anyone can search, one channel to follow for the groups that have none of their own, and a few rooms a year where all of it meets. A volunteer board runs it as a 501(c)(3), and the groups that use it still run themselves.",
+  "San Antonio is one of the largest cities in the country, and it has never lacked people who build things. What it lacks is anything that connects them. Its tech groups run their own meetups, on their own calendars, for their own audiences, and from the outside there is no way to see them all. A student finishing a program, a developer new to the city, an engineer deciding whether to stay: none of them has one place to find the people doing the work they want to do. People stay where they've found their people, and a city that can't show its builders to each other has a harder time keeping them.",
+  "DEVSA is the community infrastructure that connects them. The groups that use it still run themselves.",
 ]
 
 export const VALUE_PROPOSITION =
-  "The rooms where San Antonio's learners and builders find each other: DEVSA's conferences and the meetups of 25 community groups, from Python and Linux to AI, security, game dev and UX. One calendar makes every room easy to find, and nothing on it is a sales pitch."
+  "The rooms where San Antonio's learners and builders find each other: DEVSA's conferences and the meetups of 25 community groups, from Python and Linux to AI, security, game dev and UX. One channel makes every room easy to find, and nothing on it is a sales pitch."
 
 export const VOICE_TRAITS: { trait: string; desc: string }[] = [
   { trait: "Plain and honest", desc: "Say the modest fact, and let the real one land. No sales pitch" },
@@ -52,7 +52,7 @@ export const VOICE_TRAITS: { trait: string; desc: string }[] = [
 
 export const WRITING_DO = [
   "\"The next Alamo Python meetup is on the calendar\"",
-  "\"25 tech groups, one calendar\"",
+  "\"30 tech groups, one channel\"",
   "\"Find the room for what you're into\"",
   "\"For San Antonio's learners and builders\"",
 ]
@@ -71,6 +71,11 @@ export const WRITING_DONT = [
  * reason to a case the rule doesn't name.
  */
 export const WORD_RULES: { write: string; notThis: string; why: string }[] = [
+  {
+    write: "one channel, with its parts named the first time: the calendar, the directory, DEVSA TV, DEVSA FM, the Discord",
+    notThis: "\"one calendar\" as what DEVSA is",
+    why: "DEVSA is more than its calendar (November 2026). \"Channel\" is the umbrella, in the broadcast sense; the calendar is one thing on it. Keep \"one calendar\" where a sentence is about the calendar itself. Never leave \"channel\" bare, or it reads as a Discord or sales channel.",
+  },
   {
     write: "community infrastructure",
     notThis: "civic infrastructure",

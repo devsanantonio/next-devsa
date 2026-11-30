@@ -97,7 +97,7 @@ const DEVSA_HOST: EventHost = {
   name: "DEVSA",
   logo: "/branding/devsa-logo.svg",
   description:
-    "DEVSA is the bridge between San Antonio's builders, tech groups and partners: one shared calendar, one public directory, one channel to follow, and a few rooms a year where all of it meets. A 501(c)(3), run by a volunteer board.",
+    "DEVSA is community infrastructure for San Antonio's learners and builders: one channel connecting them with the city's tech groups, from the shared calendar and public directory to DEVSA TV and four conferences a year. A 501(c)(3), run by a volunteer board.",
   website: "https://www.devsa.community/about",
 } as EventHost
 

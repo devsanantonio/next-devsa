@@ -1,37 +1,44 @@
 "use client"
 
-import { HeroCommunities } from "@/components/hero-communities"
-import { HeroBridge } from "../components/hero-bridge"
-import { EcosystemShowcase } from "@/components/ecosystem-showcase"
-import { AboutDevsa } from "@/components/about-devsa"
-import { AudienceLanes } from "@/components/audience-lanes"
-import { DevsaConferences } from "@/components/devsa-conferences"
+import { HeroBridge } from "@/components/hero-bridge"
+import { StayConnected } from "@/components/partners/stay-connected"
+import {
+  ComingUp,
+  HomeClose,
+  LocalhostStrip,
+  WaysIn,
+} from "@/components/home/home-sections"
+import { Rooms } from "@/components/home/rooms"
 
+/**
+ * The homepage, in the order of what DEVSA is and does (November 2026). /about writes the order out; this page
+ * shows it:
+ *
+ *   1 the bridge: the hero, what's coming up on the calendar, and the rooms (meetups, pop-ups, DEVSA TV) with
+ *     DEVSA's four conferences in the same section; then Stay Connected (the calendar to add, the channels to
+ *     follow)
+ *   4 the ways in, as a list, beside the directory as the network on white with its topic links
+ *   5 localhost:210, one line
+ *   and a short close
+ *
+ * No eyebrows and no pill switchers (Jesse, November 2026). Each section has its own shape: the posters, the
+ * rooms and conferences, the stickers, the list. The photographs are spread through the page, each in one place.
+ *
+ * It used to tell the origin story twice (the About section and the close) and Building Together told it a
+ * third time. Building Together's hero owns it now, and the homepage keeps the overview: the long "how DEVSA
+ * works", the partner grid and the audience lanes went, the founder's quote and the recap video to /about.
+ */
 export default function HomePage() {
   return (
     <div className="w-full min-h-screen bg-white overflow-x-clip">
       <main className="relative w-full">
         <HeroBridge />
-        <AboutDevsa />
-        <EcosystemShowcase />
-        {/* After the ecosystem wall, not before it.
-
-            AboutDevsa ends on "what DEVSA runs itself is the conferences, and
-            the sponsored pop-ups a partner makes possible" — and this section
-            is the page paying off that clause, which had no evidence anywhere
-            on it.
-
-            It sat directly after that sentence for a while, which put DEVSA's
-            own work in front of the reader before they had met a single group
-            it serves. On a page whose whole argument is that DEVSA is a bridge
-            rather than a destination — the founder's own quote says "never
-            going to be the final destination" — that order made four
-            DEVSA-branded conferences read as self-promotion. One slot later,
-            the logo wall has just given "activated with these groups" something
-            to point at, and the conferences read as the service they are. */}
-        <DevsaConferences />
-        <AudienceLanes />
-        <HeroCommunities />
+        <ComingUp />
+        <Rooms />
+        <StayConnected />
+        <WaysIn />
+        <LocalhostStrip />
+        <HomeClose />
       </main>
     </div>
   )

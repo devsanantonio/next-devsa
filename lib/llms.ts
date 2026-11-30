@@ -37,7 +37,7 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
 
   sections.push(`# DEVSA
 
-> DEVSA is community infrastructure for San Antonio's learners and builders: the shared calendar, the public directory, the channel to follow and the rooms where they find each other. It is a 501(c)(3) nonprofit (EIN 99-2066455) governed by a volunteer board, based in San Antonio, Texas.`)
+> DEVSA is community infrastructure for San Antonio's learners and builders: one channel for what's on, who's who and the rooms where they find each other, from the shared calendar and public directory to DEVSA TV and DEVSA FM. It is a 501(c)(3) nonprofit (EIN 99-2066455) governed by a volunteer board, based in San Antonio, Texas.`)
 
   sections.push(`## The problem it addresses
 
@@ -48,10 +48,11 @@ San Antonio is one of the largest cities in the country, and it has never lacked
 - **DEVSA's own conferences**: The Model (${SITE}/events/the-model), Access Granted, a hands-on security room (${SITE}/events/access-granted), PySanAntonio, DEVSA-run with Alamo Python and the PyTexas Foundation as partners (${SITE}/events/pysanantonio), and More Human Than Human, on AI (${SITE}/events/morehumanthanhuman). The Model and Access Granted ran at SA Startup + Tech Week, where in fall 2026 DEVSA also ran sessions through ten groups.
 - **The community calendar** (${SITE}/events): the meetups, workshops and conferences of San Antonio's tech groups in one place, which is how people find the rooms. Nothing on it is a sales pitch. Anyone can subscribe in Google, Apple or Outlook Calendar, follow the RSS feed, or embed it on their own site.
 - **The public directory** (${SITE}/buildingtogether): ${groupCount || "the city's"} community groups and ${partners.length || "the"} partners, each with its own page.
-- **One channel to follow**: DEVSA's LinkedIn (https://www.linkedin.com/company/devsa), Instagram (https://www.instagram.com/devsatx), X (https://x.com/devsatx) and YouTube (https://www.youtube.com/@devsatx), where events and conferences have been streamed live. They cover what is happening across the groups, including the ones that have no social accounts of their own.
+- **Every channel in one place** (${SITE}/follow): the calendar, Discord, the socials, DEVSA TV and DEVSA FM, at one address.
+- **Where to follow DEVSA**: DEVSA's LinkedIn (https://www.linkedin.com/company/devsa), Instagram (https://www.instagram.com/devsatx), X (https://x.com/devsatx) and YouTube (https://www.youtube.com/@devsatx), where events and conferences have been streamed live. They cover what is happening across the groups, including the ones that have no social accounts of their own.
 - **Partner pop-ups**: SheBuilds with Lovable, and Zero to Agent with Vercel.
 - **Give a talk** (${SITE}/give-a-talk): every San Antonio community group currently looking for speakers, and any DEVSA conference whose call for speakers is open. Each group's form is on its own page (${SITE}/buildingtogether/<group>#speak). A speaker who doesn't know which group fits can send the talk to DEVSA's open pool on the same page, and with their consent DEVSA shares it with the organizers of the groups it suits. First-time speakers are welcome.
-- **DEVSA TV** (${SITE}/tv): DEVSA programming is coming to TVSA, San Antonio's public access channel, filming its first episode on November 18 and premiering in December 2026, featuring the groups, speakers and builders DEVSA connects. Watch on Spectrum 20, Grande 19 or AT&T 99 (TVSA Public has no online stream); every episode is also published on DEVSA's YouTube (https://www.youtube.com/@devsatx). Air dates and times are not yet announced.
+- **DEVSA TV** (${SITE}/tv): DEVSA programming airs on TVSA, San Antonio's public access channel, twice a week (a morning and an evening slot) from December 2026, featuring the groups, speakers and builders DEVSA connects. The first two episodes were recorded at the TVSA studios in November 2026: episode 1 (December) spotlights RowdyHacks with a talk by Patrick Robinson on software factories; episode 2 (January 2027) spotlights DreamWeek San Antonio with a talk by Daniel Ward on making AI adoption stick. Watch on Spectrum 20, Grande 19 or AT&T 99 (TVSA Public has no online stream); every episode is also published on DEVSA's YouTube (https://www.youtube.com/@devsatx). Exact air times are not yet announced.
 - **DEVSA FM** (${SITE}/fm): DEVSA's lofi livestream on YouTube (https://www.youtube.com/@devsatx): downtown San Antonio at night drawn in ASCII characters (the River Walk, Market Square, San Fernando Cathedral and more), with Tejano lofi by Patrick Robinson from the DEVSA community. The page explains it and shows the opening scene. It's open source (https://github.com/devsanantonio/devsa-fm, MIT): every scene is one HTML file, and anyone can propose one by pull request; maintainers choose what joins the stream.
 
 The community groups run themselves. DEVSA does not own them; it gives them the calendar, the directory, the channel and the room.`)
@@ -77,6 +78,7 @@ ${byTopic.map(([topic, groups]) => `- **${topic}**: ${groups.map((g) => `[${g.na
   sections.push(`## How to get involved
 
 - Partner with DEVSA or ask a question: ${SITE}/buildingtogether#get-involved
+- Sponsor a pop-up or a conference: the same form, choosing "Co-design a pop-up" or "Sponsor a conference" (${SITE}/buildingtogether?path=partner&way=conference#get-involved)
 - Donate (a 501(c)(3); donors receive an emailed receipt): ${SITE}/buildingtogether#donate
 - Subscribe to the calendar: ${SITE}/events
 - Join the Discord (${SITE}/discord): DEVSA started as a Discord server in 2023, and it's still where the community talks day to day. The week's calendar is posted in #community-calendar every Monday, there's a question of the day in #vibe-chat, and people show what they've built in #build-and-tell on Fridays.`)
@@ -125,7 +127,7 @@ ${partners.map((p) => `- [${p.name}](${SITE}/buildingtogether/${p.id})${p.websit
 - [About, the board and the record](${SITE}/about)
 - [Code of conduct](${SITE}/code-of-conduct)
 - [Give a talk: groups looking for speakers](${SITE}/give-a-talk)
-- [DEVSA TV: coming to TVSA, San Antonio's public access channel, this December](${SITE}/tv)
+- [DEVSA TV: on TVSA, San Antonio's public access channel, twice a week from December](${SITE}/tv)
 - [DEVSA FM: a night in San Antonio, in ASCII; DEVSA's lofi livestream, open source](${SITE}/fm)
 - [Branding kit: logos, colors and conference wordmarks](${SITE}/branding)
 - Conferences: [The Model](${SITE}/events/the-model), [Access Granted](${SITE}/events/access-granted), [PySanAntonio](${SITE}/events/pysanantonio), [More Human Than Human](${SITE}/events/morehumanthanhuman)

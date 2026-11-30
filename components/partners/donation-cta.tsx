@@ -40,36 +40,6 @@ import { CampaignName, CampaignText } from "@/components/partners/campaign-name"
  */
 const COUNT_WORD = ["no", "one", "two", "three", "four", "five", "six", "seven"]
 
-/**
- * The conference names, linked to their own pages.
- *
- * They were plain text, which made this the one place on the site that names
- * all four and offers no way to look at any of them — on a page asking for
- * money, where "built right here in San Antonio" is the claim being made.
- *
- * Linked inline rather than replaced with the four wordmarks. The marks are
- * not a set: The Model's is mono type, More Human's is a two-line stack,
- * PySanAntonio's is an ornate SVG and Access Granted has no component at all.
- * Four of those mid-sentence would break the line, and at body size most of
- * them stop being legible.
- */
-function ConferenceList() {
-  return (
-    <>
-      {conferences.map((c, i) => (
-        <span key={c.name}>
-          {i > 0 && (i === conferences.length - 1 ? " and " : ", ")}
-          <Link
-            href={c.href ?? "/events"}
-            className="font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
-          >
-            {c.name}
-          </Link>
-        </span>
-      ))}
-    </>
-  )
-}
 
 const PRESET_AMOUNTS = [50, 100, 250, 500]
 
@@ -128,9 +98,9 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
   }
 
   return (
-    <section id="donate" className="bg-black border-b border-gray-800 scroll-mt-20" data-bg-type="dark">
-      <div className="page-shell py-16 sm:py-20 md:py-24 lg:py-28">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+    <section id="donate" className="flex scroll-mt-20 flex-col justify-center bg-black lg:min-h-[calc(100svh-48px)]" data-bg-type="dark">
+      <div className="page-shell w-full py-16 sm:py-20 md:py-24 lg:py-12">
+        <div className="grid grid-cols-1 items-center lg:grid-cols-2 gap-12 lg:gap-20">
           {/* Left: intro text */}
           <motion.div
             initial={{ y: 20 }}
@@ -139,24 +109,13 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
             transition={{ duration: 0.6 }}
             className="max-w-7xl"
           >
-            <div className="space-y-4">
-              <p className="text-sm md:text-base font-medium text-white/40 uppercase tracking-[0.2em]">
-                Support DEVSA
-              </p>
-              <h2 className="font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black tracking-[-0.02em]">
-                Keep the{" "}
-                <span className="text-white/50 font-light italic">
-                  Momentum
-                </span>{" "}
-                Going.
-              </h2>
-            </div>
+            {/* Rebuilt November 2026: four parts where there were eight. Where the money goes, the record as the one
+                visual, and what's next. The conference list, the two-item "next" list and the receipt line went (the
+                receipt is in the form's fine print, where people read it as they give). */}
+            <h2 className="font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-[-0.03em]">
+              Keep the <span className="text-white/50 font-serif font-normal">Momentum</span> Going.
+            </h2>
 
-            <div className="space-y-6 max-w-5xl mt-8">
-              {/* Follows the form's designation, not just the link. A donor
-                  who switches to a general gift gets the general pitch back,
-                  so the column never says one thing while the form says
-                  another. */}
               {designated && campaign ? (
                 <>
                   <p className="text-xl md:text-2xl text-white/70 leading-[1.4] font-light">
@@ -186,38 +145,33 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
                   </p>
                 </>
               ) : (
-                <>
-                  <p className="text-xl md:text-2xl text-white/70 leading-[1.4] font-light">
-                    Every dollar goes to what DEVSA runs:{" "}
-                    <strong className="font-semibold text-white">
-                      the channels San&nbsp;Antonio&apos;s builders follow
-                    </strong>
-                    , the calendar every group publishes to, and{" "}
-                    {COUNT_WORD[conferences.length] ?? conferences.length}{" "}
-                    conferences: <ConferenceList />.
-                  </p>
-                  {/* What giving makes possible next, in place of a paragraph that restated the
-                      bridge. Food and drinks are deliberately not named (memory: funding priorities). */}
-                  <dl className="divide-y divide-white/10 border-y border-white/10">
-                    {[
-                      ["A full-time director and team", "Running Discord, DEVSA TV, the socials and the calendar every day."],
-                      ["Bigger rooms", "Every conference has filled Geekdom\u2019s 80 seats. Next: venues like Stable Hall."],
-                    ].map(([t, d]) => (
-                      <div key={t} className="py-3">
-                        <dt className="text-base md:text-lg font-semibold text-white">{t}</dt>
-                        <dd className="mt-1 text-sm md:text-base text-white/65 leading-relaxed">{d}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </>
-              )}
-              <p className="text-base md:text-lg text-white/50 leading-relaxed">
-                {/* Every donor now gets a receipt email carrying the EIN and the
-                    no-goods-or-services statement (lib/emails/donation-thank-you.ts),
-                    so this says what they will receive instead of hedging. */}
-                DEVSA is a 501(c)(3). You&apos;ll get a receipt by email for your records.
+              <p className="mt-6 max-w-xl text-xl md:text-2xl text-white/75 leading-[1.4] font-light">
+                Every dollar goes to what DEVSA runs: the channels, the calendar every group publishes to, and{" "}
+                {COUNT_WORD[conferences.length] ?? conferences.length} conferences a year.
               </p>
-            </div>
+              )}
+
+            {/* The record, from the roundtable deck: the first time DEVSA measured its own work. 2024 and 2025 are the
+                Luma record; 600+ is the figure /about and the homepage read from lib/calendar-record.ts. */}
+            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-6 border-y border-white/10 py-6">
+              {[
+                { n: "214", l: "events in 2024" },
+                { n: "204", l: "events in 2025" },
+                { n: "600+", l: "since 2024" },
+              ].map((f) => (
+                <div key={f.l} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-sm text-white/60">{f.l}</dt>
+                  <dd className="text-4xl font-semibold tabular-nums tracking-[-0.02em] text-white md:text-5xl">{f.n}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* What giving makes possible next. Food and drinks are deliberately not named (memory: funding
+                priorities). */}
+            <p className="mt-8 max-w-xl text-base md:text-lg text-white/70 leading-relaxed">
+              2027 is about being <span className="font-serif text-white">more intentional, not just more</span>: a
+              full-time director and team, and bigger rooms like Stable Hall.
+            </p>
           </motion.div>
 
           {/* Right: donation form */}
@@ -376,8 +330,8 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
               </button>
 
               <p className="text-xs text-white/30 text-center leading-relaxed">
-                Secure payment via Stripe. You&apos;ll be redirected to
-                complete your donation.
+                Secure payment via Stripe. DEVSA is a 501(c)(3), and you&apos;ll get a receipt by email for your
+                records.
               </p>
             </div>
           </motion.div>

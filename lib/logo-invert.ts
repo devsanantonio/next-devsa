@@ -165,8 +165,7 @@ const LIGHT_GROUND_SRC: Array<[string, string]> = [
  * LIGHT_COMMUNITY_NAMES uses. Both entries are communities; a partner would be
  * keyed by id, as in the list above.
  *
- * No counterpart for dark surfaces. These marks were drawn for a dark ground
- * and the original file is already right there.
+ * Its dark-surface counterpart is logoSrcOnDark, below.
  */
 export function logoSrcOnLight(
   logo: { id?: string; name?: string; type?: "community" | "partner" },
@@ -175,4 +174,23 @@ export function logoSrcOnLight(
   const name = (logo.name || "").toLowerCase()
   const match = LIGHT_GROUND_SRC.find(([key]) => name.includes(key))
   return match ? match[1] : src
+}
+
+/**
+ * Marks that need a different file on dark surfaces, by partner id (November 2026). The two-tone case a filter can't
+ * serve: UTSA University College's wordmark is navy #032044 beside an orange #F15A22 star, so the navy vanished on
+ * Building Together's black partner row and `brightness-0 invert` would have turned the orange white too. The
+ * variant in public/partner-logos/ is the record's own SVG with the navy fill set to white and the orange untouched.
+ * Replace it with the university's own reversed lockup if they supply one.
+ */
+const DARK_GROUND_SRC: Record<string, string> = {
+  utsa: "/partner-logos/utsa-on-dark.svg",
+  // The same artwork, colours untouched, with the viewBox cropped to the mark: the uploaded file carried about 8%
+  // empty margin on every side, which shrank a stacked lockup that already reads small in a row of logos.
+  sastw: "/partner-logos/sastw-on-dark.svg",
+}
+
+/** The file to render on a dark surface: the dark-ground variant where one exists, otherwise `src` unchanged. */
+export function logoSrcOnDark(logo: { id?: string }, src: string): string {
+  return (logo.id && DARK_GROUND_SRC[logo.id]) || src
 }

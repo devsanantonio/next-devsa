@@ -1,7 +1,6 @@
 "use client"
 
 import { countInWords } from "@/lib/count-words"
-import type { TopicFilter } from "@/lib/community-topics"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
@@ -72,18 +71,18 @@ import { ArrowUpRight } from "lucide-react"
  * variant to stay unfetched on phones — see the note there.
  */
 
-export function GroupsHero({ communityCount, topics = [] }: { communityCount?: number; topics?: TopicFilter[] }) {
+// The photograph fades in from its own left edge. It is 3:4 fitted to the hero's height, so it is 75dvh wide and
+// starts 75dvh from the right; the fade runs across its first 60%. Inline, because the arbitrary mask utility
+// with calc() and dvh did not compile.
+const PHOTO_FADE =
+  "linear-gradient(to right, transparent calc(100% - 75dvh), rgba(0,0,0,0.25) calc(100% - 64dvh), rgba(0,0,0,0.7) calc(100% - 50dvh), #000 calc(100% - 32dvh))"
+
+export function GroupsHero({ communityCount }: { communityCount?: number }) {
   // From the directory, like /about's story. This was hardcoded
   // "Twenty-Three" and went stale when the count reached twenty-five.
   // The number is held together so a phone never breaks it at its hyphen
   // ("Twenty- / Five").
-  const groups = communityCount ? (
-    <>
-      <span className="whitespace-nowrap">{countInWords(communityCount, { title: true })}</span> Groups.
-    </>
-  ) : (
-    "The City's Groups."
-  )
+  const groups = communityCount ? countInWords(communityCount) : "The city's"
   return (
     <section
       className="relative overflow-hidden bg-black min-h-dvh flex flex-col items-center justify-center"
@@ -105,32 +104,31 @@ export function GroupsHero({ communityCount, topics = [] }: { communityCount?: n
           A background-image declared inside an `lg:` variant is never fetched
           below that width. `hidden lg:block` on an <img> would not have saved
           the bytes: every major browser still fetches a display:none image. */}
+      {/* The stage at SA Startup + Tech Week (Jesse, November 2026). It fades in from its own left edge (the mask,
+          in dvh because the photograph is 3:4 at the hero's height, so 75dvh wide), blurred where it fades, so
+          there is no seam between the black under the copy and the room. The file is an 800x1067 portrait crop, so it
+          is fitted to the hero's height on the right (the open third, where the photograph shows) rather than
+          stretched across the width, which would have upscaled it about 1.8x. It was the daylit room in
+          /photos/buildingtogether-hero.webp. */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-cover bg-center lg:bg-[url(/photos/buildingtogether-hero.webp)]"
-      />
-
-      {/* The picture comes out of focus as well as out of the dark, so there is
-          no edge where it begins — it is blurred under the copy and sharp in
-          the open third, with the mask doing the hand-off. backdrop-blur reads
-          whatever is painted behind it, which is why this sits above the img
-          and below the ramp.
-
-          7px, not the 40px of backdrop-blur-2xl. A large radius does not
-          soften a room full of faces, it dissolves them into cloud, and the
-          whole reason this frame is here is that it reads as people. At 7px
-          they stay people and the start is still smooth, because what makes it
-          smooth is the mask, not the radius. */}
-      <div
-        aria-hidden
-        className="absolute inset-0 z-10 hidden backdrop-blur-[7px] lg:block"
+        className="absolute inset-0 z-[5] bg-no-repeat lg:bg-[url(/hero/sastw-stage-wide.webp)] lg:bg-size-[auto_100%] lg:bg-right"
         style={{
-          maskImage:
-            "linear-gradient(to right, #000 0%, #000 38%, rgba(0,0,0,0.55) 58%, transparent 76%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, #000 0%, #000 38%, rgba(0,0,0,0.55) 58%, transparent 76%)",
+          maskImage: PHOTO_FADE,
+          WebkitMaskImage: PHOTO_FADE,
         }}
       />
+
+      {/* The blur is on the copy's side, not the photograph's (Jesse, November 2026): the same frame, blown up and
+          blurred to a wash of its own pink and blue light, darkened enough for white type, under the headline. The
+          sharp photograph fades into it from the right, so the two read as one room. */}
+      <div aria-hidden className="absolute inset-0 hidden overflow-hidden lg:block">
+        <div
+          className="absolute -inset-16 bg-cover bg-right"
+          style={{ backgroundImage: "url(/hero/sastw-stage-wide.webp)", filter: "blur(48px) brightness(0.32) saturate(1.1)" }}
+        />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.82) 45%, rgba(0,0,0,0.4) 68%, transparent 100%)" }} />
+      </div>
 
       {/* The darkness, on the same axis.
 
@@ -150,7 +148,7 @@ export function GroupsHero({ communityCount, topics = [] }: { communityCount?: n
         className="absolute inset-0 z-10 hidden lg:block"
         style={{
           background:
-            "linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.95) 60%, rgba(0,0,0,0.62) 73%, rgba(0,0,0,0.26) 87%, rgba(0,0,0,0.14) 100%)",
+            "linear-gradient(to right, transparent calc(100% - 75dvh), rgba(0,0,0,0.18) 100%)",
         }}
       />
       {/* The flat mobile tint that used to sit here went with the photo. It
@@ -171,9 +169,6 @@ export function GroupsHero({ communityCount, topics = [] }: { communityCount?: n
                 photograph was behind it. The floor is alpha 0.456 on both
                 #000 and #0a0a0a; /55 measures 6.27:1 and matches the eyebrow
                 on /events' band. */}
-            <p className="text-sm md:text-base font-medium text-white/55 uppercase tracking-[0.2em]">
-              Building Together
-            </p>
             {/* This was "Where Partners and Communities Come Together to
                 Build." — true of almost any community organization, and
                 nothing a reader could picture. The page's own WhyDevsa section
@@ -183,42 +178,38 @@ export function GroupsHero({ communityCount, topics = [] }: { communityCount?: n
                 A premise rather than an answer, which is what a hero has to
                 be: it needs no setup, and everything below it — the wall, the
                 mechanism, the ask — reads as the consequence. */}
-            <h1 className="text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black tracking-[-0.02em]">
-              {groups}{" "}
-              {/* Held together so a phone breaks the headline into the pair
-                  it is, rather than "Groups. No / Shared Room." */}
-              <span className="whitespace-nowrap">
-                <span className="text-white/50 font-light italic">No Shared</span> Room.
-              </span>
+            {/* The roundtable's why, as the page's promise (November 2026): "Make the rooms easier to run." The
+                homepage opens on the city's problem (builders who couldn't find each other); this page is for the
+                people who run the rooms, so it opens on what DEVSA does for them. It was "Thirty Groups. No Shared
+                Room.", the homepage's opening said a second time. */}
+            <h1 className="text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-[-0.03em]">
+              Make the Rooms <span className="text-white/50 font-serif font-normal">Easier to Run</span>.
             </h1>
           </div>
 
-          <div className="space-y-8 max-w-3xl mt-8">
-            <div className="space-y-6">
-              <p className="text-xl md:text-2xl text-white/70 leading-[1.4] font-light text-pretty">
-                San Antonio never lacked tech communities. What it lacked was
-                anywhere they could see each other — groups meeting across the
-                city on their own calendars, to their own audiences, mostly
-                unaware of one another.
-              </p>
-
-              {/* The reassurance an organizer needs before anything else, and
-                  the page's whole posture in two sentences. It is load-bearing
-                  here: this is the page where somebody decides whether to hand
-                  over their group's events. */}
-              <div className="border-l-4 border-white/20 pl-6 md:pl-8">
-                <p className="text-base md:text-lg text-white/60 leading-relaxed">
-                  DEVSA was built to close that gap, and nothing more than that.
-                  We don&apos;t run the groups — they run themselves, keep their
-                  own names and keep their own people. What we give them is{" "}
-                  <span className="font-medium text-white/85">one calendar</span>,{" "}
-                  <span className="font-medium text-white/85">
-                    one public directory
-                  </span>
-                  , and one room to meet partners in.
-                </p>
-              </div>
-            </div>
+          <div className="space-y-8 max-w-2xl mt-8">
+            {/* One paragraph (November 2026): the promise and the reassurance an organizer needs before anything
+                else, in two sentences. It was this plus a bordered block saying the same thing at length. */}
+            <p className="text-xl md:text-2xl text-white/75 leading-[1.4] font-light text-pretty">
+              {groups} groups and student orgs run San Antonio&apos;s rooms. {/* DEVSA as its mark (November 2026), the alternate logo the navbar uses on black: the colour original's
+                  near-black body vanishes on this ground. Text height, the name kept as alt text. */}
+              <span className="whitespace-nowrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/branding/devsa-alt-logo.svg"
+                  alt="DEVSA"
+                  width={736}
+                  height={552}
+                  className="mx-0.5 inline-block h-[0.95em] w-auto -translate-y-[0.06em] align-middle"
+                />{" "}
+                doesn&apos;t
+              </span>{" "}
+              run them; it makes them
+              easier to run, and brings the partners who back them.{" "}
+              {/* The roundtable deck's promise (Jesse, November 2026), moved up from a strip at the foot of the page:
+                  it is a reason to trust what follows, so it goes where a reader decides to keep reading. */}
+              <strong className="font-semibold text-white">No sales funnel, no false promises.</strong>
+            </p>
 
             {/* CTAs — Community Calendar leads, and is now the only one here;
                 the Coworking link beside it went when the room closed. */}
@@ -232,25 +223,7 @@ export function GroupsHero({ communityCount, topics = [] }: { communityCount?: n
               </Link>
             </div>
 
-            {/* Straight to a topic's page (/buildingtogether/topics/<slug>, "Python in San Antonio"), for the
-                reader who knows what they want to learn and not who runs it. Real pages, not #anchors, so the
-                links count for search too. */}
-            {topics.length > 0 && (
-              <p className="max-w-2xl text-sm leading-7 text-white/60 md:text-base md:leading-8">
-                <span className="mr-2 font-mono text-xs uppercase tracking-widest text-white/50">Find a group</span>
-                {topics.map((t, i) => (
-                  <span key={t.slug} className="whitespace-nowrap">
-                    {i > 0 && <span aria-hidden className="mx-1.5 text-white/30">·</span>}
-                    <Link
-                      href={`/buildingtogether/topics/${t.slug}`}
-                      className="font-medium text-white/85 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/70"
-                    >
-                      {t.label}
-                    </Link>
-                  </span>
-                ))}
-              </p>
-            )}
+            {/* The topic links moved down to the directory (November 2026), where people browse the groups. */}
           </div>
         </motion.div>
       </div>

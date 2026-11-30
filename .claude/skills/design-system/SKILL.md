@@ -52,6 +52,23 @@ The muted clause inside a heading is `font-light italic` at `text-white/50` on
 dark (`text-gray-400`-ish on light). It is a span inside the h2, never a
 separate element.
 
+**On the homepage, About, Building Together and /tv (November 2026) headings
+are Semibold, not Black.** On the homepage the muted word is also Geist Serif,
+upright (the other three still use the light italic sans; moving them is open):
+
+```
+text-balance font-sans leading-[0.95] font-semibold tracking-[-0.03em]
+text-4xl md:text-5xl lg:text-6xl xl:text-7xl
+… <span className="font-serif font-normal text-gray-500">Serve</span> …
+```
+
+Black was there because all the contrast in a heading came from weight (900
+beside light italic). With the serif accent the contrast comes from the change
+of face, and 900 beside it read as two loud things at once. Keep `font-black`
+only for marks and numbers that are not sentences: the hero's "builds" tiles,
+the About timeline dates and figures, rank numbers, the TV channel numbers.
+The conference pages keep their own headings; they follow their brands.
+
 ## Section padding
 
 `py-16 md:py-24` is the marketing default (AboutDevsa adds `lg:py-28`; it is the
@@ -118,6 +135,17 @@ def ratio(a, b):
 ## Typefaces
 
 Geist Sans everywhere, Geist Mono for the mono idiom, both via `next/font`.
+
+**Each Geist face has one job** (November 2026):
+
+| face | class | job |
+|---|---|---|
+| Geist Sans | `font-sans` | DEVSA speaking: the site, headings, the interface |
+| Geist Mono | `font-mono` | the events' brand grammar: Access Granted's prompts, The Model's THE, the mono eyebrows on `/events` |
+| Geist Pixel | the `--font-geist-pixel-*` variables | screens: DEVSA TV's desk, FM moments |
+| Geist Serif | `font-serif` | people speaking: quotes, thank-yous and credits, talk titles, the About story read at length, and the muted word of a homepage heading ("Where", "Serve") |
+
+Geist Serif (`geist` 1.9.2, loaded from `geist/font/serif/variable`) has **one weight and no italic**: its only axis is stylistic. So never `italic` or `font-semibold`/`font-bold` on it; the browser would fake both. Set it upright, and inside serif prose give emphasis with full black ink (`text-gray-950`) rather than bold. Never on interface text, event posters or a conference's own wordmark.
 
 **In pages**, Oswald is only Access Granted's wordmark — one `font-display`
 class in the repo, on that one `h1`.

@@ -61,7 +61,15 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         ? { w: 420, h: 320 }
         : { w: 760, h: 440 }
   const len = event.title.length
-  const titleSize = len <= 20 ? 96 : len <= 36 ? 84 : len <= 56 ? 70 : 58
+  // Sized by length, then capped so the longest word fits the 936px between the
+  // paddings: a title with no spaces can't wrap, and "Geeks&&Drinks" ran off the
+  // right edge at 96. Geist Black at this tracking measures about 0.8em a
+  // character, wider for & and capitals, so 0.82 leaves a margin.
+  const longestWord = Math.max(...event.title.split(/\s+/).map((w) => w.length), 1)
+  const titleSize = Math.min(
+    len <= 20 ? 96 : len <= 36 ? 84 : len <= 56 ? 70 : 58,
+    Math.floor(936 / (longestWord * 0.82)),
+  )
   const eyebrow = !event.official ? `Hosted by ${names}` : coHosts ? `With ${coHosts}` : null
 
   return new ImageResponse(
@@ -106,8 +114,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
               lineHeight: 1,
               letterSpacing: "-0.03em",
               marginTop: 22,
-              // No lone last word.
-              textWrap: "balance",
+              // No lone last word. Not for a one-word title: balancing an unbreakable word
+              // narrows the box under it, and the word spilled right, off center.
+              ...(/\s/.test(event.title.trim()) ? { textWrap: "balance" as const } : { textAlign: "center" as const }),
             }}
           >
             {event.title}

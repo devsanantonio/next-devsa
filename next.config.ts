@@ -120,6 +120,9 @@ const nextConfig: NextConfig = {
       // the only line that changes. Temporary on purpose: browsers cache a
       // permanent redirect, which would pin them to the old invite.
       { source: "/discord", destination: "https://discord.gg/cvHHzThrEw", permanent: false },
+      // /follow is the one address for every channel (November 2026); the guesses land there too.
+      { source: "/channel", destination: "/follow", permanent: false },
+      { source: "/links", destination: "/follow", permanent: false },
     ];
   },
 };

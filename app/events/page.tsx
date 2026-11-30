@@ -1,8 +1,6 @@
 import { Metadata } from "next"
-import { ConferencePortfolio } from "@/components/events/conference-portfolio"
 import { EventsVisitMarker } from "@/components/events/conference-back-link"
 import { CommunityEventsSection } from "@/components/events/community-events-section"
-import { GiveATalkSection } from "@/components/events/give-a-talk-section"
 import { listCommunities } from "@/lib/communities"
 import { jsonLdScript } from "@/lib/json-ld"
 
@@ -140,19 +138,12 @@ export default async function EventsPage() {
       <EventsVisitMarker />
       <main className="min-h-screen bg-white text-gray-900">
         <CommunityEventsSection communityCount={communityCount} />
-        {/* Its own section, after the calendar and before the conferences: the people reading
-            the calendar are the next speakers, and the network is every group they could speak to. */}
-        <GiveATalkSection />
-        {/* What DEVSA runs.
-        
-            The on-demand archive that sat below this is gone. It was a video
-            shelf for two past conferences, and both are reachable from better
-            places — PySanAntonio 2025 from its own route and the archive card
-            on /events/pysanantonio, More Human Than Human from the card in
-            this section, which now carries its title-sequence head. A whole
-            band to hold two tiles was spending the page's best remaining
-            space on its least current content. */}
-        <ConferencePortfolio />
+        {/* "Have a Talk in You?" was its own section here, with the community network. Both moved into the
+            calendar's hero in November 2026: the network beside the h1, the call for speakers as its second ask. */}
+        {/* The page ends here (November 2026). "The Ones We Run", DEVSA's four conferences as cards, came out:
+            it said "Not the community calendar" about itself, and its cards showed past dates a calendar reader
+            couldn't act on. The conferences are on the homepage, Building Together and in the footer, and an
+            upcoming one appears on this calendar as an event, or in the featured slot above. */}
       </main>
     </>
   )

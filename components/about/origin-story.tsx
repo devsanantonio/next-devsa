@@ -106,25 +106,21 @@ export function AboutHero() {
           type on black at its own height instead of 60% of the screen. The
           tiny phone entry in `sizes` keeps the priority preload from fetching
           a full-width image that is never shown. */}
-      <Image
-        src="/photos/about-first-year-meetup.webp"
-        alt=""
-        aria-hidden
-        fill
-        priority
-        sizes="(max-width: 767px) 16px, 100vw"
-        className="hidden object-cover object-center opacity-70 md:block"
-      />
-      {/* The ramp, matching the other two heroes: solid where the copy sits,
-          open where the room shows. */}
-      <div
-        aria-hidden
-        className="absolute inset-0 z-10 hidden md:block"
-        style={{
-          background:
-            "linear-gradient(to right, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.92) 36%, rgba(0,0,0,0.74) 54%, rgba(0,0,0,0.40) 72%, rgba(0,0,0,0.18) 100%)",
-        }}
-      />
+      {/* The photograph on the right half (Jesse, November 2026: /hero/techday2.webp, chosen over IMG_4048,
+          which was tried behind the whole band). A portrait frame, so it takes a column rather than the whole band,
+          where cover would crop it to a strip, and fades into the black on its left edge, as the Building Together
+          hero's does. No photograph on phones: the copy runs the full width there. */}
+      <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[55%] md:block lg:w-[46%]">
+        <Image
+          src="/hero/techday2.webp"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 767px) 16px, 50vw"
+          className="object-cover object-[center_30%]"
+        />
+        <div className="absolute inset-y-0 left-0 w-2/5 bg-linear-to-r from-black to-transparent" />
+      </div>
       {/* Below lg the copy runs the full width, so the ramp alone leaves words
           over the lit part of the room. */}
       <div aria-hidden className="absolute inset-0 z-10 hidden bg-black/55 md:block lg:hidden" />
@@ -138,17 +134,14 @@ export function AboutHero() {
 
       <div className="page-shell relative z-30 py-20 md:py-28">
         <div className="max-w-3xl">
-          <p className="text-sm md:text-base font-medium uppercase tracking-[0.2em] text-white/55">
-            About DEVSA
-          </p>
-          <h1 className="mt-5 font-sans text-4xl font-black leading-[0.95] tracking-[-0.02em] text-white md:text-5xl lg:text-6xl">
+          <h1 className="font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-5xl lg:text-6xl">
             {/* Leads with what DEVSA is. Until November 2026 the headline was
                 its history, "A Discord Server in 2023. A 501(c)(3) in 2024.";
                 that story is still true and still told, one line down, where
                 the modest start sets up the claim instead of standing in for
                 it. */}
             <span className="block">Community infrastructure</span>
-            <span className="block text-balance font-light italic text-white/55">
+            <span className="block text-balance font-serif font-normal text-white/55">
               for learners and builders.
             </span>
           </h1>
@@ -167,11 +160,26 @@ export function AboutHero() {
                 stats directly below give the Discord start, the 501(c)(3) and
                 the number of groups. The non-breaking space keeps "board" from
                 landing alone on the last line. */}
-            One calendar, one directory and a few rooms a year, connecting
-            San&nbsp;Antonio&apos;s community groups, their organizers and their
-            partners. <span className="whitespace-nowrap">A 501(c)(3),</span> run
+            {/* November 2026: "tech groups and student orgs", as the rest of the site says, and "four
+                conferences a year", as the timeline below and the donation section say ("a few rooms a year"
+                contradicted the timeline once it named the conferences). */}
+            {/* No DEVSA FM (Jesse, November 2026): it is content for YouTube, not part of what connects people; it is
+                named with the channels in the Discord section. "Them" is the headline's learners and builders (November 2026): DEVSA connects the people, and the
+                groups are how it reaches them. It was "One channel for San Antonio's tech groups…". */}
+            One channel connecting them with San&nbsp;Antonio&apos;s tech groups,
+            student orgs and partners: the calendar, the directory, DEVSA TV
+            and four conferences a year. <span className="whitespace-nowrap">A 501(c)(3),</span> run
             by a volunteer&nbsp;board.
           </p>
+          {/* One button, the calendar: first in DEVSA's button ranking, and the most direct proof of the line above.
+              Donate is in the navbar; the record for funders closes the page. */}
+          <Link
+            href="/events"
+            className="group mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100"
+          >
+            Community Calendar
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
         </div>
       </div>
     </section>
@@ -223,7 +231,7 @@ export function FoundingFacts({
     { when: "Sept 2023", what: "Started as a Discord server" },
     { when: "Mar 2024", what: <>Incorporated as a <span className="whitespace-nowrap">501(c)(3)</span></> },
     { when: "Apr 2024", what: "DEVSA\u2019s first event, with about ten community groups on the calendar" },
-    { when: "Today", what: "One calendar and one directory on devsa.community" },
+    { when: "Today", what: "The calendar, the directory, DEVSA TV and four conferences a year" },
   ]
   const figures: { value: string; label: React.ReactNode }[] = [
     ...(eventsSince2024 ? [{ value: eventsSince2024, label: "events on the community calendar since 2024" }] : []),
@@ -249,7 +257,7 @@ export function FoundingFacts({
                   className="absolute left-0 top-1 h-4.5 w-4.5 rounded-full border-4 border-white md:top-0"
                   style={{ background: dot[i] }}
                 />
-                <p className="text-2xl font-black leading-tight tracking-[-0.02em] text-gray-900 md:text-3xl">{m.when}</p>
+                <p className="text-2xl font-semibold leading-tight tracking-[-0.02em] text-gray-900 md:text-3xl">{m.when}</p>
                 <p className="mt-2 text-sm leading-snug text-gray-600 md:text-base">{m.what}</p>
               </li>
             ))}
@@ -259,7 +267,7 @@ export function FoundingFacts({
               {figures.map((f) => (
                 <div key={f.value} className="flex flex-col-reverse">
                   <dt className="mt-2 text-sm font-semibold text-gray-700 md:text-base">{f.label}</dt>
-                  <dd className="text-5xl font-black leading-none tracking-[-0.03em] tabular-nums text-gray-900 md:text-7xl">{f.value}</dd>
+                  <dd className="text-5xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-gray-900 md:text-7xl">{f.value}</dd>
                 </div>
               ))}
             </dl>
@@ -285,40 +293,71 @@ export function FoundingFacts({
  * It stops short of "and the groups still run themselves": that line is the
  * story's closing beat, further down, and saying it here would spend it.
  */
+/**
+ * A sticker in the story's right margin, level with the paragraph that names what it shows (Jesse, November 2026).
+ * Margin notes, not decoration: never over the text, three in the whole story, still frames (this is the one
+ * passage on the site read at length, and a looping sprite beside a paragraph pulls the eye off it), and only from
+ * lg, where the column leaves the right half of the screen empty. Decorative, so hidden from screen readers.
+ */
+function Margin({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute left-[calc(100%+5rem)] top-0 hidden drop-shadow-[0_8px_14px_rgba(0,0,0,.3)] lg:block ${className}`}
+    >
+      {children}
+    </span>
+  )
+}
+
 export function OriginProse({ communityCount }: { communityCount?: number }) {
   const groups = communityCount ? `${countInWords(communityCount)} tech groups` : "The city's tech groups"
   return (
     <section className="w-full bg-white" data-bg-type="light">
       <div className="page-shell pb-16 pt-14 md:pb-24 md:pt-20">
-        <div className="max-w-3xl space-y-6 text-lg leading-[1.7] text-gray-600 md:text-xl">
-          <p>
+        {/* The story in Geist Serif: the one passage on the site read at length (November 2026). The
+            face has one weight, so emphasis here is full black ink, never bold: "bold" would be smeared on
+            by the browser. */}
+        <div className="max-w-3xl space-y-6 font-serif text-lg leading-[1.7] text-gray-700 md:text-xl">
+          <p className="relative">
+            <Margin className="w-48 rotate-[5deg]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/sponsor/sticker-hello.webp" alt="" loading="lazy" className="w-full" />
+            </Margin>
             San Antonio is one of the largest cities in the country, and it has
             never lacked people who build things. What it lacks is anything that
             connects them. {groups} run their own meetups, on their own
-            calendars, for their own audiences, and most of them can&apos;t see
-            each other. A student finishing a program, a developer new to the
+            calendars, for their own audiences, and from the outside there is no
+            way to see them all. A student finishing a program, a developer new to the
             city, an engineer deciding whether to stay: none of them has one
             place to find the people doing the work they want to do. People stay
             where they&apos;ve found their people, and a city that can&apos;t
             show its builders to each other has a harder time keeping them.
           </p>
+          {/* One sentence (November 2026). It listed the calendar, the directory, DEVSA TV, DEVSA FM and the
+              conferences, which the hero and the timeline's "Today" already list, and "a volunteer board runs it as a
+              501(c)(3)", which Who Runs It and the record say. The TV and FM stickers that sat beside it went with
+              the list: a margin sticker sits level with the paragraph that names it. */}
           <p>
             DEVSA is the{" "}
-            <strong className="font-semibold text-gray-900">community infrastructure</strong>{" "}
-            for that first part: a shared calendar every group publishes to, a
-            public directory anyone can search, one channel to follow for the
-            groups that have none of their own, and a few rooms a year where
-            all of it meets. A volunteer board runs it as a 501(c)(3).
+            <strong className="font-normal text-gray-950">community infrastructure</strong>{" "}
+            that connects them.
           </p>
           <p>
             DEVSA started in September 2023 as a Discord server, which is not
-            much of a claim — anyone can make one in under a minute, and most
+            much of a claim: anyone can make one in under a minute, and most
             of them are empty by the weekend. It was made by someone who had
             come up through service work, taught himself to code, and gone
             looking for the city&apos;s builders only to find them scattered
             across rooms that never met.
           </p>
-          <p>
+          {/* The pixel mark sits here rather than beside "started as a Discord server", one paragraph up: that
+              paragraph is short and follows TV and FM's, so the two would have stacked. */}
+          <p className="relative">
+            <Margin className="w-36 -rotate-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/follow/sprite-mark.webp" alt="" loading="lazy" className="w-full" />
+            </Margin>
             The server was never the point. What mattered was that people kept
             turning up in it, and that it eventually grew enough to put on an
             event. That event is where it stopped being a chat room and became
@@ -326,26 +365,26 @@ export function OriginProse({ communityCount }: { communityCount?: number }) {
           </p>
           <p>
             Six months later it was a nonprofit. Incorporating as a 501(c)(3)
-            in March 2024 is what made the rest of it possible — grants it could
+            in March 2024 is what made the rest of it possible: grants it could
             actually accept, sponsorship it could hold properly, and{" "}
             <Link
               href="#team"
-              className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-gray-900"
+              className="text-gray-950 underline decoration-gray-400 decoration-gray-300 underline-offset-4 transition-colors hover:decoration-gray-900"
             >
               a board
             </Link>{" "}
             standing between the organization and any one person.
           </p>
           <p>
-            <strong className="font-semibold text-gray-900">
+            <strong className="font-normal text-gray-950">
               The groups still run themselves.
             </strong>{" "}
             That was never the part that needed fixing. What DEVSA added was the
-            connective tissue around them, and what that comes to in practice is
+            connective tissue between them and the people looking for them, and what that comes to in practice is
             set out on{" "}
             <Link
               href="/buildingtogether"
-              className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-gray-900"
+              className="text-gray-950 underline decoration-gray-400 decoration-gray-300 underline-offset-4 transition-colors hover:decoration-gray-900"
             >
               Building Together
             </Link>
@@ -355,10 +394,7 @@ export function OriginProse({ communityCount }: { communityCount?: number }) {
 
         {/* The coworking room, which has nowhere else to be linked from. */}
         <div className="mt-14 max-w-3xl rounded-2xl border border-gray-200 bg-gray-50 p-6 sm:p-8">
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-gray-500">
-            Also in the record
-          </p>
-          <p className="mt-3 text-base leading-relaxed text-gray-600">
+          <p className="text-base leading-relaxed text-gray-600">
             For a while DEVSA kept a coworking room at Geekdom, open to the
             community and staffed by volunteers. It closed in September 2026.
             The page is still up because the people who gave it their time, and
@@ -428,21 +464,34 @@ export function TheRecord() {
     <section id="the-record" className="w-full scroll-mt-20 bg-white" data-bg-type="light">
       <div className="page-shell py-16 md:py-24">
         <div className="max-w-3xl">
-          <p className="text-sm md:text-base font-medium uppercase tracking-[0.2em] text-gray-500">
-            For Funders
-          </p>
-          <h2 className="mt-5 text-balance font-sans text-4xl font-black leading-[0.95] tracking-[-0.02em] text-gray-900 md:text-5xl lg:text-6xl xl:text-7xl">
+          <h2 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-gray-900 md:text-5xl lg:text-6xl xl:text-7xl">
             On the{" "}
-            <span className="font-light italic text-gray-400">Record</span>.
+            <span className="font-serif font-normal text-gray-500">Record</span>.
           </h2>
+          {/* Who this is for (November 2026), replacing the "For funders" eyebrow. gray-500 on "Record", like every
+              other heading: gray-400 measured about 2.5:1, under the 3:1 floor even at heading size. */}
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-gray-600">
+            For funders, partners and anyone doing diligence: the details a grant application or a matching-gift
+            portal asks for, with a link to check them at the source.
+          </p>
         </div>
 
         <dl className="mt-12 grid grid-cols-1 gap-x-10 gap-y-8 border-y border-gray-200 py-10 sm:grid-cols-2 lg:grid-cols-4">
           {facts.map((fact) => (
             <div key={fact.label}>
               <dt className="text-sm leading-snug text-gray-500">{fact.label}</dt>
-              <dd className="mt-2 text-xl font-black leading-tight tracking-[-0.01em] text-gray-900">
-                {fact.value}
+              <dd className="mt-2 text-xl font-semibold leading-tight tracking-[-0.01em] text-gray-900">
+                {/* Terms that must not break across lines ("509(a)(2)", "Section 170", "990-N … 2025") are kept
+                    whole by turning their inner spaces and parentheses into a no-wrap run. */}
+                {fact.value.split(/(509\(a\)\(2\)|Section 170|\(e-Postcard\), \d{4}|501\(c\)\(3\))/).map((part, i) =>
+                  i % 2 ? (
+                    <span key={i} className="whitespace-nowrap">
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  )
+                )}
               </dd>
             </div>
           ))}
@@ -462,8 +511,18 @@ export function TheRecord() {
           </a>{" "}
           · <Link href="/code-of-conduct" className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-gray-900">Code of conduct</Link>
         </p>
+        {/* The funder's ask as one quiet line, not a button row (November 2026): the page's close, just below,
+            carries the page's only buttons. Donate is also always in the navbar; partnering is Building
+            Together's, through its form. */}
         <p className="mt-3 text-sm text-gray-500">
-          Need something that is not here?{" "}
+          Ready to give?{" "}
+          <Link
+            href="/buildingtogether#donate"
+            className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-gray-900"
+          >
+            Donate
+          </Link>
+          . Need something that&apos;s not here?{" "}
           <a
             href={`mailto:${FUNDER_CONTACT}`}
             className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:decoration-gray-900"

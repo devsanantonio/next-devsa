@@ -97,3 +97,23 @@ export async function loadDisplayFonts(): Promise<OgFont[]> {
   ]
   return cachedDisplay
 }
+
+/**
+ * Geist Serif, for cards that carry the site's serif accent (November 2026: the muted word in a heading, as on
+ * /follow). The geist package ships it only as WOFF2, which Satori can't read, so the TTF beside the others was
+ * converted from node_modules/geist/dist/fonts/geist-serif/GeistSerif-Regular.woff2 (geist 1.9.2, OFL). One
+ * weight, no italic: set it upright at 400. Returned alongside Geist Sans.
+ */
+let cachedSerif: OgFont[] | null = null
+
+export async function loadSerifFonts(): Promise<OgFont[]> {
+  if (cachedSerif) return cachedSerif
+
+  const [brand, serif] = await Promise.all([
+    loadBrandFonts(),
+    read(new URL("./og-fonts/GeistSerif-Regular.ttf", import.meta.url)),
+  ])
+
+  cachedSerif = [...brand, { name: "Geist Serif", data: serif, weight: 400, style: "normal" }]
+  return cachedSerif
+}

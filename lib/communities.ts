@@ -34,6 +34,8 @@ export interface CommunityLink {
   /** The group's call for speakers is open (lib/speaker-calls.ts). The Give a
       Talk share card counts these. */
   speakersOpen?: boolean
+  /** "student" for student orgs (set in the admin), "tech" otherwise. */
+  kind?: "tech" | "student"
 }
 
 /**
@@ -70,6 +72,8 @@ export const listCommunities = cache(async (): Promise<CommunityLink[]> => {
         name: row.name,
         logo: (row as { logo?: string }).logo,
         speakersOpen: (row as { speakersOpen?: boolean }).speakersOpen === true,
+        // "student" for student orgs, set in the admin; Building Together's student section reads it.
+        kind: (row as { kind?: string }).kind === "student" ? ("student" as const) : ("tech" as const),
       }))
   } catch (error) {
     console.error("Communities fetch failed:", error)

@@ -1,7 +1,7 @@
 "use client"
 
+import type { TopicFilter } from "@/lib/community-topics"
 import { useState, useMemo } from "react"
-import { motion } from "motion/react"
 import { logoOnLight, logoSrcOnLight } from "@/lib/logo-invert"
 import Image from "next/image"
 import Link from "next/link"
@@ -65,45 +65,6 @@ function isExtremeWordmark(logo: LogoItem) {
 }
 
 
-/* Desktop — a logo-forward tile, on the canvas (no card). */
-function LogoTile({ logo }: { logo: LogoItem }) {
-  return (
-    <Link href={`/buildingtogether/${logo.id}`} className="group/logo block h-full">
-      {/* `justify-start`, not `justify-center`.
-      
-          Every tile now opens with a logo slot of the same height, so the names
-          underneath share a baseline across the whole grid. Centering the column
-          was what broke that: a taller logo box pushed its name down, and a name
-          that wrapped to two lines pulled its logo up, so no two columns lined
-          up unless their contents happened to match.
-          
-          The slot is a fixed height for everyone and takes whatever WIDTH the
-          tile has, so each mark is bounded on the axis it needs. */}
-      <div className="flex h-full flex-col items-center justify-start gap-3 p-4 text-center">
-        <div
-          className={`relative flex h-12 w-full shrink-0 items-center justify-center ${
-            isExtremeWordmark(logo) ? "" : "max-w-24"
-          }`}
-        >
-          <Image
-            src={logoSrcOnLight(logo, logo.logo)}
-            alt={logo.name}
-            fill
-            unoptimized
-            sizes="96px"
-            className={`object-contain ${logoOnLight(logo)}`}
-          />
-        </div>
-        {/* min-h reserves two lines. Without it a one-line name leaves the row
-            short and the next grid row creeps up, which reads as ragged even
-            though each tile is internally correct. */}
-        <span className="flex min-h-[2.5rem] items-start justify-center text-sm font-medium leading-tight text-gray-600 transition-colors duration-200 group-hover/logo:text-gray-900">
-          {logo.name}
-        </span>
-      </div>
-    </Link>
-  )
-}
 
 // Four rows of three before "See all"; sm shows four across, so it rounds to
 // the same number of rows there.
@@ -168,70 +129,83 @@ function MobileGroup({ label, items }: { label: string; items: LogoItem[] }) {
  * routes do.
  *
  */
-export function LogoShowcase({ logos }: { logos: LogoItem[] }) {
+/**
+ * Every Group, in One Place (rebuilt November 2026): one screen from lg, like the homepage's sections. Words on the
+ * left (the title, one line, the topic links); on the right the groups and student orgs as a 5-wide grid whose
+ * rows take the window's height, so thirty marks fit a 13" MacBook Air and grow on a large monitor. No names
+ * under the marks: each is its tooltip, its alt text and its page. Phones keep the grouped grid with See all.
+ */
+export function LogoShowcase({ logos, topics = [] }: { logos: LogoItem[]; topics?: TopicFilter[] }) {
   const communities = useMemo(() => logos.filter((l) => l.type === "community"), [logos])
-  const partners = useMemo(() => logos.filter((l) => l.type === "partner"), [logos])
+  const rows = Math.ceil(communities.length / 5)
 
   return (
-    <section id="groups" className="w-full bg-white scroll-mt-20" data-bg-type="light">
+    <section
+      id="groups"
+      className="flex w-full scroll-mt-20 flex-col justify-center bg-white py-16 sm:py-20 lg:min-h-[calc(100svh-48px)] lg:py-10"
+      data-bg-type="light"
+    >
+      <div className="page-shell grid w-full gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
+        <div>
+          <h2 className="text-balance font-sans text-gray-900 leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-semibold tracking-[-0.03em]">
+            Every Group, <span className="text-gray-600 font-serif font-normal">in One Place</span>.
+          </h2>
+          <p className="mt-6 max-w-md text-pretty text-lg leading-relaxed text-gray-600 md:text-xl">
+            Every community group and student org on the calendar. Open any one for what they do and when they meet.
+          </p>
+          {/* Straight to a topic's page (/buildingtogether/topics/<slug>), for the reader who knows what they want to
+              learn and not who runs it. Real pages, so the links count for search. */}
+          {topics.length > 0 && (
+            <p className="mt-6 max-w-md text-sm leading-7 text-gray-600 md:text-base md:leading-8">
+              <span className="mr-1">Find a group:</span>{" "}
+              {topics.map((t, i) => (
+                <span key={t.slug}>
+                  <span className="whitespace-nowrap">
+                    <Link
+                      href={`/buildingtogether/topics/${t.slug}`}
+                      className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
+                    >
+                      {t.label}
+                    </Link>
+                    {i < topics.length - 1 && <span aria-hidden className="ml-1.5 text-gray-300">·</span>}
+                  </span>{" "}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
 
-      <div className="page-shell py-16 sm:py-20 md:py-24">
-        {/* Section intro */}
-        <motion.div
-          initial={{ y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl mb-10 md:mb-14"
+        {/* The wall: rows sized to the window from lg. */}
+        <ul
+          className="hidden md:grid md:grid-cols-5 md:gap-2 lg:h-[min(calc(100svh-150px),46rem)]"
+          style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
         >
-          <div className="space-y-4">
-            <p className="text-sm md:text-base font-medium text-gray-500 uppercase tracking-[0.2em]">
-              Partners &amp; Communities
-            </p>
-            <h2 className="text-balance font-sans text-gray-900 leading-[0.95] text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black tracking-[-0.02em]">
-              Explore the{" "}
-              <span className="text-gray-600 font-light italic">Ecosystem</span>.
-            </h2>
-          </div>
+          {communities.map((logo) => (
+            <li key={logo.id} className="min-h-0">
+              <Link
+                href={`/buildingtogether/${logo.id}`}
+                title={logo.name}
+                className="flex h-full min-h-20 items-center justify-center rounded-xl p-3 transition-colors hover:bg-gray-50 lg:min-h-0"
+              >
+                <span className={`relative block h-[62%] w-full ${isExtremeWordmark(logo) ? "" : "max-w-24"}`}>
+                  <Image
+                    src={logoSrcOnLight(logo, logo.logo)}
+                    alt={logo.name}
+                    fill
+                    unoptimized
+                    sizes="120px"
+                    className={`object-contain ${logoOnLight(logo)}`}
+                  />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-          <div className="space-y-5 max-w-3xl mt-8">
-            <p className="text-xl md:text-2xl text-gray-700 leading-[1.4] font-light">
-              {/* Not "every tech group, meetup, and partner organization" —
-                  the wall shows groups and partners. Meetups are events and
-                  live on the calendar. */}
-              Every community group and partner organization powering San
-              Antonio&apos;s{" "}
-              <strong className="font-semibold text-gray-900">tech network</strong>{" "}
-              — in one place.
-            </p>
-            <p className="text-base md:text-lg text-gray-500 leading-relaxed">
-              Open any logo for what they do, when they meet, and how to join.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Logos */}
-        <motion.div
-          initial={{ y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-        >
-          <>
-              <div className="hidden md:grid grid-cols-4 gap-x-4 gap-y-8 lg:grid-cols-5 xl:grid-cols-6">
-                {logos.map((logo) => (
-                  <LogoTile key={`${logo.type}-${logo.id}`} logo={logo} />
-                ))}
-              </div>
-
-              {/* Mobile: groups and partners as separate logo grids, each with
-                  See all. */}
-              <div className="space-y-7 md:hidden">
-                <MobileGroup label="Community groups" items={communities} />
-                <MobileGroup label="Partners" items={partners} />
-              </div>
-          </>
-        </motion.div>
+        {/* Phones: the grouped grid, with See all. */}
+        <div className="md:hidden">
+          <MobileGroup label="Community groups" items={communities} />
+        </div>
       </div>
     </section>
   )

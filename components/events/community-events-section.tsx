@@ -1,7 +1,8 @@
 "use client"
 
 import { GoogleCalendarIcon, AppleCalendarIcon, OutlookIcon } from "@/components/icons/calendar-icons"
-import { DiscordIcon, InstagramIcon } from "@/components/icons/social-icons"
+import { DiscordIcon } from "@/components/icons/social-icons"
+import { CommunityNetwork } from "@/components/community-network"
 import { useState, useMemo, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "motion/react"
 import { Search, ChevronLeft, ChevronRight, ChevronDown, CalendarIcon, Plus, CalendarPlus, Rss, Check, Copy, X, MapPin, ArrowUpRight, Mail } from "lucide-react"
@@ -622,19 +623,17 @@ function CalendarSubscribeModal({ open, onClose }: { open: boolean; onClose: () 
  *
  *  - the iCal subscription (CalendarSubscribeModal);
  *  - the Monday Discord digest (app/api/events/weekly-digest, Mondays 15:00 UTC);
- *  - the weekly "This Week" post on Instagram, X and LinkedIn;
  *  - the day-before email to everyone who RSVP'd here (app/api/events/reminders);
  *  - and, for organizers, publishing straight to it.
  *
- * Beside the heading, a card for builders: the open feeds (RSS at
+ * Under the heading, one line for builders: the open feeds (RSS at
  * /api/events/feed, iCalendar at /api/events/calendar, both filterable by
  * communityId, and the JSON schema at /api/events/feed/schema), documented in the
  * public devsanantonio/community-calendar-api repo. Change a claim here only after
  * checking it against those routes.
  *
- * Built to fit one screen on a 13" laptop and up: the heading and the builder card
- * share a row, and the five ways sit in one row of five from xl (three, then one,
- * below that), each a sentence long. Rows with a top rule, not cards. The Spotlight 3
+ * The four ways sit in one row of four from xl (two by two below that), each a
+ * sentence long. Rows with a top rule, not cards. The Spotlight 3
  * loop was tried beside this, and in the hero; both times the page read busier, and
  * the section reads better without it.
  */
@@ -666,19 +665,6 @@ function OpenCalendarBand({
       act: <a href="/discord" target="_blank" rel="noopener noreferrer" className={action}>Join the Discord {arrow}</a>,
     },
     {
-      key: "social",
-      icon: <InstagramIcon className="h-5 w-5" />,
-      title: "This Week, in your feed",
-      body: "Every week's events as one post on Instagram, X and LinkedIn.",
-      act: (
-        <span className="flex flex-wrap gap-x-3 gap-y-1">
-          <a href="https://instagram.com/devsatx" target="_blank" rel="noopener noreferrer" className={action}>Instagram {arrow}</a>
-          <a href="https://twitter.com/devsatx" target="_blank" rel="noopener noreferrer" className={action}>X {arrow}</a>
-          <a href="https://linkedin.com/company/devsa" target="_blank" rel="noopener noreferrer" className={action}>LinkedIn {arrow}</a>
-        </span>
-      ),
-    },
-    {
       key: "reminder",
       icon: <Mail className="h-5 w-5" />,
       title: "A reminder the day before",
@@ -696,48 +682,37 @@ function OpenCalendarBand({
   return (
     <div className="page-shell mt-20 md:mt-28">
       <div className="border-t border-gray-200 pt-12 md:pt-16">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
-          <div className="min-w-0">
-            <p className="text-sm md:text-base font-medium text-gray-500 uppercase tracking-[0.2em]">
-              The Calendar Is Open
-            </p>
-            {/* The hook in Spotlight 3's own terminal type: the teal prompt and the pink cursor. */}
-            <h2 className="mt-5 text-balance font-sans text-gray-900 leading-none text-3xl md:text-4xl lg:text-5xl font-black tracking-[-0.02em]">
-              <span className="text-[#00b2a9]">&gt;</span> Missed another meetup?
-              <span aria-hidden className="ml-2 inline-block h-[0.12em] w-[0.6em] bg-[#ef426f] align-baseline" />
-            </h2>
-            <p className="mt-5 text-lg md:text-xl font-light leading-[1.45] text-gray-600">
-              Every group on this calendar publishes here. This is how it finds you.
-            </p>
-          </div>
-
-          {/* For builders: the same calendar, as open feeds. */}
-          <div className="min-w-0 overflow-hidden rounded-2xl bg-[#0a0a0a] p-6 md:p-7" data-bg-type="dark">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-white/55">Build on it</p>
-            <pre className="mt-3 overflow-x-auto font-mono text-[13px] leading-relaxed text-white/80">
-              <span className="text-white/50">~ %</span> <span className="text-white">curl</span> devsa.community/api/events/feed<span className="text-[#ff8200]">?communityId=aws,datanauts</span>{"\n"}
-              <span className="text-[#ff8200]">→</span> RSS · iCalendar · JSON schema · {communityCount ? `${communityCount} groups · ` : ""}no key
-            </pre>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button
-                onClick={onFeed}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/10"
-              >
-                Feed and embed
-              </button>
-              <a
-                href="https://github.com/devsanantonio/community-calendar-api"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100"
-              >
-                The API on GitHub <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
+        {/* Rebuilt November 2026: the title in the site's heading style, not the terminal prompt and cursor (the
+            same look Jesse turned down on the homepage's photographs). The builders' curl card became one line of
+            links, and the Instagram, X and LinkedIn tile went: the homepage's Take It With You has the channels,
+            and this row is about the calendar finding you. */}
+        <div className="max-w-2xl">
+          <h2 className="text-balance font-sans text-gray-900 leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-semibold tracking-[-0.03em]">
+            Never Miss <span className="font-serif font-normal text-gray-500">the Room</span>.
+          </h2>
+          <p className="mt-5 text-lg md:text-xl leading-[1.45] text-gray-600">
+            Every group publishes here, and the calendar comes to you: in your calendar app, on Discord every Monday,
+            and by email the day before.
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-gray-600">
+            Building on it? The feeds are open, with no key: RSS, iCalendar and JSON
+            {communityCount ? `, for all ${communityCount} groups` : ""}.{" "}
+            <button onClick={onFeed} className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900">
+              Feed and embed
+            </button>
+            {" · "}
+            <a
+              href="https://github.com/devsanantonio/community-calendar-api"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
+            >
+              The API on GitHub
+            </a>
+          </p>
         </div>
 
-        <ul className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <ul className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
           {ways.map((w) => (
             <li key={w.key} className="flex min-w-0 flex-col border-t border-gray-200 pt-5">
               <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-700">
@@ -780,6 +755,7 @@ export function CommunityEventsSection({
   const [firestoreEvents, setFirestoreEvents] = useState<FirestoreEvent[]>([])
   const [isLoadingEvents, setIsLoadingEvents] = useState(true)
   const [allCommunities, setAllCommunities] = useState<TechCommunity[]>([])
+  const speakersOpen = allCommunities.filter((c) => c.speakersOpen).length
   
   const [search, setSearch] = useState("")
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
@@ -1005,20 +981,20 @@ export function CommunityEventsSection({
           the band reading as an accident — does not apply at this height: on
           a MacBook Air the calendar takes the lower third of the first screen,
           unmistakably a second section rather than a sliver. */}
-      <div className="relative bg-[#0a0a0a]" data-bg-type="dark">
+      {/* About three quarters of the screen from lg (November 2026), content centred: the hero reads as the page's
+          opening, and the search box and the first date heading still show under it on a MacBook Air, so the
+          first screen says this is the calendar. */}
+      <div className="relative bg-[#0a0a0a] lg:flex lg:min-h-[calc(75svh-48px)] lg:items-center" data-bg-type="dark">
         {/* A little more room from 2xl, where a large monitor left the band
             looking pressed: still short enough that the calendar shows below
             it in the first screen. Laptops keep md:py-20. */}
-        <div className="page-shell relative py-16 md:py-20 2xl:py-28">
-          {/* One column, and nothing moving. The Spotlight 3 loop sat in the right half for
-              a day and the band read as two headlines, its giant animated type beside the
-              h1, with the moving one winning. */}
-          <div>
+        <div className="page-shell relative w-full py-16 md:py-20 lg:py-10 2xl:py-16">
+          {/* Two columns from lg (November 2026): the words, and the community network on the right, every group
+              joined to DEVSA, which is what "Every Group" means. The network draws once and then holds still, so it
+              doesn't compete with the h1 the way the Spotlight 3 loop did when it sat here. */}
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
+          <div className="min-w-0">
           <div className="space-y-4">
-            <p className="text-sm md:text-base font-medium text-white/55 uppercase tracking-[0.2em]">
-              Community Calendar
-            </p>
-
             {/* The page's h1. This section is the subject of /events, so the
                 headline belongs here rather than on the featured-event promo
                 above it, which rotates and is deliberately an h2.
@@ -1041,10 +1017,11 @@ export function CommunityEventsSection({
                 event. At 72px in a column this wide it wrapped to three lines;
                 at 60px it breaks cleanly after "Every Group." — same reason
                 PartnerCta's heading is capped. */}
-            <h1 className="text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-black tracking-[-0.02em]">
+            {/* Semibold with the upright Geist Serif accent, as the homepage and Building Together set headings
+                (November 2026); it was black weight with a light italic "One". */}
+            <h1 className="text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-semibold tracking-[-0.03em]">
               Every Group.{" "}
-              <span className="text-white/55 font-light italic">One</span>{" "}
-              Calendar.
+              <span className="font-serif font-normal text-white/55">One Calendar.</span>
             </h1>
           </div>
 
@@ -1075,14 +1052,16 @@ export function CommunityEventsSection({
               number that pops in from nowhere. */}
           <div className="space-y-5 max-w-3xl mt-6">
             <p className="text-balance tracking-tight md:tracking-normal text-xl md:text-2xl text-white/70 leading-[1.4] font-light">
-              Python, Linux, .NET, AI, agents, game dev, UX, design, data,
-              security, AWS, Google.{" "}
+              {/* The why, tied to the homepage's (November 2026): one place that stays current, so a reader
+                  doesn't miss the room. The verticals stay in the sentence, for search. "Groups and student orgs",
+                  as the rest of the site says, not "communities". */}
               <strong className="font-semibold text-white">
                 {communityCount
-                  ? `All ${communityCount} communities publish here`
-                  : "San Antonio's tech communities publish here"}
+                  ? `All ${communityCount} groups and student orgs publish here`
+                  : "San Antonio's tech groups and student orgs publish here"}
               </strong>
-              , and this is the page that stays current.
+              : Python, Linux, .NET, AI, agents, game dev, UX, design, data, security, AWS, Google. One place that
+              stays current, so you don&apos;t miss the room meant for you.
             </p>
 
             {/* Subscribing is the action this page exists to produce.
@@ -1100,7 +1079,10 @@ export function CommunityEventsSection({
                 the foot of the section, where the feed, the embed and
                 organizer publishing are explained properly instead of as an
                 aside nobody read. */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            {/* One button, then the two secondary asks in one style (November 2026): a muted question and a bold
+                link with an arrow. "Add your event" was an underlined link with a plus sign, and "Give a talk" a
+                third style below it. "Run a group?" is the homepage's wording. */}
+            <div>
               <button
                 onClick={() => setShowCalendarSubscribe(true)}
                 className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100"
@@ -1108,13 +1090,36 @@ export function CommunityEventsSection({
                 <CalendarPlus className="h-4 w-4" />
                 Subscribe to the calendar
               </button>
+            </div>
+
+            <div className="space-y-2 pt-2 text-sm text-white/70">
+              <p>
+                Run a group?{" "}
+                <Link
+                  href="/organizers"
+                  className="group inline-flex items-center gap-1 font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                >
+                  Add your event
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </Link>
+              </p>
+
+            {/* The call for speakers, as the hero's second ask (November 2026). It was its own section, "Have a Talk
+                in You?", after the calendar; the live count of groups looking is what made it persuasive, so it
+                came with it. */}
+            <p>
+              Have a talk in you?{" "}
+              {speakersOpen > 0
+                ? `${speakersOpen} ${speakersOpen === 1 ? "group is" : "groups are"} looking for speakers. `
+                : "Every group here needs speakers. "}
               <Link
-                href="/organizers"
-                className="group inline-flex items-center gap-1.5 text-sm font-medium text-white/70 underline underline-offset-4 decoration-white/30 transition-colors hover:text-white hover:decoration-white/60"
+                href="/give-a-talk"
+                className="group inline-flex items-center gap-1 font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
               >
-                <Plus className="h-3.5 w-3.5" />
-                Organizing something? Add your event
+                Give a talk
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
+            </p>
             </div>
 
             {/* The featured slot, under Subscribe. Still a slot — the
@@ -1123,10 +1128,15 @@ export function CommunityEventsSection({
             {featured && <div className="max-w-xl pt-4">{featured}</div>}
           </div>
           </div>
+          {/* Capped in height so the band stays short enough for the calendar to show in the first screen. */}
+          <div className="hidden lg:flex lg:justify-end">
+            <CommunityNetwork communities={allCommunities} className="h-auto w-full max-h-[440px]" />
+          </div>
+          </div>
         </div>
       </div>
 
-      <div className="relative page-shell pt-12 sm:pt-16">
+      <div className="relative page-shell pt-12 sm:pt-16 lg:pt-10">
 
         {/* Mobile Calendar */}
         <div className="lg:hidden mb-8">

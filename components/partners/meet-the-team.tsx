@@ -22,66 +22,29 @@ export function MeetTheTeam() {
           className="max-w-4xl mb-14 md:mb-20"
         >
           <div className="space-y-4 max-w-3xl">
-            <p className="text-sm md:text-base font-medium text-white/40 uppercase tracking-[0.2em]">
-              Meet the Team
-            </p>
-            <h2 className="text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black tracking-[-0.02em]">
-              A 501(c)(3) Nonprofit{" "}
-              <span className="text-white/50 font-light italic">
-                Built for
-              </span>{" "}
-              Learners and Builders.
+            {/* Shorter, and saying who (November 2026). It was "A 501(c)(3) Nonprofit Built for Learners and
+                Builders.", which repeated the page's headline; the paragraph below carries the 501(c)(3). */}
+            <h2 className="text-balance font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-[-0.03em]">
+              Who <span className="text-white/55 font-serif font-normal">Runs It</span>.
             </h2>
           </div>
 
           <div className="space-y-6 max-w-3xl mt-8">
-            {/* "Built for Learners and Builders" (November 2026), the audience
-                the About hero and the branding kit's Audience line name. It
-                was "Built for the Active Builders", which narrowed the hero's
-                audience back down one section later. "Learners" claims who
-                DEVSA is for, not that it teaches them: the teaching is the
-                groups', as below. Before that it was "Built on Education".
-            
-                The headline said education and the paragraph said "through
-                education workshops, events, and resources" — the one claim
-                this page spends three sections disowning. How It Works, two
-                scrolls up, is explicit that the teaching is somebody else's:
-                "The people who can teach — from the people DEVSA knows.
-                learnOPENtech ran two and a half hours on Linux." A headline
-                taking credit for it contradicted the argument underneath it.
-            
-                What replaced it is the thing every other block on this page is
-                also pointed at. Partners want access to the active builders.
-                The groups want to be found by them. The builders are looking
-                for the groups, and for the learners coming up behind them.
-                Three asks, one object — and DEVSA is the channel they meet on.
-                Naming that is more useful than naming a charitable category,
-                and it is the same object PartnerCta and DonationCta name.
-            
-                "resources" went with it — the vague noun already removed from
-                the metadata, the footer and the hero — and so did "every
-                program", which implies DEVSA operates programs when the
-                claim is that it operates a calendar, a directory, a room and
-                its own conferences, and deliberately not the groups.
-            
-                The paragraph also carried a typo for as long as it existed:
-                "through education workshops" was missing either a comma or the
-                "al" on "educational". */}
+            {/* Aligned to the homepage and Building Together (November 2026): "the groups run their rooms" is the
+                homepage's Rooms line and Building Together's premise, "connect" is the homepage's why ("a city keeps its builders" was here for a day; the origin story says it, once), and
+                "partners back that work" is Building Together's "Back the People", said as the promise behind
+                "no sales funnel" without repeating the slogan the Building Together hero carries.
+                One paragraph, about governance (November 2026). It was two that argued the page's why a fourth
+                time ("one constituency… DEVSA is the channel all three meet on") under a title that asks who runs
+                it. It keeps the strongest line, the board's one question, says "learners and builders" as the rest
+                of the page does, and "back", not "reach": partners back people, they don't buy access to them (the
+                same change Building Together's "Back the People" made). Earlier history is in git. */}
             <p className="text-xl md:text-2xl text-white/70 leading-[1.4] font-light">
-              DEVSA is a registered{" "}
-              <strong className="font-semibold text-white">
-                501(c)(3) nonprofit
-              </strong>{" "}
-              with one constituency: the people actually building here.
-              Partners want to reach them. Community groups want to be found by
-              them. The builders are looking for the groups — and for the
-              learners coming up behind them.
-            </p>
-            <p className="text-base md:text-lg text-white/50 leading-relaxed">
-              DEVSA is the channel all three meet on, and the board holds that
-              line. The calendar, the public directory and the conferences are
-              judged on one question: do they put those people in the same
-              room?
+              The groups run their rooms; a volunteer board runs DEVSA, as a{" "}
+              <span className="whitespace-nowrap">501(c)(3)</span>. It holds everything DEVSA does to one test: does
+              it connect San Antonio&apos;s <strong className="font-semibold text-white">learners and builders</strong>,
+              with each other and with the rooms the groups run? Partners back that work; they don&apos;t buy access
+              to the people in it.
             </p>
           </div>
         </motion.div>

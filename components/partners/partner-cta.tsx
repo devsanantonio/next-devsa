@@ -1,9 +1,14 @@
 "use client"
 
-import { useState } from "react"
-import { motion } from "motion/react"
 import Image from "next/image"
-import { Handshake, Heart, ArrowUpRight } from "lucide-react"
+import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
+import { conferences, type Conference } from "@/data/conferences"
+import { ConferenceMark } from "@/components/events/conference-mark"
+import { getInvolvedHref } from "@/lib/get-involved"
+
+/** DEVSA's four conferences, in the homepage rail's order: what a sponsor mainly buys. */
+const CONFERENCE_ORDER = ["more-human-than-human", "the-model", "access-granted", "pysanantonio"]
 
 /**
  * The worked example this block never had.
@@ -97,217 +102,96 @@ const SHE_BUILDS = {
  * communities" while Firestore held twenty-three, which is the same hardcoded
  * count that let the footer publish nine of them.
  */
-/**
- * The second worked example, at a city scale: what DEVSA ran inside SA Startup
- * + Tech Week 2026 (from the week's own schedule in next-sasw). Facts DEVSA can
- * state on its own; the week's results and sponsor amounts are SASTW's to share.
- * Shown as a switch with SheBuilds, so the section keeps its size and photo slot.
- */
-const SASTW = {
-  /* The Model at the Rand during the week, its name on the screen: from the
-     week's own recap (next-sasw, public/home/recap/r00.jpg). The frame id is in
-     the filename, so a different picture can't reuse this name and be served
-     from a stale cache. */
-  photo: "/photos/sastw-2026-the-model-r00.webp",
-  photoWidth: 1067,
-  photoHeight: 1600,
-  alt: "A panel on The Model's stage at the Rand during SA Startup + Tech Week 2026, the week's name on the screens",
-} as const
-
-export function PartnerCta({ communityCount }: { communityCount?: number }) {
-  const [example, setExample] = useState<"shebuilds" | "sastw">("shebuilds")
-  const tab = (key: "shebuilds" | "sastw", label: string) => (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={example === key}
-      onClick={() => setExample(key)}
-      className={`border-b-2 pb-1 text-sm md:text-base font-semibold transition-colors ${
-        example === key ? "border-[#ef426f] text-white" : "border-transparent text-white/55 hover:text-white/80"
-      }`}
-    >
-      {label}
-    </button>
-  )
+export function PartnerCta({
+  communityCount,
+}: {
+  communityCount?: number
+}) {
+  const conferenceList = CONFERENCE_ORDER.map((k) => conferences.find((c) => c.key === k)).filter((c): c is Conference => !!c)
   return (
+    // Rebuilt November 2026, one screen from lg: the pitch, one line of proof and one button on the left, the
+    // SheBuilds photograph on the right. The partner logos that sat under both moved to Work With Us. It was two
+    // paragraphs, a tab switch between two examples (each a paragraph), two buttons and the logos, about 1,100px.
+    // The examples are one line now, SheBuilds and the SA Startup + Tech Week tech track named together.
     <section
       id="partner"
-      className="bg-black border-b border-gray-800 scroll-mt-20"
+      className="flex scroll-mt-20 flex-col justify-center bg-black py-16 sm:py-20 lg:min-h-[calc(100svh-48px)] lg:py-10"
       data-bg-type="dark"
     >
-      <div className="page-shell py-16 sm:py-20 md:py-24 lg:py-28">
-        {/* The text column takes the extra width, not the card.
-        
-            At an even split the column lands near 590px, and "Reach the
-            People" does not fit on one line in it at any size this heading
-            runs — so the two-line break below became a three-line one. The
-            card had width to spare: its photograph and five short sentences
-            read fine narrower. */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.12fr_1fr] lg:gap-20">
-          {/* Left: intro text */}
-          <motion.div
-            initial={{ y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-7xl"
-          >
-            <div className="space-y-4">
-              <p className="text-sm md:text-base font-medium text-white/40 uppercase tracking-[0.2em]">
-                Partner with DEVSA
-              </p>
-              {/* Two lines, broken deliberately rather than left to wrap.
-              
-                  "Reach the People" is the ask and "Doing the Work" is the
-                  qualifier the whole block turns on — the paragraph below it
-                  spends its length on that distinction ("you already have the
-                  relationships at the director and executive level; this is the
-                  other altitude"). Letting the two run together put the break
-                  wherever the column happened to end, which on most widths
-                  landed mid-phrase.
-              
-                  `block` rather than a <br />, so each line is still one
-                  element and can wrap inside itself on a narrow screen without
-                  the pair coming apart. */}
-              {/* Stops at 6xl, where most marketing h2 on this site run on to
-                  xl:text-7xl. That ramp assumes a full-width heading; this one
-                  lives inside a grid cell about half the shell wide, and at
-                  72px "Reach the People" cannot fit on one line in it however
-                  the column is divided. HowWeHelp, the section directly above
-                  and the only other constrained heading on this page, already
-                  stops at 6xl for the same reason — so this matches its real
-                  neighbour rather than the general rule. */}
-              <h2 className="font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-black tracking-[-0.02em]">
-                <span className="block">Reach the People</span>
-                <span className="block">
-                  <span className="text-white/50 font-light italic">Doing</span>{" "}
-                  the Work.
+      <div className="page-shell w-full">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+          <div>
+            <h2 className="font-sans text-white leading-[0.95] text-4xl md:text-5xl lg:text-6xl font-semibold tracking-[-0.03em]">
+              {/* "Back", not "Reach" (November 2026): partners support people; they don't buy access to them (sell
+                  naming, never people). It matches the hero's "the partners who back them". */}
+              <span className="block">Back the People</span>
+              <span className="block text-white/50 font-serif font-normal">Doing the Work.</span>
+            </h2>
+            {/* For tech companies' community and developer-relations teams (Jesse, November 2026): the pitch is
+                the room their tools land in, the proof is one line of what has happened (a list of the companies was tried and taken out, Jesse), and the ask
+                is a pop-up or an activation. The in-kind partner logos moved down to Work With Us. */}
+            <p className="mt-6 max-w-xl text-pretty text-lg md:text-xl text-white/75 leading-[1.45] font-light">
+              Bring your tools into the room. DEVSA builds the pop-up, workshop or conference activation around them,{" "}
+              <strong className="font-semibold text-white">co-designed with you</strong>, for the engineers, analysts,
+              designers and students across {communityCount ? `${communityCount} ` : ""}community groups.
+            </p>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/65">
+              Like <strong className="font-semibold text-white">SheBuilds</strong> with Lovable on International
+              Women&apos;s Day, taught by{" "}
+              <a
+                href={SHE_BUILDS.teacherUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+              >
+                Laura Ruiz-Roehrs
+              </a>
+              , and the tech track DEVSA ran for <strong className="font-semibold text-white">SA Startup + Tech Week</strong>.
+            </p>
+            {/* To the Work With Us form with the way chosen: nothing links to /sponsor (Jesse, November 2026). */}
+            <Link
+              href={getInvolvedHref("partner", "popup")}
+              className="group mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100"
+            >
+              Sponsor a pop-up
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          {/* The SheBuilds photograph, kept (Jesse). Height follows the window so the section fits one screen. */}
+          <figure className="relative aspect-4/5 overflow-hidden rounded-2xl border border-white/10 bg-black lg:aspect-auto lg:h-[min(calc(100svh-380px),30rem)]">
+            <Image
+              src={SHE_BUILDS.photo}
+              alt="Laura Ruiz-Roehrs in conversation with an attendee at SheBuilds, a builder working at a laptop behind them"
+              fill
+              sizes="(max-width: 1024px) 100vw, 520px"
+              className="object-cover object-[center_30%]"
+            />
+          </figure>
+        </div>
+
+        {/* The conferences under the pitch (November 2026): the page aimed at tech companies named them only as
+            "conference activation". Their four marks, as the homepage rail sets them, and the one ask. */}
+        <div className="mt-10 border-t border-white/10 pt-6">
+          <ul className="flex flex-col divide-y divide-white/10 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:divide-y-0">
+            {conferenceList.map((c) => (
+              <li key={c.key} className="py-3 lg:py-0">
+                <Link href={c.href ?? "/events"} className="block w-fit rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00b2a9]">
+                  <ConferenceMark conference={c} size="card" />
+                </Link>
+              </li>
+            ))}
+            <li className="pt-4 lg:pt-0">
+              <Link href={getInvolvedHref("partner", "conference")} className="group inline-flex items-center gap-2 text-sm font-semibold leading-snug text-white">
+                <span className="underline decoration-white/30 underline-offset-4 group-hover:decoration-white">
+                  Sponsor the
+                  <br />
+                  2027 conferences
                 </span>
-              </h2>
-            </div>
-
-            <div className="space-y-6 max-w-5xl mt-8">
-              <p className="text-xl md:text-2xl text-white/70 leading-[1.4] font-light">
-                Workshops, conferences and recurring activations,{" "}
-                <strong className="font-semibold text-white">
-                  co-designed with DEVSA
-                </strong>
-                , putting you in front of the active builders across{" "}
-                {communityCount ? `${communityCount} ` : ""}community groups in
-                San&nbsp;Antonio.
-              </p>
-              {/* The distinction that makes this worth a partner's time, and
-                  it was missing.
-          
-                  "Reaching 20+ communities" on its own is the vocabulary of a
-                  lead list, which is the one thing DEVSA is not. What it
-                  actually offers is a different altitude: partners already have
-                  the director and executive relationships in these industries.
-                  What they do not have is the frontline — the engineers,
-                  analysts, designers and students doing the work — and that is
-                  who DEVSA is made of. Saying so is both more honest and a
-                  better argument. */}
-              <p className="text-base md:text-lg text-white/55 leading-relaxed">
-                You already have the relationships at the director and executive
-                level. This is the other altitude — the engineers, analysts,
-                designers and students doing the work day to day, in the same
-                industries. Let&apos;s design something together.
-              </p>
-            </div>
-
-            {/* The worked example, then the ask. A reader should know one thing
-                DEVSA has actually done before being invited to email. */}
-            <div className="mt-10 border-t border-white/10 pt-8">
-              <p className="text-xs md:text-sm font-medium text-white/40 uppercase tracking-[0.15em]">
-                What That Looks Like
-              </p>
-              <div role="tablist" aria-label="Examples" className="mt-4 flex gap-6">
-                {tab("shebuilds", "SheBuilds")}
-                {tab("sastw", "SA Startup + Tech Week")}
-              </div>
-              {example === "sastw" ? (
-              <p className="mt-4 max-w-2xl text-base md:text-lg text-white/70 leading-relaxed">
-                <strong className="font-semibold text-white">SA Startup + Tech Week</strong>{" "}
-                asked DEVSA to run its tech track in 2026. Twelve events at the
-                Rand, PySanAntonio, Access Granted and The Model among them. A
-                computer drive at the Central Library with learnOPENtech and
-                LaunchSA. Seven speakers at Texas Public Radio.
-              </p>
-              ) : (
-              <p className="mt-4 max-w-2xl text-base md:text-lg text-white/70 leading-relaxed">
-                <strong className="font-semibold text-white">SheBuilds</strong>{" "}
-                ran worldwide on International Women&apos;s Day. Lovable started
-                it. Anthropic and Stripe put the credits in people&apos;s hands.{" "}
-                <a
-                  href={SHE_BUILDS.teacherUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-white underline underline-offset-4 decoration-white/30 transition-colors hover:decoration-white/70"
-                >
-                  Laura Ruiz-Roehrs
-                </a>{" "}
-                taught it. Berry to Bean opened on a Sunday. DEVSA brought
-                San&nbsp;Antonio&apos;s builders — and they shipped.
-              </p>
-              )}
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href="#get-involved"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#ef426f] px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#d93a62]"
-                >
-                  <Handshake className="h-5 w-5" />
-                  Partner With Us
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-                {/* This was labeled "Sponsor an Event" and went to #donate, so
-                    a would-be event sponsor was sent to make a general gift,
-                    which cannot be designated to an event. It now says what it
-                    does. Sponsoring an event is a partnership conversation, and
-                    Partner With Us starts it. */}
-                <a
-                  href="#donate"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/6 px-6 py-3.5 text-sm font-medium text-white transition-all hover:border-white/20 hover:bg-white/10 md:text-base"
-                >
-                  <Heart className="h-4 w-4" />
-                  Support the Work
-                </a>
-              </div>
-
-            </div>
-          </motion.div>
-
-          {/* Right: the photograph, full height.
-
-              This was a card holding the example, the credit and both buttons,
-              with the left column carrying only a heading and two paragraphs —
-              so the text ran out around 450px against a card reaching 765 and
-              left the same hole under it that How It Works had.
-
-              Same fix as there, for the same reason: everything the reader has
-              to read goes in one column, and the photograph stretches to meet
-              whatever height that lands at. The content was already in the
-              wrong place anyway — the ask and the evidence for it belong in
-              the reading column, not beside it. */}
-          <motion.div
-            initial={{ y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="lg:h-full"
-          >
-            <figure className="relative overflow-hidden rounded-2xl border border-white/10 bg-black lg:h-full">
-              <Image
-                key={example}
-                src={example === "sastw" ? SASTW.photo : SHE_BUILDS.photo}
-                alt={example === "sastw" ? SASTW.alt : "Laura Ruiz-Roehrs in conversation with an attendee at SheBuilds, a builder working at a laptop behind them"}
-                width={example === "sastw" ? SASTW.photoWidth : SHE_BUILDS.photoWidth}
-                height={example === "sastw" ? SASTW.photoHeight : SHE_BUILDS.photoHeight}
-                sizes="(max-width: 1024px) 100vw, 620px"
-                className="aspect-4/5 w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
-              />
-            </figure>
-          </motion.div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </section>

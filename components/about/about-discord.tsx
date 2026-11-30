@@ -1,4 +1,6 @@
+import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import { Animated } from "@/components/follow/stickers"
 
 /**
  * The Discord, on /about: the page a search for "San Antonio tech Discord" can land on. /discord is only a
@@ -12,6 +14,11 @@ import { ArrowUpRight } from "lucide-react"
  * a plain list, and the headline swamped the section.)
  *
  * No member count: it moves every week, and a stale number is worse than none.
+ *
+ * Under it, the rest of the channels DEVSA runs (November 2026), so this section answers "where do I follow
+ * DEVSA" in full rather than for the Discord alone. Discord keeps the lead because it is where DEVSA started and
+ * where people talk; the others are where DEVSA announces. Facebook is reached through Instagram's shared posts,
+ * so it is named there rather than given a tile of its own.
  */
 const CHANNELS: { name: string; when: string; what: string }[] = [
   { name: "community-calendar", when: "Mondays", what: "The week's meetups, workshops and conferences, from the calendar" },
@@ -19,19 +26,21 @@ const CHANNELS: { name: string; when: string; what: string }[] = [
   { name: "build-and-tell", when: "Fridays", what: "Show what you built this week, finished or not" },
 ]
 
-export function AboutDiscord() {
+export function AboutDiscord({ members }: { members?: number }) {
   return (
     <section id="discord" className="w-full scroll-mt-20 bg-white" data-bg-type="light">
-      <div className="page-shell grid gap-12 border-t border-gray-200 py-16 md:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+      <div className="page-shell border-t border-gray-200 py-16 md:py-24">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-gray-500 md:text-base">Where DEVSA started</p>
-          <h2 className="mt-5 text-balance font-sans text-4xl font-black leading-[0.95] tracking-[-0.02em] text-gray-900 md:text-5xl lg:text-6xl xl:text-7xl">
+          <h2 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-gray-900 md:text-5xl lg:text-6xl xl:text-7xl">
             San Antonio&apos;s tech{" "}
-            <span className="font-light italic text-gray-500">Discord.</span>
+            <span className="font-serif font-normal text-gray-500">Discord.</span>
           </h2>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-gray-600">
-            DEVSA began as a Discord server in 2023, and it&apos;s still where the community talks every day: learners and
-            builders from across the city&apos;s groups, in one place between the meetups.
+            {/* The why, not a third telling of the start (November 2026): the timeline and the origin story already
+                say DEVSA began here. It sums up the channel card beside it: Mondays, weekdays, Fridays. */}
+            Between the meetups, this is where San Antonio&apos;s learners and builders find each other: the week&apos;s
+            events every Monday, a question to answer on weekdays, and what people built every Friday.
           </p>
           <a
             href="/discord"
@@ -41,11 +50,24 @@ export function AboutDiscord() {
           </a>
         </div>
 
-        {/* The server, drawn as its channel list: what happens there, and when. */}
+        {/* The server, drawn as its channel list, with one of /follow's stickers on its corner (Jesse, November
+            2026: the section read plain): the logo's prompt, animated
+            (its still frame under reduced motion). Decoration, so aria-hidden, and only from lg, where the
+            column has room for them to overhang. */}
+        <div className="relative min-w-0">
+          <span aria-hidden className="pointer-events-none absolute -bottom-10 -right-8 z-10 hidden -rotate-6 drop-shadow-[0_8px_14px_rgba(0,0,0,.35)] lg:block">
+            <Animated src="/follow/prompt.webp" still="/follow/prompt-still.webp" alt="" className="w-24" />
+          </span>
         <div className="min-w-0 overflow-hidden rounded-2xl border border-neutral-800 bg-[#0a0a0a] text-white">
           <div className="flex items-center justify-between gap-4 border-b border-neutral-800 px-5 py-3">
             <p className="font-mono text-[12px] text-white/80">DEVSA · Discord</p>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-white/50">Every week</p>
+            {/* The live count, from the invite (lib/discord-members.ts), as a fact about the server. */}
+            {members ? (
+              <p className="font-mono text-[12px] text-white/70">
+                <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#00b2a9] align-middle" aria-hidden />
+                {members.toLocaleString("en-US")} members
+              </p>
+            ) : null}
           </div>
           <ul className="divide-y divide-neutral-800">
             {CHANNELS.map((c) => (
@@ -68,6 +90,19 @@ export function AboutDiscord() {
             <span className="select-none text-[#ff8200]">→ </span>devsa.community/discord
           </a>
         </div>
+        </div>
+      </div>
+
+        {/* The other channels, as one line (November 2026). They were six tiles under "And everywhere else DEVSA
+            posts", repeating item 3 of What DEVSA Does just above; /follow is the full list. DEVSA TV is credited
+            in the branding kit's words: "TVSA, San Antonio's public access channel" (it is the City-run one). id="follow" stays, for "Where to follow" above. */}
+        <p id="follow" className="mt-12 max-w-3xl scroll-mt-20 border-t border-gray-200 pt-8 text-base leading-relaxed text-gray-600 md:mt-16">
+          DEVSA also posts on Instagram, LinkedIn, X and YouTube; DEVSA TV airs on TVSA, San Antonio&apos;s public access channel; and
+          DEVSA FM streams on YouTube.{" "}
+          <Link href="/follow" className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900">
+            Every channel
+          </Link>
+        </p>
       </div>
     </section>
   )

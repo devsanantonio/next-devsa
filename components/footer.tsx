@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "motion/react"
 import Link from "next/link"
 import { ArrowRight, X, Loader2 } from "lucide-react"
 import { conferences } from "@/data/conferences"
-import type { CommunityLink } from "@/lib/communities"
+import { SOCIAL_CHANNELS } from "@/lib/channels"
 import { useState } from "react"
 
 /**
@@ -211,12 +211,14 @@ function DonateModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
   )
 }
 
-export function Footer({ communities }: { communities: CommunityLink[] }) {
+export function Footer() {
   const currentYear = new Date().getFullYear()
   const [showDonate, setShowDonate] = useState(false)
 
+  // No top border on the footer (November 2026): the homepage close fades into this ground, and a page ending on
+  // white already meets it at a colour change, so the line was a seam everywhere.
   return (
-    <footer className="relative bg-neutral-950 border-t border-neutral-800/50 overflow-hidden">
+    <footer className="relative bg-neutral-950 overflow-hidden">
       {/* Main Footer Content */}
       <div className="page-shell pt-20 pb-16">
         <div className="flex flex-col lg:flex-row gap-14 lg:gap-20">
@@ -284,7 +286,7 @@ export function Footer({ communities }: { communities: CommunityLink[] }) {
                   under 509(a)(2). It classifies the organization and does not
                   assign it a subject, so nothing in it calls DEVSA an education
                   nonprofit. */}
-              {" "}nonprofit for San Antonio tech.
+              {" "}nonprofit for San Antonio&apos;s learners and builders.
             </p>
             {/* The EIN, because a footer is where a funder looks for it.
 
@@ -317,12 +319,14 @@ export function Footer({ communities }: { communities: CommunityLink[] }) {
           >
             {/* Pages */}
             <div>
-              <h3 className="text-white text-[13px] font-semibold uppercase tracking-wider mb-5">Site Navigation</h3>
+              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mb-4">Site Navigation</h3>
               <ul className="space-y-3.5">
                 <li><Link href="/buildingtogether" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Building Together</Link></li>
                 <li><Link href="/events" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Community Calendar</Link></li>
+                {/* Beside the calendar it fills: organizer access, for community groups and student orgs. Its only
+                    footer link went with "Find Your Community" (November 2026); the navbar doesn't carry it. */}
+                <li><Link href="/organizers" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">For Organizers</Link></li>
                 <li><Link href="/about" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">About</Link></li>
-                <li><Link href="/buildingtogether#get-involved" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Get Involved</Link></li>
                 <li><Link href="/code-of-conduct" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Code of Conduct</Link></li>
               </ul>
 
@@ -352,7 +356,7 @@ export function Footer({ communities }: { communities: CommunityLink[] }) {
                   and a footer that implies a schedule goes stale. No lockups
                   either — at 13px the marks would be illegible, and four of
                   them would compete with the DEVSA mark above. */}
-              <h3 className="text-white text-[13px] font-semibold uppercase tracking-wider mt-8 mb-5">Conferences</h3>
+              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mt-8 mb-4">Conferences</h3>
               <ul className="space-y-3.5">
                 {conferences
                   .filter((conference) => conference.href)
@@ -369,58 +373,52 @@ export function Footer({ communities }: { communities: CommunityLink[] }) {
               </ul>
             </div>
 
-            {/* Socials */}
+            {/* DEVSA's own pages, beside the navigation. GitHub joined them (November 2026) as "Build with DEVSA",
+                next to localhost:210: it is where people build with DEVSA, not a channel to follow. These pages sit
+                outside the navbar's destinations, and before the footer linked them /tv and /localhost were
+                reachable only by URL and the sitemap. */}
             <div>
-              <h3 className="text-white text-[13px] font-semibold uppercase tracking-wider mb-5">Stay Connected</h3>
-              <ul className="space-y-3.5">
-                <li><Link href="/discord" target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Discord</Link></li>
-                <li><Link href="https://linkedin.com/company/devsa" target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">LinkedIn</Link></li>
-                <li><Link href="https://instagram.com/devsatx" target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Instagram</Link></li>
-                <li><Link href="https://twitter.com/devsatx" target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Twitter (X)</Link></li>
-                <li><Link href="https://github.com/devsanantonio" target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">GitHub</Link></li>
-              </ul>
-
-              {/* Stacked under Stay Connected the way Conferences stacks under Site
-                  Navigation: a second heading in an existing column, so the grid is
-                  untouched, and this column, the shorter of the two, comes level with
-                  the first. These pages are DEVSA's own but sit outside the navbar's
-                  three destinations. Nothing else on the site linked to either: /tv
-                  (DEVSA programming on TVSA) and /localhost (small experiments with
-                  the city's open data) were reachable only by URL and the sitemap. */}
-              <h3 className="text-white text-[13px] font-semibold uppercase tracking-wider mt-8 mb-5">More from DEVSA</h3>
+              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mb-4">More from DEVSA</h3>
               <ul className="space-y-3.5">
                 <li><Link href="/give-a-talk" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Give a talk</Link></li>
+                {/* An action, not a page (it lands on Building Together's form), so it sits with the other ways to take
+                    part rather than in Site Navigation. */}
+                <li><Link href="/buildingtogether#get-involved" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Get involved</Link></li>
                 <li><Link href="/tv" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">DEVSA TV</Link></li>
                 <li><Link href="/fm" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">DEVSA FM</Link></li>
                 <li><Link href="/localhost" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">localhost:210</Link></li>
+                <li><Link href="https://github.com/devsanantonio" target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Build with DEVSA</Link></li>
               </ul>
             </div>
 
-            {/* Last on purpose: the column order is the arc the homepage
-                makes — what DEVSA is, what DEVSA runs, how to reach DEVSA,
-                then who else is in it.
-
-                The count is live, from the same list the page already has, so
-                it cannot drift the way the hardcoded names did. */}
+            {/* Stay Connected, as one row of icons and one link (November 2026). It was seven lines; /follow now
+                carries every channel, so the footer shows the five main ones (from lib/channels.tsx, the list
+                /follow and the homepage read) and points there for the rest: Facebook (Instagram's posts, shared),
+                DEVSA TV, DEVSA FM. "Find Your Community" went too: it repeated Building Together and /organizers,
+                which the navigation and the homepage already link. */}
             <div>
-              <h3 className="text-white text-[13px] font-semibold uppercase tracking-wider mb-5">Find Your Community</h3>
-              <p className="text-neutral-400 text-[13px] font-normal leading-relaxed">
-                {communities.length}+ specialty groups across San Antonio —
-                Python, Linux, AI, security, game dev and more.
-              </p>
+              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mb-4">Stay Connected</h3>
+              <ul className="flex flex-wrap gap-2">
+                {SOCIAL_CHANNELS.map(({ Icon, ...c }) => (
+                  <li key={c.name}>
+                    <a
+                      href={c.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`DEVSA on ${c.name}`}
+                      title={`${c.name} · ${c.handle}`}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-800 text-neutral-300 transition-colors hover:border-neutral-600 hover:text-white"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
               <Link
-                href="/buildingtogether"
-                className="mt-4 inline-flex items-center gap-1.5 text-[#ef426f] hover:text-[#fbbf24] text-[13px] font-medium leading-normal transition-colors"
+                href="/follow"
+                className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#ef426f] transition-colors hover:text-[#fbbf24]"
               >
-                Browse the directory
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              {/* the directory's other side: bring your group. Same words as /organizers and its share card */}
-              <Link
-                href="/organizers"
-                className="mt-2 flex w-fit items-center gap-1.5 text-[#ef426f] hover:text-[#fbbf24] text-[13px] font-medium leading-normal transition-colors"
-              >
-                Run a group? Your seat is open
+                Every channel
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

@@ -7,7 +7,7 @@ import {
 import { listCommunities, listCommunityProfiles } from "@/lib/communities"
 import { topicFilters } from "@/lib/community-topics"
 import { listPartners } from "@/lib/partners"
-import { StayConnected } from "@/components/partners/stay-connected"
+import { StudentLeaders } from "@/components/partners/student-leaders"
 import { HowWeHelp } from "@/components/partners/how-we-help"
 import { PartnerCta } from "@/components/partners/partner-cta"
 import { PartnerWays } from "@/components/partners/partner-ways"
@@ -20,8 +20,8 @@ import { jsonLdScript } from "@/lib/json-ld"
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
 export const metadata: Metadata = {
-  title: "San Antonio Tech Communities & Partners",
-  description: "San Antonio's tech groups and the partners behind them, in one directory, and the ways in: partner with DEVSA, host with a group, sponsor or donate.",
+  title: "Building Together: Groups, Partners and Sponsors",
+  description: "San Antonio's tech groups and student orgs in one directory, and the ways in: partner with DEVSA, sponsor a pop-up or conference, or donate.",
   keywords: [
     "San Antonio tech communities",
     "tech groups San Antonio",
@@ -56,8 +56,8 @@ export const metadata: Metadata = {
     canonical: "/buildingtogether",
   },
   openGraph: {
-    title: "San Antonio Tech Communities & Partners | DEVSA",
-    description: "San Antonio's tech groups and the partners behind them, in one directory, and the ways in: partner with DEVSA, host with a group, sponsor or donate.",
+    title: "Building Together: Groups, Partners and Sponsors | DEVSA",
+    description: "San Antonio's tech groups and student orgs in one directory, and the ways in: partner with DEVSA, sponsor a pop-up or conference, or donate.",
     url: `${siteUrl}/buildingtogether`,
     siteName: "DEVSA",
     images: [
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
         url: `${siteUrl}/api/og/buildingtogether`,
         width: 1200,
         height: 630,
-        alt: "San Antonio Tech Communities & Partners - DEVSA",
+        alt: "Make the rooms easier to run: DEVSA's groups, partners and the ways in",
       },
     ],
     locale: "en_US",
@@ -73,8 +73,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "San Antonio Tech Communities & Partners | DEVSA",
-    description: "San Antonio's tech groups and the partners behind them, in one directory, and the ways in: partner with DEVSA, host with a group, sponsor or donate.",
+    title: "Building Together: Groups, Partners and Sponsors | DEVSA",
+    description: "San Antonio's tech groups and student orgs in one directory, and the ways in: partner with DEVSA, sponsor a pop-up or conference, or donate.",
     images: [`${siteUrl}/api/og/buildingtogether`],
     creator: "@devsatx",
     site: "@devsatx",
@@ -140,8 +140,8 @@ export default async function GroupsPage({
           __html: jsonLdScript({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "San Antonio Tech Communities & Partners",
-            description: "San Antonio's tech groups and the partners behind them, in one directory, and the ways in: partner with DEVSA, host with a group, sponsor or donate.",
+            name: "Building Together: Groups, Partners and Sponsors",
+            description: "San Antonio's tech groups and student orgs in one directory, and the ways in: partner with DEVSA, sponsor a pop-up or conference, or donate.",
             url: `${siteUrlValue}/buildingtogether`,
             isPartOf: {
               "@type": "WebSite",
@@ -164,15 +164,19 @@ export default async function GroupsPage({
       {/* #get-involved and #donate render after the browser has looked for
           them; see the component. */}
       <ScrollToHash />
-      <GroupsHero communityCount={communities.length} topics={topics} />
-      <LogoShowcase logos={logos} />
-      {/* Between the gap and the ask. The hero states the problem and the
-          limit; StayConnected asks the reader to act. The mechanism — and one
-          instance of it having worked — belongs between them. */}
+      <GroupsHero communityCount={communities.length} />
+      <LogoShowcase logos={logos} topics={topics} />
+      {/* Between the gap and the ask: the hero states the problem, the
+          partner ask comes next, and the mechanism (and one instance of it
+          having worked) belongs between them. StayConnected moved to the
+          homepage in November 2026, where following DEVSA is the overview's
+          job; this page is the depth on the directory, partners and giving. */}
       <HowWeHelp />
-      <StayConnected />
+      {/* The roundtable's first audience, which this page had left out (November 2026). */}
+      <StudentLeaders orgs={communities.filter((c) => c.kind === "student" && c.logo).map((c) => ({ id: c.id, name: c.name, logo: c.logo! }))} />
       <PartnerCta communityCount={communities.length} />
-      <PartnerWays initialPath={giPath} initialWay={giWay} />
+      {/* The in-kind partners, under Work With Us' form (Jesse, November 2026); PartnerWays picks its listed few. */}
+      <PartnerWays initialPath={giPath} initialWay={giWay} partners={logos.filter((l) => l.type === "partner")} />
       {/* MeetTheTeam moved to /about.
 
           It sat between the partner ask and the donation ask on a page arguing
@@ -182,6 +186,8 @@ export default async function GroupsPage({
           the partner ask to the donation ask, which is the order a reader is
           already in. */}
       <DonationCta campaign={campaign} />
+      {/* The page ends on the donation ask. The close strip that followed it ("No sales funnel. No false
+          promises.") moved into the hero's paragraph in November 2026. */}
       </main>
     </>
   )

@@ -1,25 +1,33 @@
 import { ImageResponse } from "next/og"
-import { OgCard } from "@/lib/og-card"
-import { loadBrandFonts } from "@/lib/og-fonts"
+import { PhotoCard } from "@/lib/og-photo-card"
+import { ogAltLogo, ogPhoto } from "@/lib/og-photo"
+import { loadBrandMonoFonts, loadSerifFonts } from "@/lib/og-fonts"
 
 export const runtime = "nodejs"
 
 /**
- * Partners and communities.
- *
- * The old hook listed what DEVSA provides. This one leads with what the groups
- * keep, because that is the actual offer and the thing partners get wrong.
+ * Building Together's share card (rebuilt November 2026), saying what the page's hero says: "Make the Rooms Easier
+ * to Run", and the promise. It was "Bring the idea. We'll bring the builders.", a title the page dropped. The
+ * photograph is the hero's, the SA Startup + Tech Week stage, in colour as the page keeps it (Jesse).
  */
 export async function GET() {
-  const fonts = await loadBrandFonts()
+  const [serif, mono, photo, logo] = await Promise.all([
+    loadSerifFonts(),
+    loadBrandMonoFonts(),
+    ogPhoto("hero/sastw-stage-wide.webp", 560, 630, { position: "right" }),
+    ogAltLogo(),
+  ])
   return new ImageResponse(
     (
-      <OgCard
-        title={["Bring the idea.", "We’ll bring the builders."]}
-        hook="San Antonio&apos;s tech groups and the partners behind them. Partner with DEVSA, host with a group, or sponsor the work."
-        footer="Get involved"
+      <PhotoCard
+        title="Make the rooms"
+        accent="easier to run."
+        hook="San Antonio's groups and student orgs, the partners who back them, and the ways in. No sales funnel, no false promises."
+        address="/buildingtogether"
+        photo={photo}
+        logo={logo}
       />
     ),
-    { width: 1200, height: 630, fonts }
+    { width: 1200, height: 630, fonts: [...serif, ...mono] }
   )
 }

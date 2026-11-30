@@ -3,6 +3,7 @@ import { listCommunities, listCommunityProfiles } from "@/lib/communities"
 import { calendarRecord } from "@/lib/calendar-record"
 import { topicFilters } from "@/lib/community-topics"
 import { SponsorPage } from "@/components/sponsor/sponsor-page"
+import { discordMembers } from "@/lib/discord-members"
 
 /**
  * The 2027 sponsor packet, on the web: link-only.
@@ -28,25 +29,12 @@ export const metadata: Metadata = {
   },
 }
 
-/** The DEVSA Discord's member count, from its invite; the packet's Nov 10 figure if Discord doesn't answer. */
-async function discordMembers(): Promise<number> {
-  try {
-    const r = await fetch("https://discord.com/api/v10/invites/cvHHzThrEw?with_counts=true", {
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(2500),
-    })
-    const n = (await r.json()).approximate_member_count
-    if (Number.isFinite(n) && n > 0) return n
-  } catch {}
-  return 896
-}
-
 export default async function Page() {
   const [communities, profiles, record, discord] = await Promise.all([
     listCommunities(),
     listCommunityProfiles(),
     calendarRecord(),
-    discordMembers(),
+    discordMembers(896),
   ])
   const network = communities.filter((c) => c.logo).map((c) => ({ id: c.id, name: c.name, logo: c.logo! }))
   const stack = topicFilters(profiles).map((t) => ({

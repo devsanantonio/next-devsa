@@ -52,26 +52,25 @@ export function Navbar() {
             <div className="flex-1 min-w-0 relative flex items-center justify-end gap-0.5 lg:gap-1">
               {/* Desktop Nav Links — hidden on mobile */}
               <div className="hidden lg:flex items-center gap-0.5">
-                <Link
-                  href="/buildingtogether"
-                  className={`px-3 py-1.5 rounded-lg text-[13px] leading-tight font-normal tracking-wide transition-colors ${
-                    pathname === "/buildingtogether"
-                      ? "text-white bg-white/10"
-                      : "text-white/50 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  Building Together
-                </Link>
-                <Link
-                  href="/events"
-                  className={`px-3 py-1.5 rounded-lg text-[13px] leading-tight font-normal tracking-wide transition-colors ${
-                    pathname === "/events"
-                      ? "text-white bg-white/10"
-                      : "text-white/50 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  Community Calendar
-                </Link>
+                {/* The calendar first: priority 1 (November 2026). Organizers have a way in from the bar now, since
+                    groups posting is what fills the calendar. Links at 75% white, the current page in full white:
+                    at 50% the site's two main destinations were nearly the quietest text on it. */}
+                {[
+                  { href: "/events", label: "Community Calendar" },
+                  { href: "/buildingtogether", label: "Building Together" },
+                  { href: "/organizers", label: "For Organizers" },
+                ].map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={pathname === l.href ? "page" : undefined}
+                    className={`px-3 py-1.5 rounded-lg text-[13px] leading-tight font-normal tracking-wide transition-colors ${
+                      pathname === l.href ? "text-white bg-white/10" : "text-white/75 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                ))}
                 {/* Donate, where Shop was.
 
                     Shop was the only commercial item in a 501(c)(3)'s
@@ -98,18 +97,19 @@ export function Navbar() {
                 </Link>
               </div>
 
-              {/* Terminal dots — mobile only */}
+              {/* The phone menu button, said plainly (November 2026): a two-line icon and the word. It was three
+                  coloured dots, which read as a Mac window's controls, not a menu. 44px tall to tap. */}
               <button
                 onClick={() => setIsDrawerOpen(!isDrawerOpen)}
-                className="lg:hidden cursor-pointer transition-all duration-200 ease-in-out active:scale-90 focus:outline-none focus:ring-2 focus:ring-black/30 p-3 rounded-xl hover:bg-black/5 group"
-                aria-label="Toggle menu"
+                className="lg:hidden flex h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                aria-label="Open menu"
                 aria-expanded={isDrawerOpen}
               >
-                <div className="flex items-center space-x-1.5">
-                  <div className="w-2.5 h-2.5 bg-[#00b2a9] rounded-full transition-transform duration-200 group-hover:scale-110"></div>
-                  <div className="w-2.5 h-2.5 bg-[#ef426f] rounded-full transition-transform duration-200 group-hover:scale-110 group-hover:delay-75"></div>
-                  <div className="w-2.5 h-2.5 bg-[#ff8200] rounded-full transition-transform duration-200 group-hover:scale-110 group-hover:delay-150"></div>
-                </div>
+                <span aria-hidden className="flex w-5 flex-col gap-1.5">
+                  <span className="h-0.5 w-full rounded-full bg-white" />
+                  <span className="h-0.5 w-full rounded-full bg-white" />
+                </span>
+                Menu
               </button>
             </div>
           </div>

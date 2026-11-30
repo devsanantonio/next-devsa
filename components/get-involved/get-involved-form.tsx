@@ -26,7 +26,7 @@ const PATH_CHOICES: { key: GetInvolvedPath; label: string; blurb: string }[] = [
 ]
 
 /**
- * The Get Involved form. It owns its own choices. The five ways beside it are
+ * The Get Involved form. It owns its own choices. The five ways once listed beside it were
  * the menu to read, not a remote control for the dropdown; tying the two
  * together boxed the section's design in. A link with ?way= still opens it
  * with that way chosen.
@@ -90,11 +90,14 @@ export function GetInvolvedForm({
 
   const isPartner = path === "partner"
 
+  // No card (November 2026): the form sits on the page, so the section reads as one thing, not a box beside a list.
   return (
-    <form onSubmit={onSubmit} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <form onSubmit={onSubmit}>
+      {/* The two paths as a plain switch of text, the chosen one underlined: two filled cards were the busiest
+          thing in the section. */}
       <fieldset>
-        <legend className={labelClass}>What brings you here?</legend>
-        <div role="radiogroup" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <legend className="sr-only">What brings you here?</legend>
+        <div role="radiogroup" aria-label="What brings you here?" className="flex gap-6 border-b border-gray-200">
           {PATH_CHOICES.map((p) => {
             const on = path === p.key
             return (
@@ -107,21 +110,18 @@ export function GetInvolvedForm({
                   setPath(p.key)
                   setError(null)
                 }}
-                className={`rounded-xl border px-4 py-2.5 text-left transition-colors ${
-                  on
-                    ? "border-gray-900 bg-gray-900 text-white"
-                    : "border-gray-200 bg-white text-gray-900 hover:border-gray-300 hover:bg-gray-50"
+                className={`-mb-px border-b-2 pb-3 text-left text-base font-semibold transition-colors ${
+                  on ? "border-gray-900 text-gray-900" : "border-transparent text-gray-500 hover:text-gray-900"
                 }`}
               >
-                <span className="block text-sm font-semibold">{p.label}</span>
-                <span className={`block text-sm ${on ? "text-white/75" : "text-gray-500"}`}>{p.blurb}</span>
+                {p.label}
               </button>
             )
           })}
         </div>
       </fieldset>
 
-      <div className="mt-4 space-y-3.5">
+      <div className="mt-5 space-y-3.5">
         {/* One field in this slot for either path, so switching between them
             keeps the form the same height instead of jumping by a row. */}
         {isPartner ? (
@@ -193,7 +193,7 @@ export function GetInvolvedForm({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#ef426f] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#d93a62] disabled:opacity-60 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-60 sm:w-auto"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           {submitting ? "Sending…" : "Send"}
