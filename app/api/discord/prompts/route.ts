@@ -36,11 +36,11 @@ function buildPayload(dayKey: string) {
     `-# ${season?.emoji ?? emoji} ${title}${season ? ` · ${season.label}` : detail ? ` · ${detail}` : ''}`;
 
   // The Christmas countdown carries its own label in place of the series name: one count and the day's topic,
-  // e.g. `-# 🔔 22 days to Christmas · Visual inspiration`. Christmas Eve and Day say so instead.
+  // e.g. `-# 🔔 23 days to Christmas · Visual inspiration`. The countdown ends on the 23rd.
   if (prompt.advent) {
     const { date, emoji, topic } = prompt.advent;
     const left = 25 - +date.slice(3);
-    const countdown = left <= 1 ? `${emoji} ${topic}` : `${emoji} ${left} days to Christmas · ${topic}`;
+    const countdown = `${emoji} ${left} days to Christmas · ${topic}`;
     const head = `-# ${countdown}`;
     if (prompt.kind === 'build') {
       return {
@@ -57,7 +57,8 @@ function buildPayload(dayKey: string) {
     return {
       channel: 'vibe-chat' as const,
       body: {
-        content: head,
+        // A poll's note (an example and a spoilered answer) sits between the label and the poll.
+        content: prompt.advent.prompt.kind === 'poll' && prompt.advent.prompt.note ? `${head}\n${prompt.advent.prompt.note}` : head,
         allowed_mentions,
         poll: {
           question: { text: prompt.poll.question },
@@ -129,7 +130,7 @@ export async function GET(request: NextRequest) {
 
   const payload = buildPayload(dayKey);
   if (!payload) {
-    return NextResponse.json({ success: true, day: dayKey, message: 'Weekend: nothing to post' });
+    return NextResponse.json({ success: true, day: dayKey, message: 'Nothing to post today' });
   }
 
   const webhook = payload.channel === 'build-and-tell' ? BUILD_WEBHOOK : VIBE_WEBHOOK;

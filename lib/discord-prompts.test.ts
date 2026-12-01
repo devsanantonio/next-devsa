@@ -15,8 +15,9 @@ describe('Discord prompts', () => {
   });
 
   it('keeps every message well under 2000 characters', () => {
-    const adventText = ADVENT.flatMap((d) => (d.prompt.kind === 'poll' ? [] : [d.prompt.text]));
-    for (const t of [...QUESTIONS, ...BUILD_PROMPTS, ...SEASONS.flatMap((s) => [...s.questions, ...s.build]), ...adventText]) {
+    // The countdown's LeetCode days carry an example and a spoilered answer, so they run longer; Discord's limit is 2000.
+    for (const d of ADVENT) if (d.prompt.kind !== 'poll') expect(d.prompt.text.length, d.date).toBeLessThan(1200);
+    for (const t of [...QUESTIONS, ...BUILD_PROMPTS, ...SEASONS.flatMap((s) => [...s.questions, ...s.build])]) {
       expect(t.length).toBeLessThan(400);
     }
   });
@@ -90,17 +91,19 @@ describe('Discord prompts', () => {
     }
   });
 
-  it('counts down to Christmas every day, December 1 to 25, weekends included, without repeating', () => {
-    expect(ADVENT.map((d) => d.date)).toEqual(Array.from({ length: 25 }, (_, i) => `12-${String(i + 1).padStart(2, '0')}`));
+  it('counts down every day, December 1 to 23, weekends included, without repeating', () => {
+    expect(ADVENT.map((d) => d.date)).toEqual(Array.from({ length: 23 }, (_, i) => `12-${String(i + 1).padStart(2, '0')}`));
     const seen = new Set<string>();
-    for (let n = 1; n <= 25; n++) {
+    for (let n = 1; n <= 23; n++) {
       const p = promptForDay(`2026-12-${String(n).padStart(2, '0')}`);
       expect(p?.advent?.date).toBe(`12-${String(n).padStart(2, '0')}`);
       const key = p!.kind === 'poll' ? p!.poll.question : p!.text;
       expect(seen.has(key)).toBe(false);
       seen.add(key);
     }
-    // Saturday Dec 5 posts; the first Saturday after the countdown doesn't.
+    // Christmas Eve and Day post nothing (Jesse posts by hand); Saturday Dec 5 posts; a Saturday after the season doesn't.
+    expect(promptForDay('2026-12-24')).toBeNull();
+    expect(promptForDay('2026-12-25')).toBeNull();
     expect(promptForDay('2026-12-05')).not.toBeNull();
     expect(promptForDay('2027-01-16')).toBeNull();
   });
@@ -119,5 +122,16 @@ describe('Discord prompts', () => {
 
   it('varies the countdown emoji, never the same two days running', () => {
     for (let i = 1; i < ADVENT.length; i++) expect(ADVENT[i].emoji, ADVENT[i].date).not.toBe(ADVENT[i - 1].emoji);
+  });
+
+  it('hides every Jeopardy reply behind a spoiler', () => {
+    const jeopardy = ADVENT.filter((d) => d.prompt.kind === 'question' && d.prompt.text.includes('Jeopardy'));
+    expect(jeopardy.length).toBe(3);
+    for (const d of jeopardy) if (d.prompt.kind === 'question') expect(d.prompt.text).toMatch(/\|\|\*\*What (is|are) [\s\S]+\|\|/);
+  });
+
+  it('runs the AI agent thread in order: image, video, soundtrack, game', () => {
+    const steps = ADVENT.filter((d) => d.topic.startsWith('Your agent')).map((d) => d.topic.split(': ')[1]);
+    expect(steps).toEqual(['the image', 'the video', 'the soundtrack', 'the game']);
   });
 });

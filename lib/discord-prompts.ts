@@ -565,7 +565,7 @@ export const SEASONS: readonly Season[] = [
 ];
 
 /**
- * The Christmas countdown (December 2026): one post a day, December 1 to 25, weekends included, replacing the
+ * The Christmas countdown (December 2026): one post a day, December 1 to 23, weekends included, replacing the
  * general rotation for the month's first three and a half weeks (Jesse found the regular questions flat). Each day is
  * written for its date: building and learning across full-stack AI, databases, web and game design, security, the
  * harness around a model and the developer loop, a LeetCode-style problem every week, agents, model choice, open
@@ -574,6 +574,13 @@ export const SEASONS: readonly Season[] = [
  * so does DEVSA's own: localhost:210, DEVSA TV, DEVSA FM, and a day for each conference's crowd (PySanAntonio's
  * Python Jeopardy, The Model's creators, More Human Than Human's AI engineers, Access Granted's hacker club).
  * Fridays keep build-and-tell in #build-and-tell; the rest, DEVSA FM's song included, post in #vibe-chat.
+ *
+ * No LeetCode (Jesse, December 2026). Its slots went to Jeopardy, with the reply behind a Discord spoiler (||…||)
+ * so people answer, then click to reveal: PySanAntonio's day takes a clue from the Python Jeopardy board played at
+ * PySanAntonio II (next-sasw, lib/python-jeopardy.ts), and two AI Jeopardy days define a harness and a software
+ * factory. A creative thread runs through the month, The Model's challenge: picture an AI agent with an image
+ * model (Dec 3), animate it with a video model (Dec 9), give it a soundtrack for DEVSA FM (Dec 14), then put it in a
+ * game (Dec 19), sharing the prompt and the model each time.
  *
  * Not "Advent of Code" (Eric Wastl's name). Groups and partners are never named; tools are, as examples.
  * The label reads `-# 🔔 22 days to Christmas · Visual inspiration`: one count, normal case, the topic in plain words.
@@ -584,47 +591,53 @@ export interface AdventDay {
   date: string;
   /**
    * Leads the label, varied by the kind of day (Jesse, December 2026): 🎁 build-and-tell, ❄️ LeetCode, ✨ DEVSA's
-   * own days (its conferences, localhost:210, DEVSA TV and FM), 🌟 Christmas Eve, 🎄 Christmas Day, and ⛄ 🔔 🕯️ 🧦 ⭐
-   * rotating through the rest, never the same two days running.
+   * own days (its conferences, localhost:210, DEVSA TV and FM), and ⛄ 🔔 🕯️ 🧦 ⭐
+   * rotating through the rest, never the same two days running. 🌟 closes it on the 23rd.
    */
   emoji: string;
   /** Shown after the countdown in the label, in plain words. */
   topic: string;
-  prompt: { kind: 'question'; text: string } | { kind: 'poll'; poll: DiscordPoll } | { kind: 'build'; text: string };
+  /** A poll may carry a `note` above it: an example in a code block and the answer behind a spoiler. */
+  prompt: { kind: 'question'; text: string } | { kind: 'poll'; poll: DiscordPoll; note?: string } | { kind: 'build'; text: string };
 }
 
 export const ADVENT: readonly AdventDay[] = [
-  { date: '12-01', emoji: '⛄', topic: 'Countdown starts', prompt: { kind: 'question', text: 'What’s one thing you want to build or learn before the year ends? Post it here, and we’ll ask how it went on Christmas Eve.' } },
-  { date: '12-02', emoji: '❄️', topic: 'LeetCode', prompt: { kind: 'question', text: 'Santa’s list has duplicates. Given a list of names, return it with every repeat removed, in the order each name first appeared. What’s your approach, and what’s its time and space complexity?' } },
-  { date: '12-03', emoji: '🔔', topic: 'Visual inspiration', prompt: { kind: 'question', text: 'Share your visual inspiration: a site or interface you think is just cool, and tell us what caught your eye.' } },
+  { date: '12-01', emoji: '⛄', topic: 'Countdown starts', prompt: { kind: 'question', text: "What’s one thing you want to build or learn before the year ends? Post it here, and we’ll check in before Christmas." } },
+  { date: '12-02', emoji: '🔔', topic: 'Visual inspiration', prompt: { kind: 'question', text: 'Share your visual inspiration: a site or interface you think is just cool, and tell us what caught your eye.' } },
+  { date: '12-03', emoji: '✨', topic: 'Your agent: the image', prompt: { kind: 'question', text: "What does an AI agent look like to you? Create one with any AI image model, then share the image, your prompt and the model you used. Your agent comes back later this month. <https://devsa.community/events/the-model>" } },
   { date: '12-04', emoji: '🎁', topic: 'Build-and-tell', prompt: { kind: 'build', text: 'Countdown build-and-tell: show us what you’re building this December, finished or not.' } },
-  { date: '12-05', emoji: '🕯️', topic: 'Databases', prompt: { kind: 'poll', poll: { question: 'What’s the database behind your current project?', answers: ['Postgres', 'MySQL', 'SQLite', 'A document store (Mongo, Firestore)', 'A vector database', 'A spreadsheet, honestly'] } } },
-  { date: '12-06', emoji: '✨', topic: 'DEVSA FM', prompt: { kind: 'question', text: 'Make a song with AI for future DEVSA FM streams: lofi, a holiday track, a San Antonio anthem. Use ElevenLabs, Suno or whatever you like, then drop it below. <https://devsa.community/fm>' } },
-  { date: '12-07', emoji: '🧦', topic: 'The harness', prompt: { kind: 'question', text: 'The harness around a model, its prompts, tools, tests and guardrails, matters as much as the model. What’s one piece of your harness you’d never ship without?' } },
-  { date: '12-08', emoji: '✨', topic: 'PySanAntonio', prompt: { kind: 'question', text: 'Python Jeopardy, PySanAntonio edition. The answer: “[1, 2, 3, 1, 2, 3]”. What’s the question? Shortest expression wins bragging rights; explain it for anyone newer to Python.' } },
-  { date: '12-09', emoji: '⭐', topic: 'Tiny agents', prompt: { kind: 'question', text: 'Does a coding agent need an IDE? What’s the smallest setup you’d trust to write code for you: a terminal, a single binary, a script in CI?' } },
-  { date: '12-10', emoji: '✨', topic: 'Access Granted', prompt: { kind: 'question', text: 'Hacker club hours: what’s the cleverest bug you’ve found or the best CTF challenge you’ve solved? Walk us through how you got in. Sandboxes and your own systems only.' } },
+  { date: '12-05', emoji: '✨', topic: 'PySanAntonio', prompt: { kind: 'question', text: "Python Jeopardy, from PySanAntonio: Easy as Pi, for $200.\n> The “Pi” in this credit-card-sized computer originally came from Python.\nAnswer in the form of a question, then reveal ours: ||**What is Raspberry Pi?** It was made to teach kids to code, and Python was the language it shipped with. It still comes with Python, and an editor for beginners, out of the box.||" } },
+  { date: '12-06', emoji: '🕯️', topic: 'Databases', prompt: { kind: 'poll', poll: { question: 'What’s the database behind your current project?', answers: ['Postgres', 'MySQL', 'SQLite', 'A document store (Mongo, Firestore)', 'A vector database', 'A spreadsheet, honestly'] } } },
+  { date: '12-07', emoji: '✨', topic: 'Access Granted', prompt: { kind: 'question', text: 'Hacker club hours: what’s the cleverest bug you’ve found or the best CTF challenge you’ve solved? Walk us through how you got in. Sandboxes and your own systems only.' } },
+  { date: '12-08', emoji: '❄️', topic: 'AI Jeopardy', prompt: { kind: 'question', text: "AI Jeopardy, for $200.\n> It’s everything around a model that turns it into an agent: the prompts, the tools it can call, the checks on its work and the loop that runs it.\nAnswer in the form of a question, then reveal ours: ||**What is a harness?** The model does the thinking; the harness decides what it sees, what it can do and when its work is good enough. Two teams on the same model can get very different results because of their harness.||" } },
+  { date: '12-09', emoji: '✨', topic: 'Your agent: the video', prompt: { kind: 'question', text: "Bring your AI agent to life: animate the one you drew with any AI video model. Share the clip, your prompt and the video model you used. Didn’t make one on December 3? Start now." } },
+  { date: '12-10', emoji: '🧦', topic: 'The harness', prompt: { kind: 'question', text: 'The harness around a model, its prompts, tools, tests and guardrails, matters as much as the model. What’s one piece of your harness you’d never ship without?' } },
   { date: '12-11', emoji: '🎁', topic: 'Build-and-tell', prompt: { kind: 'build', text: 'Show us something you built with an AI model this year, and what you’d do differently now.' } },
-  { date: '12-12', emoji: '⛄', topic: 'Game design', prompt: { kind: 'question', text: 'You have one weekend to make a holiday game. What’s the core loop, in one sentence, and what engine are you opening?' } },
-  { date: '12-13', emoji: '✨', topic: 'localhost:210', prompt: { kind: 'question', text: 'San Antonio’s open data is spread across eight publishers: the City, Bexar County, VIA, the San Antonio River Authority, the Alamo Area MPO, Opportunity Home, the Edwards Aquifer Authority and TxDOT. Which would you open first, and what would you go looking for? <https://devsa.community/localhost>' } },
-  { date: '12-14', emoji: '🔔', topic: 'Developer loops', prompt: { kind: 'question', text: 'How long is your loop, from saving a file to knowing it works? What’s one change that would cut it in half, and what would you do with the time?' } },
-  { date: '12-15', emoji: '❄️', topic: 'LeetCode', prompt: { kind: 'question', text: 'Wrapping time: given holiday parties booked as [start, end], merge every overlap into one block. Do you sort first, or is there a trick? Post your solution and its complexity.' } },
-  { date: '12-16', emoji: '✨', topic: 'The Model', prompt: { kind: 'question', text: 'For the creators: what’s something you made with AI that you couldn’t have made alone, and which part did you insist on doing yourself?' } },
-  { date: '12-17', emoji: '🕯️', topic: 'Open weights', prompt: { kind: 'poll', poll: { question: 'Where do your models run?', answers: ['Frontier APIs only', 'Mostly APIs, some local', 'Mostly local, open weights', 'Haven’t tried local yet'] } } },
+  { date: '12-12', emoji: '✨', topic: 'localhost:210', prompt: { kind: 'question', text: 'San Antonio’s open data is spread across eight publishers: the City, Bexar County, VIA, the San Antonio River Authority, the Alamo Area MPO, Opportunity Home, the Edwards Aquifer Authority and TxDOT. Which would you open first, and what would you go looking for? <https://devsa.community/localhost>' } },
+  { date: '12-13', emoji: '🔔', topic: 'Developer loops', prompt: { kind: 'question', text: "When you change your code, how long until you see whether it worked: a second, a minute, a full deploy? What’s the one thing that slows you down most?" } },
+  { date: '12-14', emoji: '✨', topic: 'Your agent: the soundtrack', prompt: { kind: 'question', text: "Give your AI agent a soundtrack: its theme song, made with any AI audio model or platform, from ElevenLabs to Suno. Share the track, your prompt and what you used. Tracks may play on future DEVSA FM streams. <https://devsa.community/fm>" } },
+  { date: '12-15', emoji: '❄️', topic: 'AI Jeopardy', prompt: { kind: 'question', text: "AI Jeopardy, for $400.\n> Instead of writing every line, a team builds this: a repeatable setup where agents write, test and ship the code, and people design the system and review what comes out.\nAnswer in the form of a question, then reveal ours: ||**What is a software factory?** The work moves from typing code to building the line that makes it: the specs, the agents, the tests and the checks at every step.||" } },
+  { date: '12-16', emoji: '✨', topic: 'The Model', prompt: { kind: 'question', text: 'For the creatives: what’s something you made with AI that you couldn’t have made alone, and which part did you insist on doing yourself?' } },
+  { date: '12-17', emoji: '⭐', topic: 'Full-stack AI', prompt: { kind: 'question', text: 'You’re building a full-stack AI app from scratch over the break. What’s your stack, front to back, including where the model runs and where its data lives?' } },
   { date: '12-18', emoji: '🎁', topic: 'Build-and-tell', prompt: { kind: 'build', text: 'Last build-and-tell before Christmas: show us the project you’re wrapping up for the year.' } },
-  { date: '12-19', emoji: '🧦', topic: 'Web behaviors', prompt: { kind: 'question', text: 'What’s an interaction on the web that just feels right, like a menu that opens exactly where you expect, or a search that knows what you meant? Link it.' } },
+  { date: '12-19', emoji: '⛄', topic: 'Your agent: the game', prompt: { kind: 'question', text: "Put your AI agent in a game: what would it do, and what would the player do? Tell us in one sentence and what you’d build it with. Built a prototype? Share it." } },
   { date: '12-20', emoji: '✨', topic: 'DEVSA TV', prompt: { kind: 'question', text: 'DEVSA TV puts San Antonio’s builders on TVSA, the city’s public access channel. If you could spotlight one local builder, group or project on air, who or what would it be? <https://devsa.community/tv>' } },
-  { date: '12-21', emoji: '❄️', topic: 'LeetCode', prompt: { kind: 'question', text: 'LRU cache for the sleigh: it holds N gifts, and when it’s full, the least recently used one gets dropped. Design get and put in O(1). Which two structures do you combine?' } },
+  { date: '12-21', emoji: '⛄', topic: 'Check-in', prompt: { kind: 'question', text: "On December 1 you told us what you wanted to build or learn before the year ends. How’s it going? Half-finished counts." } },
   { date: '12-22', emoji: '✨', topic: 'More Human Than Human', prompt: { kind: 'question', text: 'For the AI engineers: if agents wrote, tested and shipped most of your code, where would you put the one human checkpoint, and why there?' } },
-  { date: '12-23', emoji: '⭐', topic: 'Full-stack AI', prompt: { kind: 'question', text: 'You’re building a full-stack AI app from scratch over the break. What’s your stack, front to back, including where the model runs and where its data lives?' } },
-  { date: '12-24', emoji: '🌟', topic: 'Christmas Eve', prompt: { kind: 'question', text: 'On December 1 we asked what you wanted to build or learn before the year ended. How did it go? Half-finished counts.' } },
-  { date: '12-25', emoji: '🎄', topic: 'Christmas Day', prompt: { kind: 'question', text: 'Merry Christmas from DEVSA. Who in San Antonio helped you learn or build something this year? Give them a shoutout, and tag them if they’re here.' } },
+  { date: '12-23', emoji: '🌟', topic: 'Last question', prompt: { kind: 'question', text: "Last question before Christmas: who in San Antonio helped you learn or build something this year? Give them a shoutout, and tag them if they’re here." } },
 ];
 
-/** The countdown day for a San Antonio date, if it's December 1 to 25. */
+/** The countdown day for a San Antonio date, if it's December 1 to 23. */
 export function adventFor(dayKey: string): AdventDay | null {
   return ADVENT.find((d) => d.date === dayKey.slice(5)) ?? null;
 }
+
+/**
+ * Christmas Eve and Christmas Day post nothing: the countdown ends on the 23rd, and Jesse posts a Merry Christmas GIF
+ * by hand on the 24th (December 2026). The holiday edition picks up on the 26th.
+ */
+const QUIET_DAYS = ['12-24', '12-25'];
+export const isQuietDay = (dayKey: string) => QUIET_DAYS.includes(dayKey.slice(5));
 
 /**
  * The Monday the general banks start from: the first day these posted, so each
@@ -669,7 +682,7 @@ function generalIndex(day: number, kind: PromptKind): number {
   let n = 0;
   for (let d = 0; d < day; d++) {
     const key = dayKeyOf(d);
-    if (KIND_BY_WEEKDAY[weekdayOf(d)] === kind && !seasonFor(key) && !adventFor(key)) n++;
+    if (KIND_BY_WEEKDAY[weekdayOf(d)] === kind && !seasonFor(key) && !adventFor(key) && !isQuietDay(key)) n++;
   }
   return n;
 }
@@ -691,6 +704,7 @@ export function promptForDay(dayKey: string): DayPrompt | null {
   // The Christmas countdown posts every day, weekends included, ahead of any season or bank.
   const advent = adventFor(dayKey);
   if (advent) return { ...advent.prompt, advent } as DayPrompt;
+  if (isQuietDay(dayKey)) return null;
 
   const day = dayNumber(dayKey);
   const weekday = weekdayOf(day);
