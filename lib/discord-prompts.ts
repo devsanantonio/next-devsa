@@ -528,7 +528,8 @@ export const SEASONS: readonly Season[] = [
     name: 'Holidays',
     emoji: '🎄',
     label: 'HOLIDAY EDITION',
-    from: '12-14',
+    // After the Christmas countdown (ADVENT), so the year's last week still has its reflections.
+    from: '12-26',
     to: '12-31',
     questions: [
       'What’s on your tech wish list this year?',
@@ -562,6 +563,61 @@ export const SEASONS: readonly Season[] = [
     ],
   },
 ];
+
+/**
+ * The Christmas countdown (December 2026): one post a day, December 1 to 25, weekends included, replacing the
+ * general rotation for the month's first three and a half weeks (Jesse found the regular questions flat). Each day is
+ * written for its date: building and learning across full-stack AI, databases, web and game design, security, the
+ * harness around a model and the developer loop, a LeetCode-style problem every week, agents, model choice, open
+ * weights and local models. No news hooks: the posts are written weeks ahead, and a headline would be stale by the
+ * time it posted (Jesse), so each is a question that holds whatever ships that week. San Antonio runs through it, and
+ * so does DEVSA's own: localhost:210, DEVSA TV, DEVSA FM, and a day for each conference's crowd (PySanAntonio's
+ * Python Jeopardy, The Model's creators, More Human Than Human's AI engineers, Access Granted's hacker club).
+ * Fridays keep build-and-tell in #build-and-tell; the rest, DEVSA FM's song included, post in #vibe-chat.
+ *
+ * Not "Advent of Code" (Eric Wastl's name). Groups and partners are never named; tools are, as examples.
+ * The label reads `-# 🎄 DAY 3 · 22 DAYS TO CHRISTMAS · VISUAL INSPIRATION`.
+ */
+export interface AdventDay {
+  /** `MM-DD`. */
+  date: string;
+  /** Shown after the countdown in the label. */
+  topic: string;
+  prompt: { kind: 'question'; text: string } | { kind: 'poll'; poll: DiscordPoll } | { kind: 'build'; text: string };
+}
+
+export const ADVENT: readonly AdventDay[] = [
+  { date: '12-01', topic: 'KICKOFF', prompt: { kind: 'question', text: 'Day 1 of DEVSA’s countdown to Christmas: what’s one thing you want to build or learn before the year ends? Post it here, and we’ll ask how it went on Christmas Eve.' } },
+  { date: '12-02', topic: 'LEETCODE', prompt: { kind: 'question', text: 'Santa’s list has duplicates. Given a list of names, return it with every repeat removed, in the order each name first appeared. What’s your approach, and what’s its time and space complexity?' } },
+  { date: '12-03', topic: 'VISUAL INSPIRATION', prompt: { kind: 'question', text: 'Share your visual inspiration: a site or interface you think is just cool, and tell us what caught your eye.' } },
+  { date: '12-04', topic: 'BUILD-AND-TELL', prompt: { kind: 'build', text: 'Countdown build-and-tell: show us what you’re building this December, finished or not.' } },
+  { date: '12-05', topic: 'DATABASES', prompt: { kind: 'poll', poll: { question: 'What’s the database behind your current project?', answers: ['Postgres', 'MySQL', 'SQLite', 'A document store (Mongo, Firestore)', 'A vector database', 'A spreadsheet, honestly'] } } },
+  { date: '12-06', topic: 'DEVSA FM', prompt: { kind: 'question', text: 'Make a song with AI for future DEVSA FM streams: lofi, a holiday track, a San Antonio anthem. Use ElevenLabs, Suno or whatever you like, then drop it below. <https://devsa.community/fm>' } },
+  { date: '12-07', topic: 'THE HARNESS', prompt: { kind: 'question', text: 'The harness around a model, its prompts, tools, tests and guardrails, matters as much as the model. What’s one piece of your harness you’d never ship without?' } },
+  { date: '12-08', topic: 'PYSANANTONIO', prompt: { kind: 'question', text: 'Python Jeopardy, PySanAntonio edition. The answer: “[1, 2, 3, 1, 2, 3]”. What’s the question? Shortest expression wins bragging rights; explain it for anyone newer to Python.' } },
+  { date: '12-09', topic: 'TINY AGENTS', prompt: { kind: 'question', text: 'Does a coding agent need an IDE? What’s the smallest setup you’d trust to write code for you: a terminal, a single binary, a script in CI?' } },
+  { date: '12-10', topic: 'ACCESS GRANTED', prompt: { kind: 'question', text: 'Hacker club hours: what’s the cleverest bug you’ve found or the best CTF challenge you’ve solved? Walk us through how you got in. Sandboxes and your own systems only.' } },
+  { date: '12-11', topic: 'BUILD-AND-TELL', prompt: { kind: 'build', text: 'Show us something you built with an AI model this year, and what you’d do differently now.' } },
+  { date: '12-12', topic: 'GAME DESIGN', prompt: { kind: 'question', text: 'You have one weekend to make a holiday game. What’s the core loop, in one sentence, and what engine are you opening?' } },
+  { date: '12-13', topic: 'LOCALHOST:210', prompt: { kind: 'question', text: 'San Antonio’s open data is spread across eight publishers: the City, Bexar County, VIA, the San Antonio River Authority, the Alamo Area MPO, Opportunity Home, the Edwards Aquifer Authority and TxDOT. Which would you open first, and what would you go looking for? <https://devsa.community/localhost>' } },
+  { date: '12-14', topic: 'DEVELOPER LOOPS', prompt: { kind: 'question', text: 'How long is your loop, from saving a file to knowing it works? What’s one change that would cut it in half, and what would you do with the time?' } },
+  { date: '12-15', topic: 'LEETCODE', prompt: { kind: 'question', text: 'Wrapping time: given holiday parties booked as [start, end], merge every overlap into one block. Do you sort first, or is there a trick? Post your solution and its complexity.' } },
+  { date: '12-16', topic: 'THE MODEL', prompt: { kind: 'question', text: 'For the creators: what’s something you made with AI that you couldn’t have made alone, and which part did you insist on doing yourself?' } },
+  { date: '12-17', topic: 'OPEN WEIGHTS', prompt: { kind: 'poll', poll: { question: 'Where do your models run?', answers: ['Frontier APIs only', 'Mostly APIs, some local', 'Mostly local, open weights', 'Haven’t tried local yet'] } } },
+  { date: '12-18', topic: 'BUILD-AND-TELL', prompt: { kind: 'build', text: 'Last build-and-tell before Christmas: show us the project you’re wrapping up for the year.' } },
+  { date: '12-19', topic: 'WEB BEHAVIORS', prompt: { kind: 'question', text: 'What’s an interaction on the web that just feels right, like a menu that opens exactly where you expect, or a search that knows what you meant? Link it.' } },
+  { date: '12-20', topic: 'DEVSA TV', prompt: { kind: 'question', text: 'DEVSA TV puts San Antonio’s builders on TVSA, the city’s public access channel. If you could spotlight one local builder, group or project on air, who or what would it be? <https://devsa.community/tv>' } },
+  { date: '12-21', topic: 'LEETCODE', prompt: { kind: 'question', text: 'LRU cache for the sleigh: it holds N gifts, and when it’s full, the least recently used one gets dropped. Design get and put in O(1). Which two structures do you combine?' } },
+  { date: '12-22', topic: 'MORE HUMAN THAN HUMAN', prompt: { kind: 'question', text: 'For the AI engineers: if agents wrote, tested and shipped most of your code, where would you put the one human checkpoint, and why there?' } },
+  { date: '12-23', topic: 'FULL-STACK AI', prompt: { kind: 'question', text: 'You’re building a full-stack AI app from scratch over the break. What’s your stack, front to back, including where the model runs and where its data lives?' } },
+  { date: '12-24', topic: 'CHRISTMAS EVE', prompt: { kind: 'question', text: 'On Day 1 we asked what you wanted to build or learn before the year ended. How did it go? Half-finished counts.' } },
+  { date: '12-25', topic: 'CHRISTMAS DAY', prompt: { kind: 'question', text: 'Merry Christmas from DEVSA. Who in San Antonio helped you learn or build something this year? Give them a shoutout, and tag them if they’re here.' } },
+];
+
+/** The countdown day for a San Antonio date, if it's December 1 to 25. */
+export function adventFor(dayKey: string): AdventDay | null {
+  return ADVENT.find((d) => d.date === dayKey.slice(5)) ?? null;
+}
 
 /**
  * The Monday the general banks start from: the first day these posted, so each
@@ -605,13 +661,14 @@ export function seasonFor(dayKey: string): { season: Season; start: number } | n
 function generalIndex(day: number, kind: PromptKind): number {
   let n = 0;
   for (let d = 0; d < day; d++) {
-    if (KIND_BY_WEEKDAY[weekdayOf(d)] === kind && !seasonFor(dayKeyOf(d))) n++;
+    const key = dayKeyOf(d);
+    if (KIND_BY_WEEKDAY[weekdayOf(d)] === kind && !seasonFor(key) && !adventFor(key)) n++;
   }
   return n;
 }
 
 /**
- * What to post on a San Antonio date (`YYYY-MM-DD`), or null on a weekend.
+ * What to post on a San Antonio date (`YYYY-MM-DD`), or null on a weekend outside the Christmas countdown.
  *
  * Outside a season, each bank posts in list order from EPOCH. In a season the
  * week counts from the season's own first Monday, so its list starts at the
@@ -619,11 +676,15 @@ function generalIndex(day: number, kind: PromptKind): number {
  * questions, Tuesday and Thursday consecutive polls.
  */
 export type DayPrompt =
-  | { kind: 'question'; text: string; season?: Season; topic?: (typeof TOPICS)[number] }
-  | { kind: 'poll'; poll: DiscordPoll; season?: Season }
-  | { kind: 'build'; text: string; season?: Season };
+  | { kind: 'question'; text: string; season?: Season; topic?: (typeof TOPICS)[number]; advent?: AdventDay }
+  | { kind: 'poll'; poll: DiscordPoll; season?: Season; advent?: AdventDay }
+  | { kind: 'build'; text: string; season?: Season; advent?: AdventDay };
 
 export function promptForDay(dayKey: string): DayPrompt | null {
+  // The Christmas countdown posts every day, weekends included, ahead of any season or bank.
+  const advent = adventFor(dayKey);
+  if (advent) return { ...advent.prompt, advent } as DayPrompt;
+
   const day = dayNumber(dayKey);
   const weekday = weekdayOf(day);
   const kind = KIND_BY_WEEKDAY[weekday];

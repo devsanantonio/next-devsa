@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BUILD_PROMPTS, POLLS, QUESTIONS, SEASONS, promptForDay, seasonFor } from './discord-prompts';
+import { ADVENT, BUILD_PROMPTS, POLLS, QUESTIONS, SEASONS, promptForDay, seasonFor } from './discord-prompts';
 
-const allPolls = [...POLLS, ...SEASONS.flatMap((s) => s.polls)];
+const adventPolls = ADVENT.flatMap((d) => (d.prompt.kind === 'poll' ? [d.prompt.poll] : []));
+const allPolls = [...POLLS, ...SEASONS.flatMap((s) => s.polls), ...adventPolls];
 
 describe('Discord prompts', () => {
   it("fits every poll inside Discord's limits", () => {
@@ -14,7 +15,8 @@ describe('Discord prompts', () => {
   });
 
   it('keeps every message well under 2000 characters', () => {
-    for (const t of [...QUESTIONS, ...BUILD_PROMPTS, ...SEASONS.flatMap((s) => [...s.questions, ...s.build])]) {
+    const adventText = ADVENT.flatMap((d) => (d.prompt.kind === 'poll' ? [] : [d.prompt.text]));
+    for (const t of [...QUESTIONS, ...BUILD_PROMPTS, ...SEASONS.flatMap((s) => [...s.questions, ...s.build]), ...adventText]) {
       expect(t.length).toBeLessThan(400);
     }
   });
@@ -54,7 +56,8 @@ describe('Discord prompts', () => {
     expect(seasonFor('2026-10-20')?.season.name).toBe('Halloween and Día de los Muertos');
     expect(seasonFor('2026-11-02')?.season.name).toBe('Halloween and Día de los Muertos');
     expect(seasonFor('2026-11-03')).toBeNull();
-    expect(seasonFor('2026-12-25')?.season.name).toBe('Holidays');
+    expect(seasonFor('2026-12-28')?.season.name).toBe('Holidays');
+    expect(seasonFor('2026-12-25')).toBeNull(); // the Christmas countdown, not a season
     expect(seasonFor('2027-01-04')?.season.name).toBe('New Year');
     expect(seasonFor('2027-04-21')?.season.name).toBe('Fiesta');
   });
@@ -71,7 +74,7 @@ describe('Discord prompts', () => {
   it('never repeats a prompt inside a season', () => {
     for (const [from, to] of [
       ['2026-10-20', '2026-11-02'],
-      ['2026-12-14', '2026-12-31'],
+      ['2026-12-26', '2026-12-31'],
       ['2027-01-01', '2027-01-10'],
       ['2027-04-12', '2027-04-26'],
       ['2026-11-23', '2026-11-27'],
@@ -84,6 +87,33 @@ describe('Discord prompts', () => {
         expect(seen.has(key), `${from}: ${key}`).toBe(false);
         seen.add(key);
       }
+    }
+  });
+
+  it('counts down to Christmas every day, December 1 to 25, weekends included, without repeating', () => {
+    expect(ADVENT.map((d) => d.date)).toEqual(Array.from({ length: 25 }, (_, i) => `12-${String(i + 1).padStart(2, '0')}`));
+    const seen = new Set<string>();
+    for (let n = 1; n <= 25; n++) {
+      const p = promptForDay(`2026-12-${String(n).padStart(2, '0')}`);
+      expect(p?.advent?.date).toBe(`12-${String(n).padStart(2, '0')}`);
+      const key = p!.kind === 'poll' ? p!.poll.question : p!.text;
+      expect(seen.has(key)).toBe(false);
+      seen.add(key);
+    }
+    // Saturday Dec 5 posts; the first Saturday after the countdown doesn't.
+    expect(promptForDay('2026-12-05')).not.toBeNull();
+    expect(promptForDay('2027-01-16')).toBeNull();
+  });
+
+  it('pauses the general banks through the countdown rather than skipping them', () => {
+    // Nov 30 is a general question; the next general question after the countdown and the holidays
+    // is the one that followed it.
+    const before = promptForDay('2026-11-30');
+    const after = promptForDay('2027-01-11');
+    expect(before?.kind).toBe('question');
+    expect(after?.kind).toBe('question');
+    if (before?.kind === 'question' && after?.kind === 'question') {
+      expect(QUESTIONS.indexOf(after.text)).toBe(QUESTIONS.indexOf(before.text) + 1);
     }
   });
 });

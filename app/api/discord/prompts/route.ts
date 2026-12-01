@@ -35,6 +35,41 @@ function buildPayload(dayKey: string) {
   const label = (emoji: string, title: string, detail?: string) =>
     `-# ${season?.emoji ?? emoji} ${title}${season ? ` · ${season.label}` : detail ? ` · ${detail}` : ''}`;
 
+  // The Christmas countdown carries its own label in place of the series name: the day, the days left and the
+  // day's topic, e.g. `-# 🎄 DAY 3 · 22 DAYS TO CHRISTMAS · VISUAL INSPIRATION`. Christmas Eve and Day say so instead.
+  if (prompt.advent) {
+    const n = +prompt.advent.date.slice(3);
+    const left = 25 - n;
+    const countdown =
+      left === 0 ? '🎄 CHRISTMAS DAY' : left === 1 ? `🎄 DAY ${n} · CHRISTMAS EVE` : `🎄 DAY ${n} · ${left} DAYS TO CHRISTMAS · ${prompt.advent.topic}`;
+    const head = `-# ${countdown}`;
+    if (prompt.kind === 'build') {
+      return {
+        channel: 'build-and-tell' as const,
+        body: {
+          content: `${head}\n### ${prompt.text}\n-# Reply below with a screenshot, a link or a demo.`,
+          allowed_mentions,
+        },
+      };
+    }
+    if (prompt.kind === 'question') {
+      return { channel: 'vibe-chat' as const, body: { content: `${head}\n### ${prompt.text}`, allowed_mentions } };
+    }
+    return {
+      channel: 'vibe-chat' as const,
+      body: {
+        content: head,
+        allowed_mentions,
+        poll: {
+          question: { text: prompt.poll.question },
+          answers: prompt.poll.answers.map((text) => ({ poll_media: { text } })),
+          duration: 24,
+          allow_multiselect: false,
+        },
+      },
+    };
+  }
+
   if (prompt.kind === 'build') {
     return {
       channel: 'build-and-tell' as const,
@@ -74,7 +109,8 @@ function buildPayload(dayKey: string) {
  * GET — the weekday prompt for #vibe-chat or #build-and-tell. See
  * lib/discord-prompts.ts for what posts when.
  *
- * Registered in vercel.json, so it checks CRON_SECRET before anything else.
+ * Registered in vercel.json, daily (the Christmas countdown posts on weekends too; other weekends return
+ * nothing), so it checks CRON_SECRET before anything else.
  * Fails soft like the Monday digest: with the channel's webhook unset it
  * reports `configured: false` and posts nothing.
  *
