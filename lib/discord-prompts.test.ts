@@ -116,4 +116,8 @@ describe('Discord prompts', () => {
       expect(QUESTIONS.indexOf(after.text)).toBe(QUESTIONS.indexOf(before.text) + 1);
     }
   });
+
+  it('varies the countdown emoji, never the same two days running', () => {
+    for (let i = 1; i < ADVENT.length; i++) expect(ADVENT[i].emoji, ADVENT[i].date).not.toBe(ADVENT[i - 1].emoji);
+  });
 });

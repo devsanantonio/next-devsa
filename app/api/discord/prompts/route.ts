@@ -35,13 +35,12 @@ function buildPayload(dayKey: string) {
   const label = (emoji: string, title: string, detail?: string) =>
     `-# ${season?.emoji ?? emoji} ${title}${season ? ` · ${season.label}` : detail ? ` · ${detail}` : ''}`;
 
-  // The Christmas countdown carries its own label in place of the series name: the day, the days left and the
-  // day's topic, e.g. `-# 🎄 DAY 3 · 22 DAYS TO CHRISTMAS · VISUAL INSPIRATION`. Christmas Eve and Day say so instead.
+  // The Christmas countdown carries its own label in place of the series name: one count and the day's topic,
+  // e.g. `-# 🔔 22 days to Christmas · Visual inspiration`. Christmas Eve and Day say so instead.
   if (prompt.advent) {
-    const n = +prompt.advent.date.slice(3);
-    const left = 25 - n;
-    const countdown =
-      left === 0 ? '🎄 CHRISTMAS DAY' : left === 1 ? `🎄 DAY ${n} · CHRISTMAS EVE` : `🎄 DAY ${n} · ${left} DAYS TO CHRISTMAS · ${prompt.advent.topic}`;
+    const { date, emoji, topic } = prompt.advent;
+    const left = 25 - +date.slice(3);
+    const countdown = left <= 1 ? `${emoji} ${topic}` : `${emoji} ${left} days to Christmas · ${topic}`;
     const head = `-# ${countdown}`;
     if (prompt.kind === 'build') {
       return {
