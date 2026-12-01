@@ -19,8 +19,8 @@ export type Host = { id: string; name: string; logo?: string; type: "community" 
  * Every tile on this card is dark, so no logo sits in a white box on a dark
  * card. The original file is used, not lib/logo-invert's light-ground
  * variant, because the ground here is dark. A logo that is mostly dark ink
- * would vanish on it, so for those (mean brightness under 65 — of the forty
- * directory logos: 434 MEDIA, UTSA University College and Learn2AI) the
+ * would vanish on it, so for those (mean brightness under 65 on a transparent
+ * background: 434 MEDIA, UTSA University College, Learn2AI, Alamo City Unity) the
  * near-black pixels are lifted to the DEVSA mark's off-white while every
  * coloured pixel keeps its colour: UTSA's navy wordmark turns white and its
  * orange stays, the way its own reversed logo reads. Lifting dark pixels in
@@ -48,13 +48,22 @@ async function hostLogo(host: Host): Promise<{ src: string; color: string | null
     // background counts as neither colour.
     let sum = 0
     let weight = 0
+    let clear = 0
     for (let i = 0; i < data.length; i += 4) {
       const a = data[i + 3] / 255
-      if (a < 0.1) continue
+      if (a < 0.1) {
+        clear++
+        continue
+      }
       sum += a * lumOf(i)
       weight += a
     }
-    if (weight > 0 && sum / weight < 65) {
+    // Only a mark on a transparent background is ink to lift. A logo that is a whole picture on its own dark
+    // backdrop (Agentic Nights' knight, Alamo Agents', both 0% transparent) is already drawn for a dark ground:
+    // lifting its dark pixels turned the backdrop into a pale square and erased everything but the neon. The four
+    // ink logos are 39-66% transparent; 10% separates them cleanly.
+    const transparent = clear / (data.length / 4) >= 0.1
+    if (transparent && weight > 0 && sum / weight < 65) {
       for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3] >= 25 && lumOf(i) < 70) data[i] = data[i + 1] = data[i + 2] = 238
       }
