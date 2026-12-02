@@ -1,30 +1,42 @@
 import { ImageResponse } from "next/og"
-import { OgCard, DEVSA } from "@/lib/og-card"
-import { loadDisplayFonts } from "@/lib/og-fonts"
-import { ACCESS_GREEN, AG_ONE_LINER, AG_POSITIONING } from "@/data/access-granted/2026"
+import { ACCESS_GREEN, AG_HOOK } from "@/data/access-granted/2026"
+import { ConferenceOgCard, MarkSticker, stickerFonts, png } from "@/lib/og-sticker-card"
 
 export const runtime = "nodejs"
 
 /**
- * Access Granted — DEVSA's security conference. The hook and the footer
- * match the page: the hook is the hero's lead paragraph, read from
- * AG_POSITIONING and AG_ONE_LINER, and the footer said
- * "security track" when the page and metadata say conference.
- *
- * Oswald bold uppercase is what the wordmark is actually specified in, so this
- * card finally sets it in the right face. The lock cut-out and grid field came
- * off: at feed size they were texture behind the only two words that matter.
+ * Access Granted's share card (December 2026), on /follow's card (lib/og-conference.tsx): the wordmark in
+ * Oswald as the hero sets it, ACCESS in terminal green, and the hero's circuit-board lock (its video's poster
+ * frame, public/og/conferences/ag-lock.png), edges faded into the card. Not public/access-granted/padlock.png:
+ * that older lock carries the Startup + Tech Week logo, which came off the conference pages. The body is the
+ * hero's turn (AG_HOOK).
  */
 export async function GET() {
-  const fonts = await loadDisplayFonts()
+  const [fonts, lock, mark] = await Promise.all([
+    stickerFonts(),
+    png("og", "conferences", "ag-lock.png"),
+    png("og", "conferences", "mark-alt.png"),
+  ])
   return new ImageResponse(
     (
-      <OgCard
-        title={["Access", "Granted"]}
-        hook={`${AG_POSITIONING} ${AG_ONE_LINER.setup} ${AG_ONE_LINER.turn}`}
-        theme={{ ...DEVSA, accent: ACCESS_GREEN }}
-        display
-        footer="A DEVSA conference"
+      <ConferenceOgCard
+        wordmark={
+          <div style={{ display: "flex", gap: 22, fontFamily: "Oswald", fontWeight: 700, fontSize: 84, lineHeight: 0.95, textTransform: "uppercase", letterSpacing: "-0.01em" }}>
+            <span style={{ display: "flex", color: ACCESS_GREEN }}>Access</span>
+            <span style={{ display: "flex", color: "#ffffff" }}>Granted</span>
+          </div>
+        }
+        serif="Built with San Antonio's hacker community."
+        body={`DEVSA's security conference. ${AG_HOOK.turn}`}
+        slug="access-granted"
+        accent={ACCESS_GREEN}
+        art={
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={lock} width={396} height={560} alt="" style={{ position: "absolute", left: 110, top: 40 }} />
+            <MarkSticker src={mark} style={{ left: 40, top: 440, transform: "rotate(-5deg)" }} />
+          </>
+        }
       />
     ),
     { width: 1200, height: 630, fonts }

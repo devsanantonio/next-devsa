@@ -32,7 +32,11 @@ export async function GET() {
 }
 ```
 
-`app/api/og/home/route.tsx` is the reference implementation — copy its structure for a new static card.
+**Start from `StickerCard` in `lib/og-sticker-card.tsx`** (December 2026). It is the site's one card, taken from /follow's: dark ground, the mark's three colors across the top, a sans headline with a muted Geist Serif line under it, one plain sentence, `devsa.community/<path>` in mono with the path in the accent, and pixel stickers on the right with a white die-cut edge and a small tilt. `stickers()` loads the set (the alt mark, the color mark, the `>_` prompt, TV, FM), `stickerFonts()` the fonts. `app/api/og/code-of-conduct/route.tsx` is the smallest example; the conference cards pass their own wordmark and art.
+
+Stickers must be PNG (public/follow/og-*.png, public/og/). On a dark card prefer the alt mark: the top edge already carries the three colors. On an event card the stickers are the hosts' own logos, so a group's event reads as the group's.
+
+The photo cards (home, about, buildingtogether) and the campaign cards (follow, tv, fm) are hand-built in the same grammar. The old generic `OgCard` (`lib/og-card.tsx`: big logo tile, pink second line, small footer) is gone; do not rebuild it.
 
 ## Constraints that bite
 

@@ -1,37 +1,37 @@
 import { ImageResponse } from "next/og"
-import { OgCard } from "@/lib/og-card"
-import { loadBrandFonts } from "@/lib/og-fonts"
+import { MarkSticker, Sticker, StickerCard, stickerFonts, stickers } from "@/lib/og-sticker-card"
 import { listCommunities } from "@/lib/communities"
 
 export const runtime = "nodejs"
 
 /**
- * Give a talk.
- *
- * The page's own headline, and both of its ways in: a group that is asking for
- * speakers now, or the open pool, where DEVSA finds the group a talk fits. The
- * number of open calls is read from Firestore when the card renders, as the
- * page reads it; a hardcoded count is how earlier cards came to publish stale
- * ones. With no open calls, or no read, it still says the true thing.
+ * Give a talk's share card, on the site's sticker card (lib/og-sticker-card.tsx, December 2026). How many
+ * groups are looking for speakers is read live; with no open calls, or no read, it still says the true thing.
  */
 export async function GET() {
-  const [fonts, open] = await Promise.all([
-    loadBrandFonts(),
+  const [fonts, s, open] = await Promise.all([
+    stickerFonts(),
+    stickers(),
     listCommunities()
       .then((c) => c.filter((g) => g.speakersOpen).length)
       .catch(() => 0),
   ])
-  const hook = open
-    ? `${open} San Antonio tech group${open === 1 ? " is" : "s are"} looking for speakers right now. Not sure where yours fits? Tell DEVSA, and we’ll find the group. First talks welcome.`
-    : "Tell DEVSA about your talk, and we’ll find the San Antonio group it fits. Lightning talks, full talks and workshops; first talks welcome."
-
+  const body = open
+    ? `${open} San Antonio tech group${open === 1 ? " is" : "s are"} looking for speakers right now. First talks welcome.`
+    : "Tell DEVSA about your talk, and we’ll find the San Antonio group it fits. First talks welcome."
   return new ImageResponse(
     (
-      <OgCard
-        title={["Give a talk", "in San Antonio."]}
-        hook={hook}
-        footer="Call for speakers"
-        url="devsa.community/give-a-talk"
+      <StickerCard
+        headline="Give a talk."
+        serif="To a room that wants it."
+        body={body}
+        path="/give-a-talk"
+        art={
+          <>
+            <Sticker src={s.prompt} kind="prompt" width={280} style={{ left: 110, top: 100, transform: "rotate(-6deg)" }} />
+            <MarkSticker src={s.mark} style={{ left: 220, top: 400, transform: "rotate(5deg)" }} />
+          </>
+        }
       />
     ),
     { width: 1200, height: 630, fonts }

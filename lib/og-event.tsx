@@ -31,7 +31,7 @@ export type Host = { id: string; name: string; logo?: string; type: "community" 
  * missing file cannot fail the card, and converted through sharp because the
  * renderer cannot draw WebP, which five of the directory's logos are.
  */
-async function hostLogo(host: Host): Promise<{ src: string; color: string | null } | null> {
+export async function hostLogo(host: Pick<Host, "logo">): Promise<{ src: string; color: string | null } | null> {
   if (!host.logo) return null
   const url = host.logo.startsWith("/") ? `${SITE}${host.logo}` : host.logo
   try {
