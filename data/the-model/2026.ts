@@ -34,15 +34,20 @@ export const THE_MODEL = {
    * anyone's ideas into anything, and the versions that tried read like a
    * product page rather than an invitation.
    *
+   * December 2026: rewritten to match the hero's lead, which says it plainly
+   * (people showing what they made, not slides about it); the page's search
+   * description, link previews and structured data are built from these two
+   * halves, so they change together.
+   *
    * The setup's three nouns run in the same order as the three logos in the
-   * Powered by row beneath them — creatives, founders, builders against
+   * Powered by row beneath them — creators, founders, builders against
    * Creative Futures, Tech Bloc, DEVSA. Nothing labels that mapping and
    * nothing needs to, but reorder MODEL_ORGANIZERS and the line quietly stops
    * working.
    */
   tagline: {
-    setup: "Creatives, founders and builders in the same room.",
-    turn: "An afternoon of showing each other what comes next.",
+    setup: "DEVSA's AI conference for creators, founders and builders.",
+    turn: "An afternoon of people showing what they've made with AI: the work itself, not slides about it.",
   },
 } as const
 

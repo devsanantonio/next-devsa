@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
 import { MoreHumanHero } from "@/components/more-human/hero"
 import { ConferenceBackLink } from "@/components/events/conference-back-link"
 import { ConferenceLineup } from "@/components/events/conference-sections"
-import { MoreHumanFacts } from "@/components/more-human/event-facts"
+import { moreHumanSummary } from "@/components/more-human/event-facts"
+import { MoreHumanRoom } from "@/components/more-human/room"
 import { getConference } from "@/data/conferences"
 import { MH_HOOK } from "@/data/more-human/2026"
 
@@ -16,7 +15,8 @@ const MH_AMBER = "#ff9900"
 const DESCRIPTION = `More Human Than Human is ${MH_HOOK.positioning} ${MH_HOOK.turn} The first edition, powered by 434 MEDIA, ran nine sessions at Geekdom in February 2026.`
 
 export const metadata: Metadata = {
-  title: "More Human Than Human — DEVSA's AI Conference",
+  // Parallel to The Model's "Creators, Founders and Builders", so the pair reads as a pair in search results.
+  title: "More Human Than Human — Developers and Engineers",
   description: DESCRIPTION,
   alternates: { canonical: "/events/morehumanthanhuman" },
   openGraph: {
@@ -30,9 +30,18 @@ export const metadata: Metadata = {
         url: `${siteUrl}/api/og/morehumanthanhuman`,
         width: 1200,
         height: 630,
-        alt: "More Human Than Human — DEVSA AI Conference",
+        alt: "More Human Than Human — a DEVSA conference in San Antonio",
+        type: "image/png",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "More Human Than Human — A DEVSA Conference",
+    description: `${MH_HOOK.positioning} ${MH_HOOK.turn}`,
+    images: [`${siteUrl}/api/og/morehumanthanhuman`],
+    creator: "@devsatx",
+    site: "@devsatx",
   },
 }
 
@@ -77,27 +86,12 @@ export default function MoreHumanThanHumanPage() {
     <main className="overflow-x-hidden bg-black" data-bg-type="dark">
       <ConferenceBackLink accent={MH_AMBER} />
       <MoreHumanHero />
-      <MoreHumanFacts />
-      {conference && <ConferenceLineup conference={conference} />}
+      {conference && <ConferenceLineup conference={conference} edition="first" summary={moreHumanSummary(conference)} />}
 
-      <section className="page-shell pb-20 md:pb-28">
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-10 sm:flex-row sm:items-start">
-          <Link
-            href="/events"
-            className="group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-black transition-opacity duration-200 hover:opacity-90"
-            style={{ backgroundColor: MH_AMBER }}
-          >
-            Community Calendar
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-          <Link
-            href="/events#conferences"
-            className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white transition-colors duration-200 hover:border-white/30 hover:bg-white/10"
-          >
-            All DEVSA conferences
-          </Link>
-        </div>
-      </section>
+      {/* The room, as the other conference pages end (December 2026). The two buttons that sat here
+          (Community Calendar, All DEVSA conferences) went, as they did on The Model: the back link at the top
+          and the footer already lead onward. */}
+      <MoreHumanRoom />
     </main>
   )
 }

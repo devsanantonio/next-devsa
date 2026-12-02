@@ -119,6 +119,18 @@ export function daysUntilClose(now: Date = new Date()): number {
  * fills and light surfaces. `yellow` is straight off the mark (14.7:1 on
  * ink) but only 1.4:1 on white, so it stays a dark-surface accent.
  */
+/**
+ * The hero's lead, in two halves (December 2026), in the same shape as The Model's and More Human Than Human's:
+ * who it is for, then what the afternoon is. Every topic is from the 2026 schedule. The hero, the page's search
+ * description and structured data, and the share card all read it. It was "DEVSA's Python conference, for the
+ * people writing Python in San Antonio. Talks on agents, testing and what AI is doing to the craft, and a round
+ * of Python Jeopardy, because it should still be fun."
+ */
+export const PYSA_HOOK = {
+  positioning: "DEVSA's Python conference for the people writing Python in San Antonio.",
+  turn: "An afternoon of talks on agents, testing and what AI is doing to the craft, with a round of Python Jeopardy to close.",
+} as const
+
 export const PYSA_COLORS = {
   ink: "#0a0a0a",
   blue: "#4a90d9",

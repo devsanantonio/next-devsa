@@ -90,6 +90,17 @@ export const ACCESS_GRANTED = {
 export const AG_POSITIONING = "DEVSA's security conference, built with San Antonio's hacker community."
 
 /**
+ * The hero's lead, in two halves (December 2026), in the same shape as The Model's, PySanAntonio's and More
+ * Human Than Human's: who it is for, then what the afternoon is. The hero, the page's search description and
+ * structured data, and the share card read it. It was AG_POSITIONING followed by AG_ONE_LINER; the one-liner is
+ * kept below for the event's social post (app/api/og/access-granted/post) and next-sasw.
+ */
+export const AG_HOOK = {
+  positioning: "DEVSA's security conference, built with San Antonio's hacker community.",
+  turn: "An afternoon of people taking technology apart: hacker talks and a lockpicking village.",
+} as const
+
+/**
  * The line the whole activation hangs on, in two halves.
  *
  * Split rather than stored whole so the turn can start its own line from lg up

@@ -518,3 +518,18 @@ body {
   .admin-table td:empty { display: none; }
   .admin-table [data-row-actions] { justify-content: flex-start; margin-top: 0.25rem; }
 }
+
+/* The Model hero's Claude Code mascots (components/the-model/2026/claude-mascots.tsx): each roams a loop through
+   the field (four waypoints from its --dx / --dy), gliding, with no bob: a bounce read as dancing to music the
+   page doesn't have. Only when motion is welcome; under reduced motion they stand where they are placed. */
+@media (prefers-reduced-motion: no-preference) {
+  .model-mascot {
+    animation: model-mascot-roam var(--dur, 16s) ease-in-out var(--delay, 0s) infinite;
+  }
+}
+@keyframes model-mascot-roam {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(var(--dx, 100px), calc(var(--dy, 40px) * -1)); }
+  50% { transform: translate(calc(var(--dx, 100px) * 0.35), calc(var(--dy, 40px) * -0.2)); }
+  75% { transform: translate(calc(var(--dx, 100px) * -0.6), calc(var(--dy, 40px) * 0.6)); }
+}

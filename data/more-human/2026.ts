@@ -8,13 +8,14 @@
  * and software factories. Someone landing on either page should be able to
  * tell within a line which of the two they came for.
  *
- * The turn borrows from the 2026 lineup ("What's Left When the Code Writes
- * Itself?"), so the hook says what the room was actually about.
+ * December 2026: rewritten in the same shape as The Model's lead (who it is for, then what the afternoon is),
+ * so the pair reads as a pair. It was "…the people building software factories, agent harnesses and
+ * everything that runs on them. When the code writes itself, the job is building what writes it." The hero,
+ * the page's search description and the share card all read these two halves.
  */
 export const MH_HOOK = {
-  positioning:
-    "DEVSA's AI conference for developers and engineers: the people building software factories, agent harnesses and everything that runs on them.",
-  turn: "When the code writes itself, the job is building what writes it.",
+  positioning: "DEVSA's AI conference for developers and engineers.",
+  turn: "An afternoon of people showing how they build with AI: the agents, the software factories and the harnesses that run them.",
 } as const
 
 /**

@@ -4,9 +4,8 @@ import Link from "next/link"
 import { motion } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
 import { MascotClip } from "@/components/pysa/2026/mascot-clip"
-import { disabledSlot, primaryButton } from "@/components/pysa/2026/button-styles"
-import { hasHappened } from "@/lib/event-phase"
-import { PYSA_2026, PYSA_COLORS, PYSA_ORGANIZERS, PYSA_WORDMARK } from "@/data/pysa/2026"
+import { primaryButton } from "@/components/pysa/2026/button-styles"
+import { PYSA_COLORS, PYSA_HOOK, PYSA_ORGANIZERS, PYSA_WORDMARK } from "@/data/pysa/2026"
 
 /**
  * Feathers the clip's left edge — the one facing the copy — so its box never
@@ -57,7 +56,6 @@ export function PysaHero() {
   /* Derived from PYSA_2026.end, which has been sitting in the data file all
      along. The h1 read "returns October 2026" for two days after the
      conference ran because nothing here ever asked. */
-  const isPast = hasHappened(PYSA_2026.end)
 
   return (
     <section
@@ -89,7 +87,7 @@ export function PysaHero() {
          another 90px of copy with them, which widened it further. The copy
          starts under the back link now, as it does on the Access Granted and
          The Model mastheads. */
-      className="relative flex flex-col overflow-hidden bg-[#0a0a0a] text-white sm:min-h-[50.4vw] lg:min-h-[41.4vw] xl:min-h-[37.5vw]"
+      className="relative flex flex-col overflow-hidden bg-[#0a0a0a] text-white sm:min-h-[max(50.4vw,calc(100svh-7rem))] lg:min-h-[max(41.4vw,calc(100svh-7rem))] xl:min-h-[max(37.5vw,calc(100svh-7rem))]"
     >
       {/* Blue wash behind the mascot, echoing the guitar. Desktop only: it is
           sized and placed for the figure bled off the right edge, and on a
@@ -139,7 +137,10 @@ export function PysaHero() {
         className="pointer-events-none absolute inset-0 z-10 bg-linear-to-b from-[#0a0a0a] via-transparent to-[#0a0a0a]"
       />
 
-      <div className="page-shell relative z-20 pb-20 pt-2 md:pb-24 md:pt-3">
+      {/* Centered in the section (sm and up), the same midline the mascot clip is placed on (top-1/2), so the
+          copy and the mascot line up whatever the copy's height (December 2026). z-30 keeps the button above
+          the bottom fade (z-20), which it now sits inside. */}
+      <div className="page-shell relative z-30 pb-16 pt-2 sm:my-auto sm:py-10 md:py-12">
         <div className="max-w-xl xl:max-w-2xl">
           {/* Only the transform animates in. Fading from opacity:0 would ship
               the headline and the primary CTA invisible in the server HTML,
@@ -189,24 +190,10 @@ export function PysaHero() {
                 style={{ maskImage: MOBILE_MASK, WebkitMaskImage: MOBILE_MASK }}
               />
 
-              <p
-                className="max-w-xl border-l-2 pl-5 text-base leading-relaxed text-white/75 sm:text-lg md:text-xl"
-                style={{ borderColor: PYSA_COLORS.blue }}
-              >
-                {/* Whose it is and who it is for, then what the afternoon is,
-                    with the last clause carrying the voice (white, as Access
-                    Granted's turn is). Every topic is from the 2026 schedule:
-                    agentic coding and agents' dependencies, TDD, AI's effect on
-                    the job, and Python Jeopardy to close. It replaced "returned
-                    for a second year — an afternoon of learning, networking,
-                    and community building", which could describe any meetup,
-                    and which said "San Antonio's" where it is DEVSA's. */}
-                DEVSA&apos;s Python conference, for the people writing Python
-                in San Antonio. Talks on agents, testing and what AI is doing
-                to the craft,{" "}
-                <span className="text-white">
-                  and a round of Python Jeopardy, because it should still be fun.
-                </span>
+              {/* Who it is for, then what the afternoon is (PYSA_HOOK), set as The Model's and More Human Than
+                  Human's leads are since December 2026: one plain paragraph, no blue rule beside it. */}
+              <p className="max-w-xl text-pretty text-base leading-relaxed text-white/80 sm:text-lg md:text-xl">
+                {PYSA_HOOK.positioning} {PYSA_HOOK.turn}
               </p>
             </div>
 
@@ -235,27 +222,15 @@ export function PysaHero() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/buildingtogether#get-involved"
-                className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white/75 transition-colors hover:text-white"
-              >
+            </div>
+
+            {/* The single action, now that the edition has run: partner on the next one (December 2026). It was
+                "See the 2026 lineup", but the lineup is the next thing on the page anyway. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href="/buildingtogether#get-involved" className={primaryButton}>
                 Partner on the next one
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-            </div>
-
-            {/* Single action on purpose: last year's recap is reachable from
-                the archive card further down, and it was competing here. */}
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                {isPast ? (
-                  <Link href="#lineup" className={primaryButton}>
-                    See the 2026 lineup
-                  </Link>
-                ) : (
-                  <span className={disabledSlot}>Speaker lineup coming soon</span>
-                )}
-              </div>
             </div>
           </motion.div>
         </div>

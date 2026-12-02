@@ -1,16 +1,13 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import {
-  ACCESS_GRANTED,
   ACCESS_GREEN,
   AG_LOCK,
-  AG_ONE_LINER,
-  AG_POSITIONING,
+  AG_HOOK,
   AG_ORGANIZERS,
 } from "@/data/access-granted/2026"
-import { disabledSlot, primaryButton } from "@/components/access-granted/2026/button-styles"
+import { primaryButton } from "@/components/access-granted/2026/button-styles"
 import { OrganizerLogo } from "@/components/brand/probe-chip"
-import { hasHappened } from "@/lib/event-phase"
 
 /**
  * Access Granted's masthead.
@@ -63,11 +60,12 @@ function Prompt({ children }: { children: React.ReactNode }) {
 }
 
 export function AccessGrantedHero() {
-  const isPast = hasHappened(ACCESS_GRANTED.end)
 
   return (
-    <section className="relative overflow-x-clip bg-black" data-bg-type="dark">
-      <div className="page-shell pt-2 pb-14 md:pt-3 md:pb-20 lg:pb-24">
+    <section className="relative overflow-x-clip bg-black md:flex md:min-h-[calc(100svh-7rem)] md:flex-col" data-bg-type="dark">
+      {/* Fills the screen under the navbar and back link (7rem) from md up, with the copy and lock centered in it
+          as a block, so the room photo below starts under the fold on a large monitor (December 2026). */}
+      <div className="page-shell w-full pt-2 pb-14 md:my-auto md:py-12">
         {/* items-start, not items-center. Centered, the shorter copy column was
               being pushed down the height of the video beside it — 145px of
               empty space under the back link, against 53px on a page with no
@@ -84,20 +82,10 @@ export function AccessGrantedHero() {
               <span style={{ color: ACCESS_GREEN }}>Access</span> Granted
             </h1>
 
-            {/* A rule rather than a filled green panel — a solid block of
-                #00ff66 at this size shouts, and the green stays sparing. */}
-            {/* One lead paragraph: which of DEVSA's conferences this is, then
-                the organizers' line (verbatim, shared with next-sasw). The line
-                was briefly set as its own display-size hook and competed with
-                the wordmark; at body size the punch is carried by the white
-                turn instead. Same shape as More Human Than Human's and The
-                Model's lead lines. */}
-            <p
-              className="mt-6 max-w-xl border-l-2 pl-5 text-pretty text-lg leading-relaxed text-white/75 md:text-xl"
-              style={{ borderColor: ACCESS_GREEN }}
-            >
-              {AG_POSITIONING} {AG_ONE_LINER.setup}{" "}
-              <span className="text-white">{AG_ONE_LINER.turn}</span>
+            {/* Who it is for, then what the afternoon is (AG_HOOK), set as the other conference heroes' leads are
+                since December 2026: one plain paragraph, no green rule beside it. */}
+            <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-white/80 md:text-xl">
+              {AG_HOOK.positioning} {AG_HOOK.turn}
             </p>
 
             <div className="mt-10">
@@ -114,23 +102,14 @@ export function AccessGrantedHero() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/buildingtogether#get-involved"
-                className="group mt-7 inline-flex items-center gap-1.5 text-sm font-medium text-white/75 transition-colors hover:text-white"
-              >
+            </div>
+
+            {/* The single action, now that the edition has run (December 2026); the lineup follows on the page. */}
+            <div className="mt-10">
+              <Link href="/buildingtogether#get-involved" className={primaryButton}>
                 Partner on the next one
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
-            </div>
-
-            <div className="mt-10">
-              {isPast ? (
-                <Link href="#lineup" className={primaryButton}>
-                  See the 2026 lineup
-                </Link>
-              ) : (
-                <span className={disabledSlot}>Speaker lineup coming soon</span>
-              )}
             </div>
           </div>
 

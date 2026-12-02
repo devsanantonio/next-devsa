@@ -2,7 +2,8 @@ import { AccessGrantedHero } from "@/components/access-granted/2026/hero"
 import { ConferenceBackLink } from "@/components/events/conference-back-link"
 import { ACCESS_GREEN } from "@/data/access-granted/2026"
 import { ConferenceLineup } from "@/components/events/conference-sections"
-import { AccessGrantedFacts } from "@/components/access-granted/2026/event-facts"
+import { AccessGrantedRoom } from "@/components/access-granted/2026/room"
+import { accessGrantedSummary } from "@/components/access-granted/2026/event-facts"
 import { getConference } from "@/data/conferences"
 
 /**
@@ -33,10 +34,10 @@ export default function AccessGrantedPage() {
     <main className="overflow-x-hidden bg-black" data-bg-type="dark">
       <ConferenceBackLink accent={ACCESS_GREEN} />
       <AccessGrantedHero />
-      {/* The first edition's facts, moved down out of the masthead: the
-          schedule is where somebody looking one up is already headed. */}
-      {conference && <AccessGrantedFacts conference={conference} />}
-      {conference && <ConferenceLineup conference={conference} />}
+      {/* The afternoon, whose intro line carries the edition's date, hours, room and count, then the room: the
+          photo that stood alone above the schedule now leads the gallery, as on PySanAntonio (December 2026). */}
+      {conference && <ConferenceLineup conference={conference} edition="first" summary={accessGrantedSummary(conference)} />}
+      <AccessGrantedRoom />
     </main>
   )
 }

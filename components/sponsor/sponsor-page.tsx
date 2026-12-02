@@ -394,7 +394,7 @@ export function SponsorPage({ groupCount, network, stack, since2024, thisYear, d
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
             {[
               { q: "Q1 · Feb 2027", mark: "/sponsor/mark-4.webp", href: "/events/morehumanthanhuman", d: "AI for developers and engineers building agents.", video: "/sponsor/more-human-head.mp4", poster: "/conferences/more-human-poster.webp" },
-              { q: "Q2 · May 2027", mark: "/sponsor/mark-1.webp", href: "/events/the-model", d: "AI for creators, creatives, founders and builders.", photo: "/conferences/the-model/stage-wide.webp" },
+              { q: "Q2 · May 2027", mark: "/sponsor/mark-1.webp", href: "/events/the-model", d: "AI for creators, founders and builders.", photo: "/conferences/the-model/stage-wide.webp" },
               { q: "Q3 · Aug 2027", mark: "/sponsor/mark-2.webp", href: "/events/access-granted", d: "Security, hands on: the room where people take technology apart.", video: "/access-granted/padlock-loop.mp4", poster: "/access-granted/padlock-loop-poster.webp" },
               { q: "Q4 · Sept–Oct 2027", mark: "/sponsor/mark-3.webp", href: "/events/pysanantonio", d: "The city’s Python conference, back for year three.", video: "/pysa/mascot-clip.mp4", poster: "/pysa/mascot-video-poster.webp" },
             ].map((c, i) => (

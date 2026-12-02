@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { PYSA_2026, SASTW_URL } from "@/data/pysa/2026"
+import { PYSA_2026, PYSA_HOOK, SASTW_URL } from "@/data/pysa/2026"
 import { jsonLdScript } from "@/lib/json-ld"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
@@ -27,8 +27,8 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 // DEVSA's event, with Alamo Python and the PyTexas Foundation as community
 // partners. This said "led by Alamo Python", and the JSON-LD and publisher
 // named Alamo Python as organizer; neither organizes it or holds its brand.
-const description =
-  "PySanAntonio is DEVSA's Python conference in San Antonio, with community partners Alamo Python and the PyTexas Foundation. The second edition ran October 2, 2026 at Geekdom during SA Startup + Tech Week: six talks and Python Jeopardy, an afternoon of learning, networking and community building."
+// Leads with the hero's line (PYSA_HOOK, December 2026), so search and shares say what the page says.
+const description = `PySanAntonio is ${PYSA_HOOK.positioning} ${PYSA_HOOK.turn} Community partners: Alamo Python and the PyTexas Foundation. The second edition ran October 2, 2026 at Geekdom.`
 
 export const metadata: Metadata = {
   title: "PySanAntonio — San Antonio's Python Conference",

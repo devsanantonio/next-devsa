@@ -126,7 +126,7 @@ export const conferences: Conference[] = [
     key: "the-model",
     name: "The Model",
     blurb:
-      "DEVSA's AI conference for creators, creatives, founders and builders. More Human Than Human is its counterpart on the engineering side.",
+      "DEVSA's AI conference for creators, founders and builders, showing what they've made with AI. More Human Than Human is its counterpart on the engineering side.",
     status: "returning",
     lastRun: "September 28, 2026",
     venue: "Geekdom",
@@ -192,7 +192,7 @@ export const conferences: Conference[] = [
     key: "access-granted",
     name: "Access Granted",
     blurb:
-      "Every other room that week was people talking about technology. This one was people taking it apart.",
+      "DEVSA's security conference, built with San Antonio's hacker community: hacker talks and a lockpicking village.",
     status: "returning",
     lastRun: "September 30, 2026",
     venue: "Geekdom",
@@ -200,6 +200,13 @@ export const conferences: Conference[] = [
     timeLabel: "1:00 – 6:00 PM",
     href: "/events/access-granted",
     brand: "access-granted",
+    // The keynote, the room full at tables (IMG_0828, Jesse, December 2026; it replaced IMG_1624, the same
+    // moment with the speaker's eyes closed). It leads the page's gallery (components/access-granted/2026/room.tsx)
+    // and closes the homepage, there in black and white.
+    photo: "/photos/access-granted-keynote.webp",
+    photoAlt: "The keynote at Access Granted: a speaker on stage, the room full of attendees at tables",
+    photoWidth: 2400,
+    photoHeight: 1800,
     poweredBy: [
       "BSides San Antonio",
       "DEF CON Group San Antonio",
@@ -255,7 +262,7 @@ export const conferences: Conference[] = [
     key: "pysanantonio",
     name: "PySanAntonio",
     blurb:
-      "The city's Python conference, back for a second year: an afternoon of learning, networking and community building.",
+      "DEVSA's Python conference for the people writing Python in San Antonio: talks on agents, testing and what AI is doing to the craft.",
     status: "returning",
     lastRun: "October 2, 2026",
     venue: "Geekdom",
@@ -310,7 +317,7 @@ export const conferences: Conference[] = [
     key: "more-human-than-human",
     name: "More Human Than Human",
     blurb:
-      "DEVSA's AI conference for developers and engineers building software factories and agent harnesses. The Model is its counterpart on the creative side.",
+      "DEVSA's AI conference for developers and engineers, showing how they build with AI. The Model is its counterpart on the creative side.",
     status: "returning",
     lastRun: "February 28, 2026",
     venue: "Geekdom",

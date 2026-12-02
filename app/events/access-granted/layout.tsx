@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { ACCESS_GRANTED, SASTW_URL } from "@/data/access-granted/2026"
+import { ACCESS_GRANTED, AG_HOOK, SASTW_URL } from "@/data/access-granted/2026"
 import { jsonLdScript } from "@/lib/json-ld"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
@@ -8,8 +8,8 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 // Written for after the first edition. It used to advertise the open call for
 // speakers and volunteers, a career corner and a threat-modeling workshop, and
 // say "this week", all of which went stale on October 1.
-const description =
-  "Access Granted is DEVSA's free security conference in San Antonio. Every other room is people talking about technology; this one is people taking it apart. The first edition ran September 30, 2026 at Geekdom during SA Startup + Tech Week: seven hacker talks and a lockpicking village, powered by BSides San Antonio, DEF CON Group San Antonio, the San Antonio Hackers Association, UTSA CyberJedis and Alamo City Locksport."
+// Leads with the hero's line (AG_HOOK, December 2026), so search and shares say what the page says.
+const description = `Access Granted is ${AG_HOOK.positioning} ${AG_HOOK.turn} The first edition ran September 30, 2026 at Geekdom, powered by BSides San Antonio, DEF CON Group San Antonio, the San Antonio Hackers Association, UTSA CyberJedis and Alamo City Locksport.`
 
 const title = "Access Granted — DEVSA's security conference in San Antonio"
 

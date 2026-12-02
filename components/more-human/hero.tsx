@@ -154,17 +154,11 @@ export function MoreHumanHero() {
           <div className="order-2 lg:order-0 lg:max-w-xl xl:max-w-2xl">
             <MoreHumanWordmark size="hero" as="h1" />
 
-            <p
-              className="mt-6 border-l-2 pl-5 text-pretty text-lg text-white/75 md:text-xl"
-              style={{ borderColor: MH_AMBER }}
-            >
-              {/* The developer half of DEVSA's AI pair (The Model is the
-                  creative half), said first, then the turn in white as Access
-                  Granted's and PySanAntonio's are. Shared with the share card
-                  through MH_HOOK. It read "a room of builders, dreamers and
-                  technologists", which could have been either conference. */}
-              {MH_HOOK.positioning}{" "}
-              <span className="text-white">{MH_HOOK.turn}</span>
+            {/* The developer half of DEVSA's AI pair (The Model is the creative half), set as The Model's lead is
+                since December 2026: one plain paragraph, no amber rule beside it. Shared with the share card and
+                the page's metadata through MH_HOOK. */}
+            <p className="mt-6 text-pretty text-lg leading-relaxed text-white/80 md:text-xl">
+              {MH_HOOK.positioning} {MH_HOOK.turn}
             </p>
 
             {/* By edition: 434 MEDIA powered the first one. The conference is
@@ -187,26 +181,17 @@ export function MoreHumanHero() {
                   </li>
                 ))}
               </ul>
-              <Link
-                href="/buildingtogether#get-involved"
-                className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white/75 transition-colors hover:text-white"
-              >
-                Partner on the next one
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
             </div>
 
-            {/* The same single action Access Granted and PySanAntonio end on.
-                There is no date for the next edition and nothing to register
-                for, so the one useful thing a masthead can offer is the last
-                running order — which is immediately below it. */}
+            {/* The same single action every conference hero ends on (December 2026): partner on the next one.
+                It was "See the 2026 lineup", which is immediately below anyway. */}
             <div className="mt-10">
               <Link
-                href="#lineup"
+                href="/buildingtogether#get-involved"
                 className="group inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-black transition-opacity duration-200 hover:opacity-90"
                 style={{ backgroundColor: MH_AMBER }}
               >
-                See the 2026 lineup
+                Partner on the next one
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
             </div>

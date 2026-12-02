@@ -1,4 +1,3 @@
-import Image from "next/image"
 import type { Conference } from "@/data/conferences"
 import { getEventBrand } from "@/lib/event-brands"
 
@@ -25,36 +24,26 @@ function accentOf(conference: Conference) {
 }
 
 /**
- * One wide photograph of the room.
+ * The afternoon, as it ran.
  *
- * An establishing shot, never a speaker portrait — see the note on `photo` in
- * data/conferences.ts for why the obvious grid of speaker tiles does not work
- * with this material.
+ * Its intro line carries the edition's facts (December 2026): which edition, the date, the hours, the room and
+ * what was on, e.g. "The second edition: six talks and Python Jeopardy on October 2, 2026,
+ * from 1:00 to 6:00 PM at Geekdom, on the 3rd floor of the Rand." That replaced a row of four large facts above the lineup (ConferenceFacts),
+ * which repeated the date this line already gave. `edition` and `summary` come from each page, which knows how
+ * to count its own sessions (a village or a game show is not a talk).
  */
-export function ConferenceRoom({ conference }: { conference: Conference }) {
-  const { photo, photoAlt, photoWidth, photoHeight } = conference
-  if (!photo) return null
-
-  return (
-    <section className="page-shell pb-14 md:pb-20">
-      <figure className="overflow-hidden rounded-2xl border border-white/10">
-        <Image
-          src={photo}
-          alt={photoAlt ?? ""}
-          width={photoWidth ?? 1600}
-          height={photoHeight ?? 900}
-          sizes="(max-width: 1280px) 100vw, 1280px"
-          className="block h-auto w-full"
-          priority
-        />
-      </figure>
-    </section>
-  )
-}
-
-/** The afternoon, as it ran. */
-export function ConferenceLineup({ conference }: { conference: Conference }) {
-  const { sessions, name, lastRun } = conference
+export function ConferenceLineup({
+  conference,
+  edition,
+  summary,
+}: {
+  conference: Conference
+  /** "first", "second" … */
+  edition?: string
+  /** What was on, e.g. "7 talks and a lockpicking village". */
+  summary?: string
+}) {
+  const { sessions, name, lastRun, timeLabel, venue, venueDetail } = conference
   if (!sessions || sessions.length === 0) return null
   const accent = accentOf(conference)
 
@@ -64,8 +53,8 @@ export function ConferenceLineup({ conference }: { conference: Conference }) {
         <h2 className="font-sans text-2xl md:text-3xl font-black tracking-[-0.02em] text-white">
           The afternoon
         </h2>
-        <p className="mt-3 text-sm text-white/45">
-          How {name} ran the last time, {lastRun}.
+        <p className="mt-3 max-w-2xl text-pretty text-base leading-relaxed text-white/60">
+          {intro({ name, lastRun, timeLabel, venue, venueDetail, edition, summary })}
         </p>
 
         <ul className="mt-8 divide-y divide-white/10 border-t border-white/10">
@@ -98,4 +87,40 @@ export function ConferenceLineup({ conference }: { conference: Conference }) {
       </div>
     </section>
   )
+}
+
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+/**
+ * The afternoon's intro as one sentence that reads aloud, e.g. "The first edition: nine sessions on September 28,
+ * 2026, from 1:00 to 6:00 PM at Geekdom, on the 3rd floor of the Rand." Counts are words (to twelve), the
+ * hours run "from … to …", and "The Rand, 3rd Floor" reads as a place. Any piece the data lacks drops out.
+ */
+function intro({
+  name,
+  lastRun,
+  timeLabel,
+  venue,
+  venueDetail,
+  edition,
+  summary,
+}: {
+  name: string
+  lastRun?: string
+  timeLabel?: string
+  venue?: string
+  venueDetail?: string
+  edition?: string
+  summary?: string
+}) {
+  const what = summary?.replace(/^\d+/, (n) => WORDS[Number(n)] ?? n)
+  const [from, to] = (timeLabel ?? "").split(/\s*[–-]\s*/)
+  const hours = from && to ? `from ${from} to ${to}` : timeLabel
+  const room = venueDetail?.split("—")[0].trim()
+  const floor = room?.match(/^(?:The )?(.+?),\s*(\w+) Floor$/i)
+  const place = floor ? `on the ${floor[2]} floor of the ${floor[1]}` : room
+  const where = venue ? `at ${venue}${place ? `, ${place}` : ""}` : ""
+  const when = [lastRun && `on ${lastRun}`, hours].filter(Boolean).join(", ")
+  const body = [what, when, where].filter(Boolean).join(" ")
+  return `${edition ? `The ${edition} edition` : name}: ${body}.`
 }

@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { MODEL_INK, MODEL_LAVENDER, MODEL_ORGANIZERS } from "@/data/the-model/2026"
 import { ModelLabel, ModelWordmark } from "@/components/brand/the-model"
+import { ClaudeMascotField, ClaudeMascotRow } from "./claude-mascots"
 
 /**
  * What The Model is — not what it is called, or when it ran.
@@ -44,42 +45,26 @@ import { ModelLabel, ModelWordmark } from "@/components/brand/the-model"
  * a line that will be wrong in two of them. The preview reel that used to carry
  * them is gone.
  *
- * The room's photo is the hero's ground (2026-11-01). It was a rounded box
- * under a 400px masthead, so neither a 13" laptop nor a 1080p monitor ever
- * showed it whole on the first screen, and the page opened on a dark band
- * with an empty right half. The hero now fills the screen under the navbar,
- * capped so a tall monitor doesn't get acres of photo. Phones are the
- * exception: below md the photo leaves the background and follows the copy.
+ * The hero fills the screen under the navbar, capped so a tall monitor doesn't get acres of ground. Its ground
+ * was the room's photo (2026-11-01); since December 2026 it is the pixel Claude Code mascot in lavender
+ * (claude-mascots.tsx), the same character The Model's own site uses, and the room photo lives in the gallery
+ * further down the page. On phones the mascots follow the copy instead of sitting behind it.
  */
 
-export function TheModelHero({
-  photo,
-  photoAlt,
-}: {
-  photo?: string
-  photoAlt?: string
-}) {
+export function TheModelHero() {
   return (
     <section
-      className="relative isolate overflow-hidden md:flex md:min-h-[min(calc(100svh-7rem),62rem)] md:items-end"
+      className="relative isolate overflow-hidden md:flex md:min-h-[calc(100svh-7rem)] md:items-center"
       style={{ backgroundColor: MODEL_INK }}
       data-bg-type="dark"
     >
-      {photo && (
-        <>
-          <Image src={photo} alt={photoAlt ?? ""} fill priority sizes="100vw" className="-z-20 hidden object-cover object-[60%_35%] md:block" />
-          {/* Dark from the bottom and the left, where the words sit, so they read on
-              any part of the photo; the stage stays visible top-right. */}
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 hidden md:block"
-            style={{
-              background: `linear-gradient(to top, ${MODEL_INK} 0%, ${MODEL_INK}e6 28%, ${MODEL_INK}66 60%, ${MODEL_INK}26 100%), linear-gradient(to right, ${MODEL_INK}cc 0%, ${MODEL_INK}4d 55%, transparent 80%)`,
-            }}
-          />
-        </>
-      )}
-      <div className="page-shell w-full pt-24 pb-10 md:pb-14">
+      <ClaudeMascotField />
+      {/* Centered, not pinned to the bottom (December 2026): with the photo gone there is no ground to sit on,
+          and on a tall screen the copy sank and left a gap under the back link. Equal padding top and bottom so
+          the copy's middle is the section's middle, which is where the mascots are centered too. The hero
+          fills the screen under the navbar and back link (7rem), so the afternoon starts below the fold on every
+          screen, as on the other conference pages (December 2026). */}
+      <div className="page-shell w-full pt-10 pb-6 md:py-16">
         <div className="max-w-3xl">
           {/* The mark alone in the heading. The vibe line used to sit inside
               the h1 beside it, set at text-4xl font-black — a second display
@@ -90,7 +75,7 @@ export function TheModelHero({
               With it gone the selection block's top edge sat about 20px under
               "Community Calendar", which is tighter than the gap the other
               conference mastheads open with. */}
-          <h1 className="mt-5">
+          <h1>
             <ModelWordmark className="block text-5xl md:text-6xl lg:text-7xl leading-[0.95]" />
           </h1>
 
@@ -100,18 +85,16 @@ export function TheModelHero({
               which one they want. That one names engineering, security and the
               people leading the change; this one names the other half.
 
-              The second sentence is the organizers' own, near enough verbatim.
-              It is the thing they say about this conference when nobody is
-              writing marketing copy, which is why it survives every pass over
-              this page. */}
-          <p
-            className="mt-7 max-w-2xl border-l-2 pl-5 text-pretty text-lg leading-relaxed text-white/80 md:text-xl"
-            style={{ borderColor: MODEL_LAVENDER }}
-          >
-            DEVSA&apos;s AI conference for creators, creatives, founders and
-            builders. Cool vibes, great company, and a room full of people
-            showing each other what comes next — the work itself, not a
-            description of it.
+              Rewritten in December 2026 to say plainly what the old line
+              ("Cool vibes, great company, and a room full of people showing
+              each other what comes next — the work itself, not a description
+              of it") meant: people show what they made, not slides about it.
+              That idea was the organizers' own and is kept. The lavender rule
+              beside it went at the same time. */}
+          <p className="mt-7 max-w-2xl text-pretty text-lg leading-relaxed text-white/80 md:text-xl">
+            DEVSA&apos;s AI conference for creators, founders and builders. An
+            afternoon of people showing what they&apos;ve made with AI: the work
+            itself, on screen, not slides about it.
           </p>
 
           {/* The coalition, as marks. Access Granted and PySanAntonio have both
@@ -140,9 +123,11 @@ export function TheModelHero({
                 </Link>
               ))}
             </div>
+            {/* The single action, a button as on the other conference heroes (December 2026). */}
             <Link
               href="/buildingtogether#get-involved"
-              className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white/75 transition-colors hover:text-white"
+              className="group mt-10 inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-opacity duration-200 hover:opacity-90"
+              style={{ backgroundColor: MODEL_LAVENDER, color: MODEL_INK }}
             >
               Partner on the next one
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -150,15 +135,7 @@ export function TheModelHero({
           </div>
         </div>
       </div>
-      {/* On a phone the photo is not the ground. Cropped to a portrait screen it
-          was one person's shoulder under the wordmark, the conversation gone, so
-          it sits under the words instead, whole and edge to edge. Same sizes as
-          the ground above, so the browser fetches one file for both. */}
-      {photo && (
-        <div className="relative aspect-video w-full md:hidden">
-          <Image src={photo} alt={photoAlt ?? ""} fill priority sizes="100vw" className="object-cover" />
-        </div>
-      )}
+      <ClaudeMascotRow />
     </section>
   )
 }

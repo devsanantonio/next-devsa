@@ -63,7 +63,7 @@ export const TOPIC_CONFERENCES: Record<string, { name: string; href: string; lin
   cybersecurity: [{ name: "Access Granted", href: "/events/access-granted", line: "DEVSA's security conference, built with San Antonio's hacker community." }],
   ai: [
     { name: "More Human Than Human", href: "/events/morehumanthanhuman", line: "DEVSA's AI conference for developers and engineers." },
-    { name: "The Model", href: "/events/the-model", line: "DEVSA's AI conference for creators, creatives, founders and builders." },
+    { name: "The Model", href: "/events/the-model", line: "DEVSA's AI conference for creators, founders and builders." },
   ],
 }
 

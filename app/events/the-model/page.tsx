@@ -1,10 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
 import { TheModelHero } from "@/components/the-model/2026/hero"
 import { ConferenceBackLink } from "@/components/events/conference-back-link"
 import { ConferenceLineup } from "@/components/events/conference-sections"
-import { TheModelFacts } from "@/components/the-model/2026/facts"
+import { theModelSummary } from "@/components/the-model/2026/facts"
 import { TheModelRoom } from "@/components/the-model/2026/room"
 import { getConference } from "@/data/conferences"
 import { MODEL_INK, MODEL_LAVENDER, THE_MODEL } from "@/data/the-model/2026"
@@ -12,9 +10,10 @@ import { MODEL_INK, MODEL_LAVENDER, THE_MODEL } from "@/data/the-model/2026"
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
 export const metadata: Metadata = {
-  title: "The Model — Creators, Creatives, Founders and Builders",
-  description:
-    "The Model is the DEVSA conference that puts creators, creatives, founders and builders in one room for an afternoon of showing each other what comes next. Held at Geekdom in San Antonio.",
+  title: "The Model — Creators, Founders and Builders",
+  // The hero's line (THE_MODEL.tagline), plus where. The OG and Twitter descriptions, the share card and the
+  // structured data in layout.tsx all say the same thing (December 2026).
+  description: `${THE_MODEL.tagline.setup} ${THE_MODEL.tagline.turn} Held at Geekdom in San Antonio.`,
   alternates: { canonical: "/events/the-model" },
   openGraph: {
     title: "The Model — A DEVSA Conference",
@@ -65,38 +64,19 @@ export default function TheModelPage() {
       data-bg-type="dark"
     >
       <ConferenceBackLink accent={MODEL_LAVENDER} />
-      {/* The room's photo is the hero's ground now, not a box under it; the facts,
-          the afternoon and more of the room follow (2026-11-01). */}
-      <TheModelHero photo={conference?.photo} photoAlt={conference?.photoAlt} />
+      {/* The hero, then the afternoon (its intro line carries the date, hours, room and count; December 2026,
+          replacing a row of facts), then the room. */}
+      <TheModelHero />
       {conference && (
         <>
-          <TheModelFacts conference={conference} />
-          <ConferenceLineup conference={conference} />
+          <ConferenceLineup conference={conference} edition="first" summary={theModelSummary(conference)} />
           <TheModelRoom />
         </>
       )}
 
-      {/* The "It's coming back" block that sat here is gone at the organizers'
-          request. The two links stay: the reel section above ends on a
-          "Powered by" row, and a page with no way onward is a dead end. */}
-      <section className="page-shell pb-20 md:pb-28">
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-10 sm:flex-row sm:items-start">
-          <Link
-            href="/events"
-            className="group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-opacity duration-200 hover:opacity-90"
-            style={{ backgroundColor: MODEL_LAVENDER, color: MODEL_INK }}
-          >
-            Community Calendar
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-          <Link
-            href="/events#conferences"
-            className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-white/10 hover:border-white/30"
-          >
-            All DEVSA conferences
-          </Link>
-        </div>
-      </section>
+      {/* The page ends on the room (December 2026). The two buttons that sat under the gallery (Community
+          Calendar, All DEVSA conferences) went: no other conference page ends that way, and the back link at the
+          top and the footer already lead onward. */}
     </main>
   )
 }

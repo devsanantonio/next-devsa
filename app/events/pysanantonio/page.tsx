@@ -1,12 +1,10 @@
 import { PysaHero } from "@/components/pysa/2026/hero"
 import { ConferenceBackLink } from "@/components/events/conference-back-link"
-import { PysaFacts } from "@/components/pysa/2026/event-facts"
+import { pysaSummary } from "@/components/pysa/2026/event-facts"
 import { PYSA_COLORS } from "@/data/pysa/2026"
 import { ArchiveCta2025 } from "@/components/pysa/2026/archive-cta"
-import {
-  ConferenceLineup,
-  ConferenceRoom,
-} from "@/components/events/conference-sections"
+import { PysaRoom } from "@/components/pysa/2026/room"
+import { ConferenceLineup } from "@/components/events/conference-sections"
 import { getConference } from "@/data/conferences"
 
 /**
@@ -38,13 +36,14 @@ export default function PySanAntonioPage() {
     <main className="overflow-x-hidden bg-[#0a0a0a]" data-bg-type="dark">
       <ConferenceBackLink accent={PYSA_COLORS.blue} />
       <PysaHero />
-      {/* The edition's facts sit under the masthead, above the room and the
-          schedule, where somebody looking one up is already headed. */}
+      {/* The afternoon, whose intro line carries the edition's date, hours, room and count (December 2026;
+          that used to be a separate row of facts), then the room. */}
       {conference && (
         <>
-          <PysaFacts conference={conference} />
-          <ConferenceRoom conference={conference} />
-          <ConferenceLineup conference={conference} />
+          <ConferenceLineup conference={conference} edition="second" summary={pysaSummary(conference)} />
+          {/* The room after the schedule, as The Model's page ends (December 2026). The single room photo that
+              sat between the facts and the schedule leads this grid now, rather than standing on its own. */}
+          <PysaRoom />
         </>
       )}
       <ArchiveCta2025 />
