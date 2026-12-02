@@ -1,28 +1,14 @@
 import { ImageResponse } from "next/og"
 import { MODEL_INK, MODEL_LAVENDER } from "@/data/the-model/2026"
-import { ConferenceOgCard, MarkSticker, stickerFonts, png } from "@/lib/og-sticker-card"
+import { ConferenceOgCard, MarkSticker, ModelMascot as Mascot, stickerFonts, png } from "@/lib/og-sticker-card"
 
 export const runtime = "nodejs"
 
 /**
  * The Model's share card (December 2026), on /follow's card (lib/og-conference.tsx): the wordmark as the hero
  * sets it (THE in Geist Mono, MODEL in a lavender selection), and the hero's pixel Claude Code mascots as
- * stickers, each with a white die-cut edge drawn as a stroke under the glyph.
+ * stickers (ModelMascot in lib/og-sticker-card.tsx).
  */
-const GLYPH =
-  "M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"
-
-function Mascot({ size, style }: { size: number; style: React.CSSProperties }) {
-  return (
-    <svg width={size} height={size} viewBox="-2 2 28 21" style={{ position: "absolute", ...style }}>
-      <path d={GLYPH} fill="#ffffff" fillRule="evenodd" stroke="#ffffff" strokeWidth={2.4} strokeLinejoin="miter" />
-      <path d={GLYPH} fill={MODEL_LAVENDER} fillRule="evenodd" />
-      {/* The eyes, redrawn dark: the white edge's stroke fills the glyph's eye holes. */}
-      <path d="M6 8.102h1.488v2.847H6zM16.51 8.102H18v2.847h-1.49z" fill="#0a0a0a" />
-    </svg>
-  )
-}
-
 export async function GET() {
   const [fonts, mark] = await Promise.all([stickerFonts(), png("og", "conferences", "mark-alt.png")])
   return new ImageResponse(

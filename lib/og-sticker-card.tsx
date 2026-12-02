@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { LOGO_COLORS } from "@/lib/og-brand"
+import { MODEL_LAVENDER } from "@/data/the-model/2026"
 import { loadBrandMonoFonts, loadDisplayFonts, loadSerifFonts } from "@/lib/og-fonts"
 
 /**
@@ -177,12 +178,16 @@ export function StickerCard({
 export function LogoSticker({
   src,
   size,
+  height,
   style,
 }: {
   src: string
+  /** The tile's width; square unless `height` is given (a wide tile for a wordmark). */
   size: number
+  height?: number
   style: React.CSSProperties
 }) {
+  const h = height ?? size
   return (
     <div
       style={{
@@ -191,7 +196,7 @@ export function LogoSticker({
         justifyContent: "center",
         position: "absolute",
         width: size,
-        height: size,
+        height: h,
         borderRadius: 28,
         backgroundColor: "#1c1c1c",
         border: "8px solid #ffffff",
@@ -199,7 +204,7 @@ export function LogoSticker({
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" style={{ maxWidth: size * 0.68, maxHeight: size * 0.68, objectFit: "contain" }} />
+      <img src={src} alt="" style={{ maxWidth: size * 0.76, maxHeight: h * 0.68, objectFit: "contain" }} />
     </div>
   )
 }
@@ -227,4 +232,21 @@ export function ConferenceOgCard({
   art: React.ReactNode
 }) {
   return <StickerCard wordmark={wordmark} serif={serif} body={body} path={`/events/${slug}`} accent={accent} art={art} />
+}
+
+const MODEL_GLYPH =
+  "M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"
+
+/**
+ * The Model's mascot, the pixel Claude Code glyph in lavender, as a sticker: a white die-cut edge drawn as a
+ * stroke under the glyph, and the eyes redrawn dark because the stroke fills the glyph's eye holes.
+ */
+export function ModelMascot({ size, style }: { size: number; style: React.CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="-2 2 28 21" style={{ position: "absolute", ...style }}>
+      <path d={MODEL_GLYPH} fill="#ffffff" fillRule="evenodd" stroke="#ffffff" strokeWidth={2.4} strokeLinejoin="miter" />
+      <path d={MODEL_GLYPH} fill={MODEL_LAVENDER} fillRule="evenodd" />
+      <path d="M6 8.102h1.488v2.847H6zM16.51 8.102H18v2.847h-1.49z" fill="#0a0a0a" />
+    </svg>
+  )
 }

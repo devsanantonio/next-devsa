@@ -31,7 +31,9 @@ export type Host = { id: string; name: string; logo?: string; type: "community" 
  * missing file cannot fail the card, and converted through sharp because the
  * renderer cannot draw WebP, which five of the directory's logos are.
  */
-export async function hostLogo(host: Pick<Host, "logo">): Promise<{ src: string; color: string | null } | null> {
+export async function hostLogo(
+  host: Pick<Host, "logo">,
+): Promise<{ src: string; color: string | null; width: number; height: number } | null> {
   if (!host.logo) return null
   const url = host.logo.startsWith("/") ? `${SITE}${host.logo}` : host.logo
   try {
@@ -91,7 +93,8 @@ export async function hostLogo(host: Pick<Host, "logo">): Promise<{ src: string;
     const color = seen && n / seen >= 0.03 ? `rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})` : null
 
     const png = await sharp(data, { raw: info }).png().toBuffer()
-    return { src: `data:image/png;base64,${png.toString("base64")}`, color }
+    // Its drawn size inside the 240 box, so a card can give a wide wordmark a wide tile.
+    return { src: `data:image/png;base64,${png.toString("base64")}`, color, width: info.width, height: info.height }
   } catch {
     return null
   }
@@ -174,6 +177,11 @@ export async function getEventBySlug(slug: string) {
     date: null as string | null,
     endTime: null as string | null,
     location: null as string | null,
+    venue: null as string | null,
+    address: null as string | null,
+    eventType: null as string | null,
+    brand: null as string | null,
+    registers: false,
     hosts: [] as Host[],
     official: false,
     unlisted: false,
@@ -235,6 +243,15 @@ export async function eventCardFromData(db: ReturnType<typeof getDb>, data: Fire
     date: data.date as string | null,
     endTime: (data.endTime as string | undefined) ?? null,
     location: data.location as string | null,
+    // The venue's own name and the street address, kept apart in the admin since 2026; older records carry only
+    // `location`, the two joined.
+    venue: (data.venue as string | undefined) ?? null,
+    address: (data.address as string | undefined) ?? null,
+    eventType: (data.eventType as string | undefined) ?? null,
+    // An activation with a design system of its own (lib/event-brands.ts).
+    brand: (data.brand as string | undefined) ?? null,
+    // Somewhere to sign up: DEVSA's RSVP form, the group's own page, or another registration link.
+    registers: data.rsvpEnabled === true || !!data.url || !!data.externalRsvpUrl,
     hosts,
     // DEVSA's own events (see Event.isOfficial) keep the DEVSA mark.
     official: data.isOfficial === true,
@@ -307,8 +324,24 @@ export async function eventHosts(event: EventCardData) {
   const shown = event.official ? [] : event.hosts.slice(0, 3)
   const loaded = await Promise.all(shown.map(hostLogo))
   const logos = loaded.map((l) => l?.src ?? null)
+  // Each logo's aspect (width / height), so a wordmark can get a wide tile.
+  const aspects = loaded.map((l) => (l ? l.width / l.height : 1))
   // The first host whose logo has a colour, for a glow or an accent.
   const color = loaded.find((l) => l?.color)?.color ?? null
   const names = shown.map((h) => h.name).join(" + ")
-  return { shown, logos, names, color }
+  return { shown, logos, names, color, aspects }
+}
+
+/**
+ * Where, for a feed: the venue's name and the city, not the street address. "UTSA, San Pedro 1, Yotta rm430" and
+ * "Zelifcam" become "UTSA, San Pedro 1, Yotta rm430 · San Antonio" and "Zelifcam · San Antonio"; the full address
+ * is on the event page. The city is read from the address when it carries one ("… · San Antonio, TX"), else San
+ * Antonio. Online events say so, and hybrid ones add it.
+ */
+export function eventPlace(event: EventCardData): string {
+  if (event.eventType === "virtual") return "Online"
+  const venue = (event.venue || (event.location || "").split(",")[0] || "").trim()
+  const city = event.address?.match(/·\s*([^,·]+),\s*[A-Z]{2}\b/)?.[1]?.trim() || "San Antonio"
+  const place = venue ? (venue.toLowerCase().includes(city.toLowerCase()) ? venue : `${venue} · ${city}`) : city
+  return event.eventType === "hybrid" ? `${place} · and online` : place
 }
