@@ -333,6 +333,42 @@ export default async function EventPage({ params }: PageProps) {
         />
       )}
       <EventPageClient slug={slug} />
+      {/* The event in plain HTML for clients that don't run JavaScript, such as AI agents and some crawlers
+          (December 2026). EventPageClient loads the event in the browser, so the raw HTML had only a title.
+          Browsers never show this; it is the same record the metadata above was built from. */}
+      <noscript>
+        <article className="page-shell py-12 text-gray-900">
+          <h1>{event.title}</h1>
+          <p>
+            {eventWhen(event.date, event.endTime)}
+            {event.location ? ` · ${event.location}` : ""}
+          </p>
+          {event.communityName && <p>Hosted by {event.isOfficial ? "DEVSA" : event.communityName}</p>}
+          {eventDescriptionToPlainText(event.description)
+            .split(/\n{2,}/)
+            .map((para, i) => para.trim() && <p key={i}>{para.trim()}</p>)}
+          {httpUrl(event.externalRsvpUrl) || event.url ? (
+            <p>
+              <a href={httpUrl(event.externalRsvpUrl) || event.url}>Register or join</a>
+            </p>
+          ) : event.rsvpEnabled ? (
+            <p>RSVP on this page in a browser.</p>
+          ) : null}
+          <p>
+            <a href={`${siteUrl}/events`}>See every event on the DEVSA community calendar</a>
+          </p>
+        </article>
+      </noscript>
     </>
   )
+}
+
+/** "Wednesday, December 2, 2026, 6:00 – 7:30 PM CT", or the start alone when there is no later end. */
+function eventWhen(date: string, endTime?: string | null) {
+  const tz = "America/Chicago"
+  const start = new Date(date)
+  const day = start.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: tz })
+  const t = (d: Date) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz })
+  const end = endTime ? new Date(endTime) : null
+  return end && end.getTime() > start.getTime() ? `${day}, ${t(start)} – ${t(end)} CT` : `${day}, ${t(start)} CT`
 }

@@ -287,9 +287,21 @@ export default async function RootLayout({
                 "https://discord.gg/cvHHzThrEw",
                 "https://www.facebook.com/p/DEVSA-61558461121201/",
               ],
+              // City-level, not a street address: DEVSA has no office (the coworking room closed in 2026), and
+              // its mailing address is the board's to publish (December 2026).
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "San Antonio",
+                addressRegion: "TX",
+                addressCountry: "US",
+              },
+              email: "jesse@devsanantonio.com",
               contactPoint: {
                 "@type": "ContactPoint",
                 contactType: "Community Support",
+                email: "jesse@devsanantonio.com",
+                url: "https://www.devsa.community/contact",
+                areaServed: "San Antonio, TX",
                 availableLanguage: "English",
               },
             }),

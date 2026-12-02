@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Pages have two representations since December 2026: HTML, and Markdown for an agent that sends
+        // Accept: text/markdown (proxy.ts, lib/agent-markdown.ts). Caches must key on Accept. Pages only: not
+        // API routes, Next internals or files with an extension.
+        source: "/((?!api/|_next/|[^?]*\\.[^/?]+$).*)",
+        headers: [{ key: "Vary", value: "Accept" }],
+      },
+      {
         // No page may be framed by another site, so a signed-in admin can't be
         // tricked into clicking through an invisible /admin (clickjacking).
         // Except /events/embed, which "Feed and embed" hands out as an iframe, and

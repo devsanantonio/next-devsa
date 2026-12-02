@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isMarkdownEligiblePath, wantsMarkdown } from "@/lib/agent-markdown";
 
 const OLD_DOMAINS = ["devsanantonio.com", "www.devsanantonio.com"];
 
@@ -25,8 +26,22 @@ export function proxy(request: NextRequest) {
    * failed path is worth keeping; a 404 that needs JavaScript to say anything
    * is not.
    */
+  /**
+   * Markdown for AI agents (lib/agent-markdown.ts): a page request that prefers text/markdown is answered by
+   * /api/agent-markdown on the same URL.
+   */
+  const { pathname, search } = request.nextUrl;
+  const page = isMarkdownEligiblePath(pathname);
+  if (page && (request.method === "GET" || request.method === "HEAD") && wantsMarkdown(request.headers.get("accept"))) {
+    // The page's path travels as a header: query parameters on a rewrite target don't reach the route.
+    const mdHeaders = new Headers(request.headers);
+    mdHeaders.set("x-agent-markdown-path", pathname + search);
+    return NextResponse.rewrite(new URL("/api/agent-markdown", request.url), { request: { headers: mdHeaders } });
+  }
+
   const headers = new Headers(request.headers);
-  headers.set("x-pathname", request.nextUrl.pathname);
+  headers.set("x-pathname", pathname);
+  // Vary: Accept for pages is set in next.config.ts; set here, Next's own Vary replaced it.
   return NextResponse.next({ request: { headers } });
 }
 

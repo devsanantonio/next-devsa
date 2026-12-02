@@ -1,6 +1,7 @@
 import { listCommunities, listCommunityProfiles } from "@/lib/communities"
 import { groupsByTopic } from "@/lib/community-topics"
 import { listPartners } from "@/lib/partners"
+import { whenToUseSection } from "@/lib/agent-guidance"
 
 const SITE = "https://www.devsa.community"
 
@@ -38,6 +39,9 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   sections.push(`# DEVSA
 
 > DEVSA is community infrastructure for San Antonio's learners and builders: one channel for what's on, who's who and the rooms where they find each other, from the shared calendar and public directory to DEVSA TV and DEVSA FM. It is a 501(c)(3) nonprofit (EIN 99-2066455) governed by a volunteer board, based in San Antonio, Texas.`)
+
+  // Near the top, so an agent reads when to reach for DEVSA before the detail (December 2026).
+  sections.push(whenToUseSection())
 
   sections.push(`## The problem it addresses
 
@@ -126,6 +130,8 @@ ${partners.map((p) => `- [${p.name}](${SITE}/buildingtogether/${p.id})${p.websit
 - [Groups and partners](${SITE}/buildingtogether)
 - [About, the board and the record](${SITE}/about)
 - [Code of conduct](${SITE}/code-of-conduct)
+- [Contact](${SITE}/contact)
+- [Privacy](${SITE}/privacy)
 - [Give a talk: groups looking for speakers](${SITE}/give-a-talk)
 - [DEVSA TV: on TVSA, San Antonio's public access channel, twice a week from December](${SITE}/tv)
 - [DEVSA FM: a night in San Antonio, in ASCII; DEVSA's lofi livestream, open source](${SITE}/fm)
