@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react"
 import { ShareImageMenu } from "@/components/events/share-image-menu"
 import { topicFilters, type TopicFilter } from "@/lib/community-topics"
 import { CommunityNetwork } from "@/components/community-network"
+import { getEventStatus } from "@/lib/event-display"
 
 /**
  * The homepage's own sections, in the order of what DEVSA is and does (November 2026):
@@ -94,7 +95,14 @@ const posterAlt = (e: UpcomingEvent) =>
  * It was "Coming Up in San Antonio": four equal posters and nothing to do with them.
  */
 export function ComingUp() {
-  const [events, setEvents] = useState<UpcomingEvent[] | null>(null)
+  const [all, setAll] = useState<UpcomingEvent[] | null>(null)
+  // The clock the section reads, ticking each minute (as the /events list does), so an event that is on now says
+  // "Happening now", and one that has ended drops off and the next event takes the poster, without a reload.
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(id)
+  }, [])
   const rail = useRef<HTMLUListElement>(null)
   useEffect(() => {
     let live = true
@@ -102,14 +110,14 @@ export function ComingUp() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!live) return
-        const since = Date.now() - 3 * 3600e3
+        // Not yet over, by each event's own end time (lib/event-display.ts: two hours when none is given). It was
+        // "started in the last three hours", so an 8-9 PM event still led at 9:08 PM, labelled as tonight.
         const list = ((d?.events ?? []) as UpcomingEvent[])
-          .filter((e) => e.slug && new Date(e.date).getTime() >= since)
+          .filter((e) => e.slug && getEventStatus(e) !== "ended")
           .sort((a, b) => +new Date(a.date) - +new Date(b.date))
-          .slice(0, 9)
-        setEvents(list)
+        setAll(list)
       })
-      .catch(() => live && setEvents([]))
+      .catch(() => live && setAll([]))
     return () => {
       live = false
     }
@@ -128,9 +136,11 @@ export function ComingUp() {
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [events])
+  }, [all])
 
+  const events = all === null ? null : all.filter((e) => getEventStatus(e, now) !== "ended").slice(0, 9)
   const next = events?.[0]
+  const nextLive = next ? getEventStatus(next, now) === "happening" : false
   const rest = events?.slice(1) ?? []
   const empty = events !== null && events.length === 0
 
@@ -170,9 +180,23 @@ export function ComingUp() {
             <div className="flex min-w-0 flex-col justify-between gap-6">
               {next ? (
                 <div>
-                  <p className="text-lg font-semibold text-[#d1305c] md:text-xl">
-                    {relativeDay(next.date)} · {new Date(next.date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ })}
-                  </p>
+                  {nextLive ? (
+                    // On now: a pulsing dot, as the /events list marks it, and when it ends.
+                    <p className="flex items-center gap-2 text-lg font-semibold text-[#d1305c] md:text-xl">
+                      <span aria-hidden className="relative flex h-2.5 w-2.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef426f] opacity-60 motion-reduce:hidden" />
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ef426f]" />
+                      </span>
+                      Happening now
+                      {next.endTime && new Date(next.endTime) > new Date(next.date)
+                        ? ` · until ${new Date(next.endTime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ })}`
+                        : ""}
+                    </p>
+                  ) : (
+                    <p className="text-lg font-semibold text-[#d1305c] md:text-xl">
+                      {relativeDay(next.date, now)} · {new Date(next.date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ })}
+                    </p>
+                  )}
                   <h3 className="mt-1.5 text-balance text-3xl font-semibold leading-tight tracking-[-0.02em] text-gray-900 xl:text-4xl">
                     {/* At most two lines, so no title can push the section past one screen; the full title is on
                         the poster beside it, in the tooltip, and on the event page. */}
@@ -393,14 +417,14 @@ export function LocalhostStrip() {
 
 /**
  * The close: the question people search, answered with the calendar, over a full room facing a talk: the keynote at Access Granted, given by the president of BSides
- * San Antonio (public/photos/close-room.webp, from Jesse, November 2026; re-encoded with its metadata stripped).
+ * San Antonio (public/photos/access-granted-keynote.webp, Access Granted 2026, from Jesse; the keynote, replaced December 2026 with IMG_0828, metadata stripped).
  * The speaker stands left of the headline, so the type sits over the room, not over him. Black and white under a dark wash, so the white type stays well clear of 4.5:1
  * wherever it lands. The origin story is /about's.
  */
 export function HomeClose() {
   return (
     <section className="relative overflow-hidden bg-black" data-bg-type="dark">
-      <Image src="/photos/close-room.webp" alt="" aria-hidden fill sizes="100vw" className="object-cover object-center opacity-60 grayscale" />
+      <Image src="/photos/access-granted-keynote.webp" alt="" aria-hidden fill sizes="100vw" className="object-cover object-center opacity-60 grayscale" />
       <div aria-hidden className="absolute inset-0 bg-black/60" />
       {/* Fades the photograph in from the localhost strip's ground (#121212) at the top, and into the footer's
           (neutral-950) at the bottom, so the close has no hard edge on either side. */}
