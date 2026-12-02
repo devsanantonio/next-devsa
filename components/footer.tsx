@@ -328,6 +328,8 @@ export function Footer() {
                 <li><Link href="/organizers" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">For Organizers</Link></li>
                 <li><Link href="/about" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">About</Link></li>
                 <li><Link href="/code-of-conduct" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Code of Conduct</Link></li>
+                <li><Link href="/contact" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Contact</Link></li>
+                <li><Link href="/privacy" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Privacy</Link></li>
               </ul>
 
               {/* Stacked under Site Navigation rather than given a column of
