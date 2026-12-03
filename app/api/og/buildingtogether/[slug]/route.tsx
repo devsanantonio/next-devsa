@@ -75,13 +75,13 @@ export async function GET(
     }
   }
 
-  let community: { name: string; description?: string; logo?: string } | null = null
+  let community: { name: string; description?: string; logo?: string; speakersOpen?: boolean } | null = null
   try {
     const db = getDb()
     const doc = await db.collection(COLLECTIONS.COMMUNITIES).doc(slug).get()
     if (doc.exists) {
       const data = doc.data()
-      community = { name: data?.name, description: data?.description, logo: data?.logo }
+      community = { name: data?.name, description: data?.description, logo: data?.logo, speakersOpen: data?.speakersOpen === true }
     }
   } catch {}
 
@@ -91,10 +91,14 @@ export async function GET(
       (
         <StickerCard
           headline={community.name}
-          serif="A San Antonio tech group."
+          // While the group's call for speakers is open, its card says so (December 2026): an organizer shares
+          // /buildingtogether/<id>#speak to find speakers, and the fragment never reaches this route, so the
+          // group's own card carries the call for as long as it's open.
+          serif={community.speakersOpen ? "Open call for speakers." : "A San Antonio tech group."}
           body={
-            trim(community.description) ||
-            "Running its own events and publishing them to the city's shared calendar."
+            community.speakersOpen
+              ? "First talks welcome. Pitch a talk on the group's page, in about two minutes."
+              : trim(community.description) || "Running its own events and publishing them to the city's shared calendar."
           }
           path={`/buildingtogether/${slug}`}
           accent={own.accent}

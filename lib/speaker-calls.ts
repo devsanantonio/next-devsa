@@ -30,8 +30,12 @@ export const OPEN_POOL_ID = "open-pool"
 
 export const isPoolTalk = (eventId?: string | null) => eventId === OPEN_POOL_ID
 
-/** The formats a group call offers. Short on purpose: a meetup's slots are the meetup's to decide. */
-export const GROUP_TALK_FORMATS = ["Lightning talk (5–10 min)", "Talk (20–30 min)", "Workshop or demo"] as const
+/**
+ * The formats a group call offers. Short on purpose: a meetup's slots are the meetup's to decide. Lengths are
+ * ranges that overlap the way groups actually run (December 2026): "5–10" and "20–30" left a group whose note
+ * said "10–20 min" with no format that fit. The route stores the chosen text as is, so earlier talks keep theirs.
+ */
+export const GROUP_TALK_FORMATS = ["Lightning talk (under 10 min)", "Talk (10–30 min)", "Workshop or demo", "Not sure yet"] as const
 
 export const GROUP_AUDIENCE_LEVELS = ["Beginner", "Intermediate", "Advanced", "All levels"] as const
 

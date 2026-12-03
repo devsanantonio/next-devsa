@@ -109,20 +109,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const community = await findCommunity(slug)
   if (community) {
     const title = groupTitle(community.name)
-    const description = snippet(community.description)
+    // While the call for speakers is open, link previews say so first (December 2026), and the card's URL
+    // carries a flag so services that cache an image by URL fetch the open-call version.
+    const open = community.speakersOpen === true
+    const description = open
+      ? `Open call for speakers, first talks welcome. ${snippet(community.description)}`
+      : snippet(community.description)
+    const ogImage = `${siteUrl}/api/og/buildingtogether/${slug}${open ? "?speakers=open" : ""}`
     
     return {
       title,
       description,
       alternates: { canonical: `/buildingtogether/${slug}` },
       openGraph: {
-        title: community.name,
+        title: open ? `${community.name} · Call for speakers open` : community.name,
         description,
         url: `${siteUrl}/buildingtogether/${slug}`,
         siteName: "DEVSA",
         images: [
           {
-            url: `${siteUrl}/api/og/buildingtogether/${slug}`,
+            url: ogImage,
             width: 1200,
             height: 630,
             alt: `${community.name} - DEVSA Tech Group`,
@@ -134,7 +140,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         card: "summary_large_image",
         title,
         description,
-        images: [`${siteUrl}/api/og/buildingtogether/${slug}`],
+        images: [ogImage],
       },
     }
   }

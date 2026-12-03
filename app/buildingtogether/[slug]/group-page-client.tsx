@@ -111,6 +111,21 @@ export function GroupPageClient({ slug, community, events: firestoreEvents, topi
     return { upcomingEvents: upcoming, pastEvents: past }
   }, [firestoreEvents, slug])
 
+  /* For the call for speakers (December 2026): the dates a speaker can pick, and whether the nights are online.
+     Dates start tomorrow, so a night that is already under way or over isn't offered. "Online" only when every
+     upcoming night says so in its location, which is how the admin records an online event. */
+  const talkDates = useMemo(() => {
+    const tomorrow = new Date()
+    tomorrow.setHours(24, 0, 0, 0)
+    return upcomingEvents
+      .filter((e) => new Date(e.date) >= tomorrow)
+      .slice(0, 6)
+      .map((e) => new Date(e.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" }))
+  }, [upcomingEvents])
+  const onlineRe = /\b(online|virtual|discord|zoom|google meet|livestream)\b/i
+  const talkOnline = upcomingEvents.length > 0 && upcomingEvents.every((e) => onlineRe.test(e.location || ""))
+  const talkOnDiscord = talkOnline && upcomingEvents.some((e) => /devsa discord/i.test(e.location || ""))
+
   /* Past events fold away: six full cards were the tallest thing on the page and
      pushed the call for speakers out of sight. The heading keeps the count,
      which is the part that makes it a record. */
@@ -218,22 +233,17 @@ export function GroupPageClient({ slug, community, events: firestoreEvents, topi
                   ))}
                 </p>
               )}
-              {/* While the call is open, say so before anyone scrolls: the button
-                  in the site's own shape and arrow (as on Building Together's hero),
-                  and a plain line saying why it's there. */}
+              {/* While the call is open, one quiet line says so (December 2026). It was a "Pitch a talk" button
+                  with an arrow, which existed only because the form sat far down the page; the form is now in
+                  view (beside the content on desktop, right after About on a phone), so the line is a plain
+                  link to it for anyone who wants to jump. */}
               {community.speakersOpen && (
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-                  <a
-                    href="#speak"
-                    className="group inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-gray-900 transition-colors duration-200 hover:bg-gray-100 sm:w-auto sm:py-3"
-                  >
-                    Pitch a talk
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </a>
-                  <p className="text-sm text-white/60">
-                    <span className="font-semibold text-white/85">Open call for speakers.</span> First talks welcome.
-                  </p>
-                </div>
+                <a
+                  href="#speak"
+                  className="mt-6 inline-block text-sm text-white/60 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60"
+                >
+                  <span className="font-semibold text-white/85">Open call for speakers.</span> First talks welcome.
+                </a>
               )}
             </div>
           </motion.div>
@@ -242,7 +252,8 @@ export function GroupPageClient({ slug, community, events: firestoreEvents, topi
 
       <section data-bg-type="light">
         <div className="page-shell py-12 sm:py-16">
-          <div className="max-w-3xl">
+          <div className={community.speakersOpen ? "grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr] lg:gap-x-14" : "max-w-3xl"}>
+          <div className="min-w-0 max-w-3xl lg:col-start-1 lg:row-start-1">
           <motion.div
             initial={{ y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -261,6 +272,73 @@ export function GroupPageClient({ slug, community, events: firestoreEvents, topi
               </p>
             </div>
 
+          </motion.div>
+          </div>
+
+          {/* The call for speakers as its own panel while it's open (December 2026): on desktop in the right-hand
+              column beside About and the events, from the first screen; on a phone straight after About, before
+              Connect and the events. A light grey panel marks it as the place to act. Not sticky: with the form
+              it is taller than a laptop screen, and a sticky panel that tall hides its own submit button. */}
+          {community.speakersOpen && (
+            <aside className="mt-12 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+              <div id="speak" className="scroll-mt-24 rounded-2xl border border-gray-200 bg-gray-50 p-6 sm:p-8">
+                <p className="text-sm md:text-base font-medium uppercase tracking-[0.2em] text-gray-500">Call for speakers</p>
+                <h2 className="mt-4 text-balance font-sans text-3xl font-black leading-[0.95] tracking-[-0.02em] text-gray-900 md:text-4xl">
+                  Give a talk <span className="font-light italic text-gray-400">at</span> {community.name}.
+                </h2>
+                <SpeakerNote
+                  text={
+                    community.speakersNote ||
+                    "Have something to share? First talks are welcome. Tell the organizers what you'd like to cover, and they'll reach out when there's a night that fits."
+                  }
+                />
+                {talkOnline && (
+                  <p className="mt-4 max-w-xl text-[17px] leading-[1.7] text-gray-600">
+                    <span className="font-semibold text-gray-900">Talks are online.</span> You present by sharing your
+                    screen, from wherever you are{talkOnDiscord ? ", on the DEVSA Discord" : ""}.
+                  </p>
+                )}
+                {/* What the nights have been, so a speaker can see the room before pitching (December 2026). */}
+                {pastEvents.length > 0 && (
+                  <div className="mt-6 max-w-xl">
+                    <p className="text-sm font-semibold text-gray-900">Recently at {community.name}</p>
+                    <ul className="mt-2 space-y-1.5">
+                      {pastEvents.slice(0, 3).map((e) => (
+                        <li key={e.id} className="text-[15px] leading-snug text-gray-600">
+                          <span className="font-mono text-xs uppercase tracking-wider text-gray-500">
+                            {new Date(e.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}
+                          </span>{" "}
+                          {e.slug ? (
+                            <Link href={`/events/${e.slug}`} className="text-gray-800 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-800">
+                              {e.title}
+                            </Link>
+                          ) : (
+                            e.title
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="mt-7">
+                  <SpeakerCallForm
+                    communityId={community.id}
+                    groupName={community.name}
+                    question={community.speakersQuestion}
+                    dates={talkDates}
+                    stacked
+                  />
+                </div>
+              </div>
+            </aside>
+          )}
+
+          <div className="min-w-0 max-w-3xl lg:col-start-1 lg:row-start-2">
+          <motion.div
+            initial={{ y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
             {/* Links section */}
             <div className="mt-12">
               <h2 className="mb-5 text-sm md:text-base font-medium uppercase tracking-[0.2em] text-gray-500">
@@ -435,24 +513,6 @@ export function GroupPageClient({ slug, community, events: firestoreEvents, topi
               )}
             </div>
 
-            {/* The call for speakers sits between what's next and what's past, while
-                it's open (lib/speaker-calls.ts). */}
-            {community.speakersOpen && (
-              <div id="speak" className="mt-16 scroll-mt-24 border-t border-gray-200 pt-12">
-                <p className="text-sm md:text-base font-medium uppercase tracking-[0.2em] text-gray-500">Call for speakers</p>
-                <h2 className="mt-5 text-balance font-sans text-3xl font-black leading-[0.95] tracking-[-0.02em] text-gray-900 md:text-4xl lg:text-5xl">
-                  Give a talk <span className="font-light italic text-gray-400">at</span> {community.name}.
-                </h2>
-                <p className="mt-5 max-w-xl whitespace-pre-wrap text-[17px] leading-[1.7] text-gray-600">
-                  {community.speakersNote ||
-                    "Have something to share? First talks are welcome. Tell the organizers what you'd like to cover, and they'll reach out when there's a night that fits."}
-                </p>
-                <div className="mt-8">
-                  <SpeakerCallForm communityId={community.id} groupName={community.name} question={community.speakersQuestion} />
-                </div>
-              </div>
-            )}
-
             {/* Past Events, folded. The count is the heading, so the record shows
                 without the list: N events going back to a date is the evidence of a
                 group that shows up, and the strongest case for publishing here. */}
@@ -520,8 +580,8 @@ export function GroupPageClient({ slug, community, events: firestoreEvents, topi
               One calendar
             </p>
             <h2 className="mt-5 text-balance font-sans text-3xl font-black leading-[0.95] tracking-[-0.02em] text-gray-900 md:text-4xl lg:text-5xl">
-              {community.name} is one of the groups
-              <br className="hidden sm:block" /> publishing to it.
+              {community.name} publishes to the
+              <br className="hidden sm:block" /> community calendar.
             </h2>
             <p className="mt-4 max-w-xl text-[17px] leading-[1.7] text-gray-600">
               Every tech community group in San Antonio puts its events on one
@@ -544,6 +604,7 @@ export function GroupPageClient({ slug, community, events: firestoreEvents, topi
               </Link>
             </div>
           </motion.div>
+          </div>
           </div>
         </div>
       </section>
@@ -650,5 +711,51 @@ function EventCard({ event, isUpcoming, index }: EventCardProps) {
         )}
       </div>
     </motion.div>
+  )
+}
+
+/**
+ * An organizer's call-for-speakers note, typed as plain text in the admin, set so it reads at a glance
+ * (December 2026). Lines starting with "-", "•" or "*" are bullets; a line like "Some possible topics: a; b; c"
+ * (three or more items after a colon, split by semicolons) becomes its label and a bulleted list. Everything
+ * else stays a paragraph, as typed.
+ */
+function SpeakerNote({ text }: { text: string }) {
+  const blocks: ({ kind: "p"; text: string } | { kind: "ul"; label?: string; items: string[] })[] = []
+  for (const raw of text.split(/\n+/)) {
+    const line = raw.trim()
+    if (!line) continue
+    const bullet = line.match(/^[-•*]\s+(.*)$/)
+    if (bullet) {
+      const last = blocks[blocks.length - 1]
+      if (last && last.kind === "ul" && !last.label) last.items.push(bullet[1])
+      else blocks.push({ kind: "ul", items: [bullet[1]] })
+      continue
+    }
+    const listed = line.match(/^([^:]{3,60}):\s*(.+)$/)
+    const items = listed ? listed[2].split(/;\s*/).map((s) => s.replace(/[.;]\s*$/, "").trim()).filter(Boolean) : []
+    if (listed && items.length >= 3) {
+      blocks.push({ kind: "ul", label: listed[1], items })
+      continue
+    }
+    blocks.push({ kind: "p", text: line })
+  }
+  return (
+    <div className="mt-5 max-w-xl space-y-3 text-[17px] leading-[1.7] text-gray-600">
+      {blocks.map((b, i) =>
+        b.kind === "p" ? (
+          <p key={i}>{b.text}</p>
+        ) : (
+          <div key={i}>
+            {b.label && <p>{b.label}:</p>}
+            <ul className="mt-1 list-disc space-y-1 pl-6">
+              {b.items.map((it, j) => (
+                <li key={j}>{it}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      )}
+    </div>
   )
 }
