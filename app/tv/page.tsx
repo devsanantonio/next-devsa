@@ -2,13 +2,19 @@ import type { Metadata } from "next"
 import { TvCrtHero } from "@/components/tv/tv-crt-hero"
 import { TvThisEpisode } from "@/components/tv/tv-this-episode"
 import { TvUpNext } from "@/components/tv/tv-up-next"
-import { TV_LISTED, TV_SCHEDULE, tvWatchUrl } from "@/lib/devsa-tv"
+import { TV_LISTED, tvWatchUrl } from "@/lib/devsa-tv"
 import { jsonLdScript } from "@/lib/json-ld"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
-const TITLE = "DEVSA TV — On TVSA Every Wednesday and Thursday"
-const SHORT = `DEVSA TV airs on TVSA, San Antonio's public access channel, ${TV_SCHEDULE} on Spectrum 20, Grande 19 and AT&T 99: community spotlights and tech talks from the groups DEVSA connects. Every episode is also on demand on DEVSA's YouTube.`
+// The title and description say what the page's hero says (2026-12-03): its title, its hook, and the two ways to
+// watch. The description leads with the hook and the channels, so the part search results show (about 155
+// characters) is the whole pitch; the episode on air follows, from lib/devsa-tv.ts, so it changes with the show.
+const TITLE = "DEVSA TV — Watch San Antonio Build, Twice a Week on TVSA"
+const ON_AIR = TV_LISTED.filter((e) => e.status === "airing").at(-1)
+const SHORT =
+  `DEVSA TV puts San Antonio's tech community on TV: twice a week on TVSA (Spectrum 20, Grande 19, AT&T 99) and on demand on YouTube.` +
+  (ON_AIR ? ` Now on air: ${ON_AIR.spotlight.what}, and ${ON_AIR.talk.who} on “${ON_AIR.talk.title}”` : "")
 
 /**
  * DEVSA TV: one page on its own route (not under /events). TVSA approved DEVSA

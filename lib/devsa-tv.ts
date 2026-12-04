@@ -64,7 +64,8 @@ export const TV_EPISODES: TvEpisode[] = [
     when: "December 2026",
     edition: "Holiday edition",
     status: "airing",
-    youtubeId: null,
+    // The YouTube premiere, Friday 2026-12-04 at 10 AM CT (Jesse, 2026-12-03).
+    youtubeId: "wIlKIybbDVQ",
     desk: "desk-christmas",
     still: "/tv/hero/episode-1-still.webp",
     loop: { src: "/tv/hero/episode-1-loop.mp4", poster: "/tv/hero/episode-1-loop-poster.webp" },
