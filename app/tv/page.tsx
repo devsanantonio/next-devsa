@@ -1,19 +1,21 @@
 import type { Metadata } from "next"
-import { TvHero } from "@/components/tv/tv-hero"
+import { TvCrtHero } from "@/components/tv/tv-crt-hero"
+import { TvThisEpisode } from "@/components/tv/tv-this-episode"
+import { TvUpNext } from "@/components/tv/tv-up-next"
+import { TV_LISTED, TV_SCHEDULE, tvWatchUrl } from "@/lib/devsa-tv"
 import { jsonLdScript } from "@/lib/json-ld"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
-const TITLE = "DEVSA TV — Coming to TVSA This December"
-const SHORT =
-  "DEVSA programming airs on TVSA, San Antonio's public access channel, twice a week from December: the groups, speakers and builders DEVSA connects, on Spectrum 20, Grande 19 and AT&T 99, with every episode premiering on DEVSA's YouTube. The first two episodes are recorded."
+const TITLE = "DEVSA TV — On TVSA Every Wednesday and Thursday"
+const SHORT = `DEVSA TV airs on TVSA, San Antonio's public access channel, ${TV_SCHEDULE} on Spectrum 20, Grande 19 and AT&T 99: community spotlights and tech talks from the groups DEVSA connects. Every episode is also on demand on DEVSA's YouTube.`
 
 /**
  * DEVSA TV: one page on its own route (not under /events). TVSA approved DEVSA
- * programming on 2026-10-29; first episodes air in December 2026, with dates
- * and times still to be set. See components/tv/tv-hero.tsx for what the page
- * may claim, and update SHORT, the hero's schedule and lib/llms.ts together
- * when the schedule lands.
+ * programming on 2026-10-29, and episode 1 premiered on TVSA on 2026-12-03.
+ * The schedule and episodes are in lib/devsa-tv.ts, which the hero, the
+ * episodes, this metadata and the JSON-LD all read; lib/llms.ts and the share
+ * card (app/api/og/tv) say the times in words, so update them with it.
  */
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
         url: `${siteUrl}/api/og/tv`,
         width: 1200,
         height: 630,
-        alt: "DEVSA is coming to your TV: from the meetup room to your living room, on TVSA this December",
+        alt: "DEVSA TV: watch San Antonio build, on TVSA every Wednesday and Thursday",
         type: "image/png",
       },
     ],
@@ -49,7 +51,7 @@ export default function TvPage() {
   return (
     <>
       {/* What the page is, for search and for assistants: a TV series from DEVSA on
-          TVSA's public access channel, starting December 2026, episodes also on YouTube. */}
+          TVSA's public access channel since December 2026, its episodes, and YouTube. */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -64,7 +66,15 @@ export default function TvPage() {
               name: "DEVSA TV",
               description:
                 "Programming from DEVSA, San Antonio's tech community nonprofit, featuring the groups, speakers and builders it connects.",
-              startDate: "2026-12",
+              startDate: "2026-12-03",
+              numberOfEpisodes: TV_LISTED.length,
+              episode: TV_LISTED.map((e) => ({
+                "@type": "TVEpisode",
+                episodeNumber: Number(e.n),
+                name: `${e.edition}: ${e.spotlight.what}, and ${e.talk.title}`,
+                description: `A community spotlight on ${e.spotlight.what} with ${e.spotlight.who}, and a featured talk, "${e.talk.title}", by ${e.talk.who}, ${e.talk.role}.`,
+                ...(e.youtubeId ? { url: tvWatchUrl(e.youtubeId) } : {}),
+              })),
               inLanguage: "en-US",
               productionCompany: { "@type": "Organization", name: "DEVSA", url: siteUrl },
               publication: {
@@ -81,12 +91,13 @@ export default function TvPage() {
           }),
         }}
       />
-      <main className="bg-[#161616]">
-        <TvHero />
-        {/* Only the hero for now (Jesse, November 2026). The first session's two sections, "The First Two Episodes"
-            (Recorded at the TVSA studios) and "The First Session" (behind the scenes, with the thanks to TVSA and
-            the volunteers), are held back, not deleted: TvEpisodes and TvBehindTheScenes are still in
-            components/tv/tv-first-session.tsx. Put them back here to restore them. */}
+      {/* The page is a television (2026-12-03): the hero is a screen playing the episode on air, with the title
+          and the schedule as broadcast graphics, and the close is the show's end card, a room at an event. It was
+          tried at /tv/preview first and replaced a hero card, an episodes section and a closing section. */}
+      <main className="bg-[#0e0e0e]">
+        <TvCrtHero />
+        <TvThisEpisode />
+        <TvUpNext />
       </main>
     </>
   )

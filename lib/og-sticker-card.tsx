@@ -84,6 +84,7 @@ export function StickerCard({
   address,
   accent = LOGO_COLORS.pink,
   header,
+  extra,
   art,
 }: {
   /** Set in the site's sans; or pass `wordmark` for a brand's own lettering. */
@@ -100,6 +101,8 @@ export function StickerCard({
   accent?: string
   /** Above the headline: an event's hosts. */
   header?: React.ReactNode
+  /** Under the body sentence: DEVSA TV's channel logos and numbers. */
+  extra?: React.ReactNode
   /** The right-hand stickers, absolutely positioned inside a 520 × 630 box. */
   art: React.ReactNode
 }) {
@@ -157,6 +160,7 @@ export function StickerCard({
             {body}
           </span>
         ) : null}
+        {extra ? <div style={{ display: "flex", marginTop: 28 }}>{extra}</div> : null}
         <span style={{ display: "flex", marginTop: 30, fontFamily: "Geist Mono", fontSize: addrSize, fontWeight: 500, color: "#ffffff" }}>
           {address ?? (
             <>
