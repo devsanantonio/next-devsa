@@ -12,6 +12,7 @@ scratch. Not part of the site: nothing here is built or served. Brought in from 
 | `shared/devsa-prompt.js` | the logo's own chevron and underline cursor, for anything that types at a prompt. Use it instead of a font's ">" and a block cursor. |
 | `shared/assets/` | copies of the marks and the PySA pieces the stickers load. |
 | `localhost/` | the localhost:210 square icon (the lockups and wordmarks live in `public/branding/localhost/`). |
+| `sprites/` | the 8-bit pixel sprites from DEVSA FM (November 2026): `tv.html` (the >TV clapper) and `logos.html` (the DEVSA mark), drawn as pixel grids in code, with their 1920x1080 sheets `devsa-tv-sprite.png` and `devsa-logo-sprites.png`. To use one on the site, crop it from the sheet into `public/` and render it with `[image-rendering:pixelated]`. |
 
 ## Rendering
 
@@ -22,6 +23,7 @@ PUPPETEER_CORE=/path/to/node_modules/puppeteer-core node network/shot.cjs ~/Desk
 PUPPETEER_CORE=... node stickers/shot.cjs ~/Desktop/stickers-out
 PUPPETEER_CORE=... node stickers/election.cjs ~/Desktop/election-out
 PUPPETEER_CORE=... node stickers/vote.cjs ~/Desktop/vote-out [one-sticker]
+PUPPETEER_CORE=... node sprites/shot.cjs tv.html ~/Desktop/devsa-tv-sprite.png
 ```
 
 `CHROME=` overrides the Chrome path (macOS default). Always pass an output folder outside

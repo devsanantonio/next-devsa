@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:"Geist Mono";font-weight:700;src:url(GeistMono-Bold.woff2)}html,body{margin:0;background:#0b0b0f}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// The DEVSA TV mark as an 8-bit sprite, at the DEVSA FM radio's scale: the >TV clapperboard, closed and
+// open, so it can clap in a scene. The body gets the radio's dark-grey rim, because the mark's near-black
+// body vanishes on a night scene's ground (the mark's own rule: never on pure black).
+const ctx = document.getElementById("c").getContext("2d")
+const PAL = { D: "#2d2d2d", T: "#00b2a9", P: "#ef426f", O: "#ff8200", B: "#0b0b0b", W: "#e8e8e8", C: "#0b0b0b", k: "#2a2a2a", L: "#eeeeee" }
+const W = 26
+// one clapper bar, 5 rows: dark, then teal / pink / orange stripes leaning like the mark's, dark again
+function bar(dots) {
+  const rows = []
+  for (let r = 0; r < 5; r++) {
+    let s = ""
+    for (let c = 0; c < W; c++) {
+      const u = c - (4 - r)   // lean: the top row sits further right
+      let ch = "D"
+      if (u >= 6 && u < 11) ch = "T"; else if (u >= 12 && u < 17) ch = "P"; else if (u >= 18 && u < 23) ch = "O"
+      if (dots && c < 5) ch = (r === 1 && c === 1) || (r === 3 && (c === 1 || c === 3)) ? "W" : "B"   // the slate's three dots
+      if ((r === 0 || r === 4) && (c === 0 || c === W - 1)) ch = "."   // rounded ends
+      s += ch
+    }
+    rows.push(s)
+  }
+  return rows
+}
+const BODY = [
+  "kCCCCCCCCCCCCCCCCCCCCCCCCk",
+  "kCCCCCCCCCCCCCCCCCCCCCCCCk",
+  "kCCLLCCCCCCCCCCCCCCCCCCCCk",
+  "kCCCLLCCCCLLLLLCLLCCCLLCCk",
+  "kCCCCLLCCCCCLCCCLLCCCLLCCk",
+  "kCCCCCLLCCCCLCCCCLLCLLCCCk",
+  "kCCCCLLCCCCCLCCCCLLCLLCCCk",
+  "kCCCLLCCCCCCLCCCCCLLLCCCCk",
+  "kCCLLCCCCCCCLCCCCCCLCCCCCk",
+  "kCCCCCCCCCCCCCCCCCCCCCCCCk",
+  "kCCCCCCCCCLLLLLLLLLLLLCCCk",
+  "kCCCCCCCCCLLLLLLLLLLLLCCCk",
+  "kCCCCCCCCCCCCCCCCCCCCCCCCk",
+  ".kkkkkkkkkkkkkkkkkkkkkkkk."]
+BODY.forEach((r, i) => { if (r.length !== W) console.error("BODY row", i, r.length) })
+function spr(map, x, y, px, lift = () => 0) {
+  map.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === ".") return; ctx.fillStyle = PAL[ch]; ctx.fillRect(x + q * px, y + (r - lift(q)) * px, px, px) }))
+}
+// open: 0 (closed) .. 1 (open); the top bar hinges at its left end and lifts on the right
+function clapper(x, y, px, open = 0) {
+  const top = bar(false), mid = bar(true)
+  spr(top, x, y, px, (q) => Math.round(open * (1 + q * .22)))
+  spr(mid, x, y + 6 * px, px)
+  spr(BODY, x, y + 12 * px, px)
+}
+// the FM radio, for scale
+const RADIO = ["........................A.",".......................A..","......................A...",".....................A....","....................kk....",".TTTTTTTTT.PPPPPPP.OOOOOO.","TtTtTtTtTT.PpPrPpP.OoOoOOO","kkkkkkkkkkkkkkkkkkkkkkkkkk","kCCCCCCCCCCCCCCCCCCCCCCCCk","kCCLLCCCCCCCCCCCCCCCCCCCCk","kCCCLLCCCCLLLLCLLCCCLLCCCk","kCCCCLLCCCLCCCCLLLCLLLCCCk","kCCCCCLLCCLLLCCLCLLLCLCCCk","kCCCCLLCCCLCCCCLCCLCCLCCCk","kCCCLLCCCCLCCCCLCCCCCLCCCk","kCCLLCCCCCCCCCCCCCCCCCCCCk","kCCCCCCCCCLLLLLLLLLLLLCCCk","kCCCCCCCCCLLLLLLLLLLLLCCCk","kCCCCCCCCCCCCCCCCCCCCCCCCk",".kkkkkkkkkkkkkkkkkkkkkkkk."]
+Object.assign(PAL, { A: "#9a9a9a", t: "#007f78", p: "#a82e4f", r: "#111", o: "#b35a00" })
+function label(t, x, y) { ctx.font = '700 22px "Geist Mono"'; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillText(t, x, y) }
+window.ready = document.fonts.load('700 22px "Geist Mono"').then(() => {
+  ctx.fillStyle = "#0b0b0f"; ctx.fillRect(0, 0, 1920, 1080)
+  const px = 12, floor = 820, h = 26 * px
+  clapper(80, floor - h, px, 0); label("DEVSA TV · closed", 80, 360)
+  clapper(500, floor - h, px, 1); label("open (it claps)", 500, 360)
+  spr(RADIO, 960, floor - RADIO.length * px, px); label("next to the FM radio", 960, 360)
+  clapper(1400, floor - 26 * 6, 6, 0); spr(RADIO, 1590, floor - RADIO.length * 6, 6); label("scene size", 1400, floor - 200)
+})
+</script>
