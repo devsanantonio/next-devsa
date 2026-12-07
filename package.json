@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test:feed": "vitest run app/api/events/feed/feed-contract.test.ts"
+    "test:feed": "vitest run app/api/events/feed/feed-contract.test.ts",
+    "test:404": "vitest run lib/not-found-suggest.test.ts"
   },
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.61",
