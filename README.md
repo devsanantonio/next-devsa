@@ -36,7 +36,9 @@ DEVSA's work is the rooms: getting the people who build San Antonio tech into th
 
 **localhost (`/localhost`, short link `/210`).** Three small pieces made from San Antonio's open data, to get people curious about what the City, Bexar County, VIA and other agencies publish: following the water through three centuries of downtown, the City's building permits on a map, and a game racing a real VIA bus up San Pedro. The data is fetched live or shipped as files in [public/localhost/](public/localhost/); the reusable starter is the separate [localhost](https://github.com/devsanantonio/localhost) repo.
 
-**DEVSA TV (`/tv`).** DEVSA programming coming to TVSA, San Antonio's public access channel, in December 2026 (Spectrum 20, Grande 19, AT&T 99), and to DEVSA's YouTube.
+**DEVSA TV (`/tv`).** DEVSA's show on TVSA, San Antonio's public access channel, on air since December 3, 2026: Wednesdays at 11:30 AM and Thursdays at 7:30 PM Central on Spectrum 20, Grande 19 and AT&T 99, then on [DEVSA's YouTube](https://www.youtube.com/@devsatx). Each episode pairs a community spotlight with a featured talk. The schedule and episodes live in one file, [lib/devsa-tv.ts](lib/devsa-tv.ts), which the page, its metadata and its JSON-LD all read.
+
+**DEVSA FM (`/fm`).** DEVSA's lofi livestream on YouTube: downtown San Antonio at night, drawn in ASCII, with Tejano lofi. The scenes are open source in [devsa-fm](https://github.com/devsanantonio/devsa-fm), and anyone can draw one and open a pull request.
 
 **Also in here:**
 
