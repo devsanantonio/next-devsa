@@ -70,6 +70,10 @@ export const DREAMTECH_ALSO = [
     host: "VODPOD MEDIA",
     where: "The Radius Center",
     url: "https://dreamweek.org/event/colors-of-ai-day/",
+    // for the page's structured data, as their DWSA page gives them (Day 1 8:45 AM–6:30 PM; Day 2 from 9:45 AM)
+    startDate: "2027-01-22T08:45:00-06:00",
+    endDate: "2027-01-23",
+    address: { street: "106 Auditorium Circle", postal: "78205" },
   },
   {
     title: "Your Stories Were Grant Evidence All Along.",
@@ -78,5 +82,8 @@ export const DREAMTECH_ALSO = [
     host: "Elisa Cuellar, Storiecue Collective, with GrantAppli",
     where: "Geekdom",
     url: "https://dreamweek.org/event/stories-were-grant-evidence/",
+    startDate: "2027-01-29T14:00:00-06:00",
+    endDate: "2027-01-29T15:30:00-06:00",
+    address: null,
   },
 ] as const

@@ -57,16 +57,32 @@ const BLUE = "#0076c6"
 const GOLD = "#fbb731"
 const DWSA_SCHEDULE = "https://dreamweek.org/schedule"
 
-const TITLE = "DreamTech at DreamWeek San Antonio 2027 | DEVSA"
-const DESCRIPTION = `DreamTech is DreamWeek San Antonio's tech category, and this year San Antonio's learners and builders power it: nine days of talks, workshops and demos downtown, January 19–29, 2027. The call for speakers and hosts is open through ${DREAMTECH_CLOSES_LABEL}.`
+/*
+ * Search and share, matched to the page (2026-12-07). The title keeps what people search for (DreamTech, DreamWeek
+ * San Antonio 2027, the call); the share title is the hero's headline. Description and image follow the call: while
+ * it's open they ask (speak or host, the deadline); after December 20 they inform (the days, the room). The images are
+ * the hero itself, rendered from design/dreamtech/og.html: public/dreamtech/og-open.png and og-closed.png. The
+ * titles carry no "| DEVSA": app/layout.tsx's template adds it (both had it once, and the tab read "| DEVSA | DEVSA").
+ */
+const TITLE = "DreamTech at DreamWeek San Antonio 2027: Speak or Host"
+const TITLE_CLOSED = "DreamTech at DreamWeek San Antonio 2027"
+const SHARE_TITLE = "Bringing the builders to DreamTech | DreamWeek San Antonio 2027"
+const DESCRIPTION = `DreamWeek San Antonio's tech category, powered this year by San Antonio's learners and builders: nine days of talks, workshops and demos downtown, January 19–29. Give a talk or bring your org by ${DREAMTECH_CLOSES_LABEL}.`
+const DESCRIPTION_CLOSED = "DreamWeek San Antonio's tech category, powered this year by San Antonio's learners and builders: nine days of talks, workshops and demos downtown, January 19–29, 2027, with Geekdom as its home."
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
+const SHARE_ALT = "DreamWeek San Antonio 2027 and DEVSA: Bringing the builders to DreamTech, January 19–29"
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: DREAMTECH_PATH },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: DREAMTECH_PATH, images: [{ url: "/dreamtech/share.png", width: 1200, height: 630, alt: "DreamTech at DreamWeek San Antonio 2027, powered by DEVSA" }] },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/dreamtech/share.png"] },
+export function generateMetadata(): Metadata {
+  const open = callOpenNow()
+  const description = open ? DESCRIPTION : DESCRIPTION_CLOSED
+  const image = { url: `/dreamtech/og-${open ? "open" : "closed"}.png`, width: 1200, height: 630, alt: SHARE_ALT }
+  return {
+    title: open ? TITLE : TITLE_CLOSED,
+    description,
+    alternates: { canonical: DREAMTECH_PATH },
+    openGraph: { type: "website", title: SHARE_TITLE, description, url: DREAMTECH_PATH, siteName: "DEVSA", images: [image] },
+    twitter: { card: "summary_large_image", title: SHARE_TITLE, description, images: [image] },
+  }
 }
 
 /** Whether the call is open for this request. Outside the component, so the render itself stays pure. */
@@ -111,23 +127,38 @@ export default async function DreamTechPage() {
     { value: String(groupCount), label: "groups DEVSA connects" },
     { value: "9 days", label: "of DreamTech, January 19–29" },
   ]
+  const geekdom = {
+    "@type": "Place",
+    name: DREAMTECH_VENUE.name,
+    address: { "@type": "PostalAddress", streetAddress: DREAMTECH_ADDRESS, addressLocality: DREAMTECH_VENUE.city, addressRegion: DREAMTECH_VENUE.region, postalCode: DREAMTECH_VENUE.postal, addressCountry: "US" },
+  }
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "EventSeries",
     name: "DreamTech at DreamWeek San Antonio 2027",
-    description: DESCRIPTION,
+    description: open ? DESCRIPTION : DESCRIPTION_CLOSED,
     url: `${SITE}${DREAMTECH_PATH}`,
     startDate: "2027-01-19",
     endDate: "2027-01-29",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
-    image: `${SITE}/dreamtech/share.png`,
-    location: {
-      "@type": "Place",
-      name: DREAMTECH_VENUE.name,
-      address: { "@type": "PostalAddress", streetAddress: DREAMTECH_ADDRESS, addressLocality: DREAMTECH_VENUE.city, addressRegion: DREAMTECH_VENUE.region, postalCode: DREAMTECH_VENUE.postal, addressCountry: "US" },
-    },
+    image: `${SITE}/dreamtech/og-${open ? "open" : "closed"}.png`,
+    location: geekdom,
     organizer: { "@type": "Organization", name: "DEVSA", url: SITE },
+    // the rest of DreamTech, by its own hosts, as the page lists it ("Also on DreamTech")
+    subEvent: DREAMTECH_ALSO.map((e) => ({
+      "@type": "Event",
+      name: e.title,
+      startDate: e.startDate,
+      endDate: e.endDate,
+      url: e.url,
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      organizer: { "@type": "Organization", name: e.host },
+      location: e.address
+        ? { "@type": "Place", name: e.where, address: { "@type": "PostalAddress", streetAddress: e.address.street, addressLocality: "San Antonio", addressRegion: "TX", postalCode: e.address.postal, addressCountry: "US" } }
+        : geekdom,
+      isAccessibleForFree: true,
+    })),
     superEvent: { "@type": "Event", name: "DreamWeek San Antonio 2027", url: "https://dreamweek.org", startDate: "2027-01-15", endDate: "2027-01-31" },
   }
 

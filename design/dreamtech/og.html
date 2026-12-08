@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- /events/dreamtech's share image, 1200x630, built from the page's own hero (2026-12-07): the two marks as a lockup,
+     BRINGING THE BUILDERS / TO DREAMTECH., and the hero's three bands. Rendered by og.cjs to public/dreamtech/.
+
+       ?s=open    while the call is open: the gold band is the deadline   -> og-open.png
+       ?s=closed  after December 20: the gold band is the room            -> og-closed.png
+
+     DWSA's mark is their kit's PNG, untouched; DEVSA is its alt logo. Band text colours as on the page: ink on red
+     and gold, white on blue. -->
+<style>
+  @font-face { font-family: MO; font-weight: 900; src: url(../stickers/fonts/Montserrat-Black.ttf) }
+  * { margin: 0; box-sizing: border-box }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #14141e }
+  body { font-family: MO; color: #fff; -webkit-font-smoothing: antialiased }
+  .p { width: 1200px; height: 630px; display: flex; flex-direction: column }
+  .top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 30px 60px 22px }
+  .lockup { display: flex; align-items: center; gap: 24px }
+  .lockup span { width: 2px; height: 58px; background: rgba(255,255,255,.4) }
+  h1 { font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .86; text-align: center; font-size: 92px }
+  .bands div { display: flex; justify-content: space-between; padding: 13px 60px; font-weight: 900; font-size: 22px; letter-spacing: .08em; text-transform: uppercase }
+</style>
+</head>
+<body>
+<div class="p">
+  <div class="top">
+    <div class="lockup">
+      <img src="../../public/dreamtech/dwsa27-logo-15th-reverse.png" style="width:250px">
+      <span></span>
+      <img src="../../public/branding/devsa-alt-logo.svg" style="height:56px">
+    </div>
+    <h1>Bringing the builders<br><span style="color:#5ab0ea">to DreamTech.</span></h1>
+  </div>
+  <div class="bands" id="bands"></div>
+</div>
+<script>
+const closed = new URLSearchParams(location.search).get('s') === 'closed'
+const B = [
+  ['Week one', 'Tue–Sat · Jan 19–23', '#ee3e2e', '#14141e'],
+  ['Week two', 'Tue–Fri · Jan 26–29', '#0076c6', '#fff'],
+  closed ? ['Geekdom', '110 E Houston St, 3rd Floor', '#fbb731', '#14141e'] : ['Apply by', 'Sun · Dec 20', '#fbb731', '#14141e'],
+]
+document.getElementById('bands').innerHTML = B.map(([a, b, bg, ink]) => `<div style="background:${bg};color:${ink}"><span>${a}</span><span>${b}</span></div>`).join('')
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])
+</script>
+</body>
+</html>
