@@ -28,7 +28,7 @@ import {
  *
  *   the poster          the announcement: the two marks as a lockup, "Bringing the builders to DreamTech.", one
  *                       line on what DreamTech is, the two asks with their deadline (after it, the story and DWSA's
- *                       schedule), and three bands with the two weeks and the room
+ *                       schedule), and three bands: the dates, Geekdom and the deadline
  *   Technology for      the story: what DreamWeek San Antonio and DreamTech are, why DEVSA, one row of figures (theirs
  *   people.             and ours), Geekdom and the Official Event badge (#days)
  *   Take part.          both calls behind one switch, each with its form (#talk, #host)
@@ -106,18 +106,19 @@ function Closed({ what }: { what: string }) {
 }
 
 /**
- * The hero's three bands, in DreamWeek San Antonio's colours with the text colour each one passes AA in. The date bands
- * say "DreamTech", not "Week one/two" (2026-12-07): beside DWSA's mark a bare range or "week one" read as the
- * summit's own dates, which run January 15–31. The two weeks
- * are all of DreamTech (DEVSA's days and its partners' events, one programme; Jesse, 2026-12-07). The third is the
- * one fact with a clock on it while the call is open, its deadline; after it, the room.
+ * The hero's three bands, in DreamWeek San Antonio's colours with the text colour each one passes AA in. The date band
+ * says "DreamTech", not "Week one/two" (2026-12-07): beside DWSA's mark a bare range or "week one" read as the
+ * summit's own dates, which run January 15–31. Its two ranges are all of DreamTech (DEVSA's days and its partners'
+ * events, one programme; Jesse, 2026-12-07), in one band since 2026-12-08, when Geekdom confirmed the dates and took
+ * the second band, as the social posters credit it. The third is the one fact with a clock on it while the call is
+ * open, its deadline; after it, that DreamTech is part of the summit.
  */
 const heroBands = (open: boolean) => [
-  { label: "DreamTech", value: "Tue–Sat · Jan 19–23", bg: RED, ink: "#14141e" },
-  { label: "DreamTech", value: "Tue–Fri · Jan 26–29", bg: BLUE, ink: "#ffffff" },
+  { label: "DreamTech", value: "Jan 19–23 · Jan 26–29", bg: RED, ink: "#14141e" },
+  { label: "Geekdom", value: DREAMTECH_ADDRESS, bg: BLUE, ink: "#ffffff" },
   open
     ? { label: "Apply by", value: "Sun · Dec 20", bg: GOLD, ink: "#14141e" }
-    : { label: "Geekdom", value: DREAMTECH_ADDRESS, bg: GOLD, ink: "#14141e" },
+    : { label: "DreamWeek San Antonio", value: "Jan 15–31", bg: GOLD, ink: "#14141e" },
 ]
 
 export default async function DreamTechPage() {
@@ -171,7 +172,7 @@ export default async function DreamTechPage() {
       {/* The announcement (rebuilt from scratch, 2026-12-07). The headline is the news, not the category's name: DEVSA
           brings San Antonio's builders to DreamTech ("builders", DEVSA's word for its audience, over "the tech": people, not technology; Jesse, 2026-12-07). Centred, a poster rather than a page header, with the two marks above
           it as the signature of the partnership. The base of the hero is three full-bleed bands in DreamWeek San
-          Antonio's red, blue and gold that carry the facts (the two weeks and the room), so the stripes do a job
+          Antonio's red, blue and gold that carry the facts (the dates, Geekdom, the deadline), so the stripes do a job
           instead of decorating. Bands are straight; never a chevron, which would read as a redraw of their mark. Text
           colour per band is measured: ink on red (4.7:1) and gold (10.4:1), white on blue (4.8:1). */}
       <section className="relative flex min-h-svh flex-col bg-[#14141e]">
@@ -189,7 +190,7 @@ export default async function DreamTechPage() {
           </h1>
 
           <p className="mt-7 max-w-3xl text-pretty text-lg leading-relaxed text-[#c7ccdb] md:text-2xl [@media(max-height:820px)]:mt-5 [@media(max-height:820px)]:md:text-xl">
-            DreamTech is DreamWeek San Antonio&apos;s tech category. This year{" "}
+            DreamTech is DreamWeek San Antonio&apos;s tech category. This January{" "}
             <span className="text-white">San Antonio&apos;s learners and builders power it</span>: nine days of talks,
             workshops and demos downtown.
           </p>
