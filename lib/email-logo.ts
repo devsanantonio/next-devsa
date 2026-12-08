@@ -9,7 +9,7 @@ import { SITE } from "@/lib/emails/layout"
  * card: the route draws them as a white silhouette, as the site's community
  * network does (NODE_LOGO in components/community-network.tsx).
  */
-export const EMAIL_WHITE_MARKS = ["alamo-city-unity-user-group", "alamo-agents"]
+export const EMAIL_WHITE_MARKS = ["alamo-city-unity-user-group"]
 
 /** Marks used in place of the uploaded logo, as the network does: AITX's wordmark is dark grey, its orange mark reads. */
 export const EMAIL_LOGO_OVERRIDE: Record<string, string> = { aitx: "/community-logos/aitx-mark.png" }

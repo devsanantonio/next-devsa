@@ -124,9 +124,6 @@ export function logoOnLight(logo: {
  *   "SAN ANTONIO" is gold at 1.71:1 and also failing. The penguin is black and
  *   white and reads anywhere. Inverting the lockup would fix the wordmark and
  *   ruin the other two.
- * - **Alamo Agents** is gold #c09048 line art at 2.87:1 on white, under the
- *   3:1 floor WCAG 1.4.11 sets for graphical objects, and 6.91:1 on #0a0a0a.
- *   One color, but no filter raises its contrast without rotating the hue.
  *
  * So a light-ground variant of each file, which is what a brand guide would
  * call it. In `public/community-logos/`, generated from the records' own
@@ -136,24 +133,20 @@ export function logoOnLight(logo: {
  *   achromatic "LINUX" is inverted rather than flattened, so its baked-in
  *   antialiasing keeps its gradation; the gold is taken down to 4.5:1. The
  *   penguin is not touched at all.
- * - Alamo Agents — one value scale across the mark, the smallest that reaches
- *   4.5:1, so it stays the gold the group chose rather than becoming brown.
  *
  * A dark plate was tried first and rejected: it read as a sticker among marks
- * that otherwise sit bare on the canvas. Their own sites were checked for a
- * better file before any of this — alamoagents.org serves the identical
- * artwork byte for byte, and the copy in next-sasw differs from ours only in
- * compression. Neither has a light variant to borrow.
+ * that otherwise sit bare on the canvas.
  *
- * **This means the site ships altered versions of two groups' marks.** It is
- * the standard light-background treatment and the alternative was one of them
- * being invisible, but it is worth replacing with whatever they supply when
- * asked. Ask Alamo Agents for the source of the solid silhouette their own
- * site uses at small sizes — it is the right mark for a 48px slot, and they
- * only serve it at 26px.
+ * **This means the site ships an altered version of a group's mark.** It is
+ * the standard light-background treatment and the alternative was the
+ * wordmark being invisible, but it is worth replacing with whatever Linux SA
+ * supplies when asked.
+ *
+ * Alamo Agents had an entry here for its old gold line art. It came off on
+ * 2026-12-08, when the group uploaded a logo with its own dark plate, which
+ * reads on any ground; the old substitute would have shown retired artwork.
  */
 const LIGHT_GROUND_SRC: Array<[string, string]> = [
-  ["alamo agents", "/community-logos/alamo-agents-light.webp"],
   ["linux san antonio", "/community-logos/linux-satx-light.webp"],
 ]
 
@@ -162,7 +155,7 @@ const LIGHT_GROUND_SRC: Array<[string, string]> = [
  * exists, otherwise the record's own logo unchanged.
  *
  * Matched on name as a lowercase substring, the same loose match
- * LIGHT_COMMUNITY_NAMES uses. Both entries are communities; a partner would be
+ * LIGHT_COMMUNITY_NAMES uses. The entry is a community; a partner would be
  * keyed by id, as in the list above.
  *
  * Its dark-surface counterpart is logoSrcOnDark, below.

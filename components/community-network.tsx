@@ -29,16 +29,15 @@ const COLORS = ["#00b2a9", "#ef426f", "#ff8200"]
  *
  * `white` draws the mark as a white silhouette through an SVG filter rather
  * than a CSS one — CSS filters on an SVG <image> are not reliable in Safari.
- * Unity's SVG sets no fill, so it renders black; Alamo Agents' mark is dark.
- * (public/community-logos/alamo-agents-light.webp is a thin gold line drawing,
- * not a white mark, so it is not the answer here.)
+ * Unity's SVG sets no fill, so it renders black.
  *
  * Keyed by id, so a renamed group keeps its treatment; a group re-uploaded with
- * a light logo should come off this list.
+ * a light logo should come off this list. Alamo Agents came off on 2026-12-08:
+ * its new logo is white line art on its own dark plate, and the silhouette
+ * filter turned the whole plate white, so the node read as a blank white disc.
  */
 const NODE_LOGO: Record<string, { src?: string; white?: boolean }> = {
   aitx: { src: "/community-logos/aitx-mark.png" },
-  "alamo-agents": { white: true },
   "alamo-city-unity-user-group": { white: true },
 }
 const W = 640
