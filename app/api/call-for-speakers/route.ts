@@ -22,6 +22,7 @@ import { groupCallEventId, plainText, OPEN_POOL_ID, isPoolTalk, SPEAKER_CALL_LIM
 import { logActivity } from '@/lib/activity-log';
 import { DREAMTECH_EVENT_ID, dreamtechCallOpen } from '@/data/dreamtech/2027';
 import { DreamtechTalkInternalEmail, getDreamtechTalkSubject } from '@/lib/emails/dreamtech-talk-internal';
+import { DreamtechTalkThankYouEmail, getDreamtechTalkThankYouSubject } from '@/lib/emails/dreamtech-talk-thank-you';
 import { ALERT_EMAIL } from '@/lib/contact';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { Community } from '@/lib/firebase-admin';
@@ -73,6 +74,10 @@ export async function POST(request: NextRequest) {
     if (body.communityId !== undefined) return submitToGroup(request, body);
     // The open pool on /speak: no group chosen; an admin shares it later.
     if (body.pool === true) return submitToPool(request, body);
+    // An event's call (DreamTech, PySA, Access Granted) sends a confirmation to whatever address was typed, so it
+    // is rate limited like the group and pool paths above, which limit themselves (December 2026).
+    const limit = rateLimit(`speakers:${getClientIp(request)}`, 5, 60_000);
+    if (!limit.success) return rateLimitResponse(limit.resetMs);
     const {
       name, email, company, sessionTitle, sessionFormat, track, abstract, bio, linkedin,
       audienceLevel, considerFor, accommodations, eventId, alsoVolunteering,
@@ -144,6 +149,18 @@ export async function POST(request: NextRequest) {
               // SpeakerSubmission for one event — see the form's own note.
               firstTimeSpeaker: considerFor === AG_FIRST_TIME_SPEAKER,
               alsoVolunteering: alsoVolunteering === true,
+            }),
+          };
+        case DREAMTECH_EVENT_ID:
+          return {
+            subject: getDreamtechTalkThankYouSubject(sessionTitle),
+            html: DreamtechTalkThankYouEmail({
+              name,
+              sessionTitle,
+              sessionFormat: sessionFormat || null,
+              audienceLevel: audienceLevel || null,
+              // the DreamTech form carries the week it picked in considerFor, as "DreamTech 2027: Jan 19–21"
+              week: considerFor || null,
             }),
           };
         default:

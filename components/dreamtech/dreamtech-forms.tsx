@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AdminCombobox, type AdminComboboxOption } from "@/components/admin/admin-combobox"
 import { AlertCircle, CheckCircle2 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -56,12 +56,43 @@ function Chips<T extends string>({ name, options, value, onChange }: { name: str
 
 const WEEK_OPTIONS = [...DREAMTECH_WEEKS.map((w) => w.label), DREAMTECH_EITHER_WEEK] as const
 
-function Done({ title, children }: { title: string; children: React.ReactNode }) {
+/**
+ * The success card, in the DreamTech page's own voice (2026-12-07): the poster's heavy caps ending in a period, the
+ * second line in Empower blue, then what happens next, a nudge to pass the call on with the page's short address,
+ * and DreamWeek San Antonio's red/blue/gold along the foot. It scrolls itself into view, since the form above it was
+ * taller than the card that replaces it.
+ */
+const SHARE_URL = "https://www.devsa.community/dreamtech"
+
+function Done({ title, children, share }: { title: [string, string]; children: React.ReactNode; share: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [copied, setCopied] = useState(false)
+  useEffect(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "center" }), [])
+  const copy = () => navigator.clipboard?.writeText(SHARE_URL).then(() => setCopied(true)).catch(() => {})
   return (
-    <div role="status" className="rounded-2xl border border-white/15 bg-white/6 p-8 text-center">
-      <CheckCircle2 className="mx-auto h-10 w-10 text-[#5ab0ea]" />
-      <p className="mt-4 text-2xl font-bold text-white">{title}</p>
-      <p className="mx-auto mt-2 max-w-md text-base leading-relaxed text-white/80">{children}</p>
+    <div ref={ref} role="status" className="overflow-hidden rounded-2xl border border-white/15 bg-[#14141e]">
+      <div className="p-7 sm:p-10">
+        <CheckCircle2 aria-hidden className="h-9 w-9 text-[#5ab0ea]" />
+        <p className="mt-6 font-(family-name:--font-montserrat) text-[clamp(2.6rem,6vw,4.25rem)] font-black uppercase leading-[0.88] tracking-[-0.045em] text-white">
+          {title[0]}<br /><span className="text-[#5ab0ea]">{title[1]}</span>
+        </p>
+        <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-white/85">{children}</p>
+        <div className="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-base text-white/80">{share}</p>
+          <button
+            type="button"
+            onClick={copy}
+            className="flex-none self-start rounded-lg border-2 border-white/60 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 sm:self-auto"
+          >
+            {copied ? "Link copied" : "Copy devsa.community/dreamtech"}
+          </button>
+        </div>
+      </div>
+      <div aria-hidden className="flex h-2">
+        <i className="flex-1 bg-[#ee3e2e]" />
+        <i className="flex-1 bg-[#0076c6]" />
+        <i className="flex-1 bg-[#fbb731]" />
+      </div>
     </div>
   )
 }
@@ -131,7 +162,11 @@ export function SpeakerForm() {
   }
 
   if (state === "done")
-    return <Done title="Your talk is in.">Thanks, {f.name.split(" ")[0]}. A confirmation is on its way to {f.email}, and you&apos;ll hear back by email either way.</Done>
+    return (
+      <Done title={["Your talk", "is in."]} share="Know someone with a talk in them? Send them the call.">
+        Thanks, {f.name.split(" ")[0]}. A confirmation is on its way to {f.email}, and you&apos;ll hear back by email either way.
+      </Done>
+    )
 
   return (
     <form onSubmit={send} className="grid gap-5" noValidate>
@@ -263,7 +298,7 @@ export function HostForm() {
 
   if (state === "done")
     return (
-      <Done title="Got it.">
+      <Done title={[groupName.length > 18 ? "Your org" : groupName, "is in."]} share="Know another group that should be in the room? Send them the call.">
         Thanks, {f.name.split(" ")[0]}. We&apos;ll reach out to {f.email} about bringing {groupName} to DreamTech.
         {organizer && organizerFiled && " Your organizer request is in too: watch for that email, and once you're approved you can post your DreamTech event yourself."}
         {organizer && !organizerFiled && (
