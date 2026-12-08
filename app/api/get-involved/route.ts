@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkBotId } from 'botid/server';
+import { DREAMTECH_LABEL, dreamtechCallOpen } from '@/data/dreamtech/2027';
 import { getDb, COLLECTIONS, type GetInvolvedInquiry } from '@/lib/firebase-admin';
 import { rateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit';
 import { sanitizeInput } from '@/lib/sanitize';
@@ -54,6 +55,10 @@ export async function POST(request: NextRequest) {
     }
     if (!EMAIL_RE.test(email)) {
       return NextResponse.json({ error: 'That email address does not look right.' }, { status: 400 });
+    }
+    // A DreamTech host request (/events/dreamtech) names the event; after the call closes it is refused.
+    if (event.startsWith(DREAMTECH_LABEL) && !dreamtechCallOpen()) {
+      return NextResponse.json({ error: 'The DreamTech call for hosts has closed.' }, { status: 400 });
     }
     if (path === 'partner' && !organization) {
       return NextResponse.json({ error: 'Tell us which organization you are with.' }, { status: 400 });

@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  DreamTech stickers, second set (2026-12-07), for /events/dreamtech and for sharing. The first set (in
+  call-for-speakers.html, dw-*) was one template seven times: a rounded plate, two lines of caps, stripes. These each
+  take their own shape, and each ties to the page: its bands, its headline, the two calls.
+
+  ?v=<name> renders one; window.VARIANTS lists them. dreamtech.cjs renders one or all to PNG.
+
+    badge-speaker  a conference badge with a lanyard slot: SPEAKER, for the talk panel and for speakers to post
+    badge-host     the same badge: HOST, for the org panel and for hosts to post
+    bands-talk     the hero's three bands as a die-cut strip: CALL FOR / SPEAKERS / DREAMTECH '27
+    bands-org      the same strip: BRING / YOUR ORG / TO DREAMTECH
+    ticket         a ticket stub: ADMIT ONE BUILDER, with the dates and the room on the stub
+    ring           a round sticker: DREAM / TECH. inside a ring of "San Antonio's learners and builders"
+    word-talk      the words as the sticker: GIVE A / TALK., die-cut to their own outline
+
+  DreamWeek San Antonio's brand-kit colours (blue #1082CF, red #EF2E2B, gold #FBCF19, charcoal #141516) and the
+  poster's heavy caps (Montserrat Black standing in for their Gotham); DEVSA's white die-cut edge and holographic
+  sweep. None redraws a DWSA mark (the chevrons, the 15), which their kit forbids, and none says "Official": that is
+  their badge's word.
+-->
+<style>
+  @font-face { font-family: MO; font-weight: 900; src: url(fonts/Montserrat-Black.ttf) }
+  html, body { margin: 0; background: transparent }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const DW = { blue: "#1082cf", red: "#ef2e2b", gold: "#fbcf19", ink: "#141516" }
+const cv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c }
+
+function sheen(c) {
+  const o = c.getContext("2d"), g = o.createLinearGradient(0, 0, c.width, c.height)
+  g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.4, "rgba(255,255,255,0)"); g.addColorStop(.48, "rgba(255,255,255,.14)")
+  g.addColorStop(.51, "rgba(200,240,255,.2)"); g.addColorStop(.56, "rgba(255,255,255,.08)"); g.addColorStop(.64, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,0)")
+  o.save(); o.globalCompositeOperation = "source-atop"; o.fillStyle = g; o.fillRect(0, 0, c.width, c.height); o.restore(); return c
+}
+// a white die-cut edge around whatever shape the art has (holes stay holes if they're wider than the edge)
+function dieCut(art, edge) {
+  const pad = edge + 6, out = cv(art.width + pad * 2, art.height + pad * 2), o = out.getContext("2d")
+  const sil = cv(art.width, art.height), s = sil.getContext("2d"); s.drawImage(art, 0, 0); s.globalCompositeOperation = "source-in"; s.fillStyle = "#fff"; s.fillRect(0, 0, sil.width, sil.height)
+  for (let a = 0; a < 360; a += 5) { const r = a * Math.PI / 180; for (const k of [edge, edge * .66, edge * .33]) o.drawImage(sil, pad + Math.cos(r) * k, pad + Math.sin(r) * k) }
+  o.drawImage(art, pad, pad); return sheen(out)
+}
+const type = (o, size, track = -0.04) => { o.font = `900 ${size}px MO`; o.letterSpacing = `${Math.round(size * track)}px`; o.textBaseline = "alphabetic" }
+const punch = (o, fn) => { o.save(); o.globalCompositeOperation = "destination-out"; o.beginPath(); fn(o); o.fill(); o.restore() }
+
+// conference badge: a coloured header with the lanyard slot, the role huge, the stripes and the facts at the foot
+function badge(role, head) {
+  const w = 640, h = 900, art = cv(w, h), o = art.getContext("2d")
+  o.fillStyle = "#fff"; o.beginPath(); o.roundRect(0, 0, w, h, 40); o.fill()
+  o.save(); o.beginPath(); o.roundRect(0, 0, w, h, 40); o.clip()
+  o.fillStyle = head; o.fillRect(0, 0, w, 250)
+  o.fillStyle = "#fff"; o.textAlign = "center"; type(o, 46, 0.18); o.fillText("DREAMTECH", w / 2, 205)
+  o.fillStyle = DW.ink; type(o, role.length > 5 ? 112 : 190, -0.045); o.fillText(role, w / 2 + 4, role.length > 5 ? 462 : 500)
+  type(o, 34, 0.06); o.fillStyle = DW.ink; o.fillText("JAN 19–28 · GEEKDOM", w / 2, 600)
+  o.fillStyle = DW.blue; o.fillText("#DWSA2027", w / 2, 652)
+  ;[DW.red, DW.blue, DW.gold].forEach((c, i) => { o.fillStyle = c; o.fillRect(0, 730 + i * 56, w, 56) })
+  o.restore()
+  punch(o, (p) => p.roundRect(w / 2 - 80, 62, 160, 40, 20))   // the lanyard slot, cut through
+  return dieCut(art, 26)
+}
+
+// the hero's bands, as a strip: three bars, left ends stepped, each with its words in the ink that reads on it
+function bands(lines) {
+  const w = 1180, bh = 150, gap = 0, art = cv(w, bh * 3 + gap * 2), o = art.getContext("2d")
+  const fills = [[DW.red, DW.ink], [DW.blue, "#fff"], [DW.gold, DW.ink]]
+  lines.forEach((t, i) => {
+    const x = i * 60, y = i * (bh + gap)
+    o.fillStyle = fills[i][0]; o.beginPath(); o.roundRect(x, y, w - x, bh, [24, 24, 24, 24]); o.fill()
+    o.fillStyle = fills[i][1]; o.textAlign = "left"; type(o, 100, -0.04); o.fillText(t, x + 48, y + 110)
+  })
+  return dieCut(art, 30)
+}
+
+const V = {
+  "badge-speaker": () => badge("SPEAKER", DW.blue),
+  "badge-host": () => badge("HOST", DW.red),
+  "bands-talk": () => bands(["CALL FOR", "SPEAKERS", "DREAMTECH ’27"]),
+  "bands-org": () => bands(["BRING", "YOUR ORG", "TO DREAMTECH"]),
+  ticket: () => {
+    const w = 1100, h = 460, art = cv(w, h), o = art.getContext("2d"), stub = 790
+    o.fillStyle = DW.gold; o.beginPath(); o.roundRect(0, 0, w, h, 30); o.fill()
+    o.fillStyle = DW.ink; o.fillRect(stub, 0, w - stub, h)
+    // perforation between ticket and stub, and the two notches either side of it
+    punch(o, (p) => { for (let y = 28; y < h - 20; y += 34) { p.moveTo(stub + 6, y); p.arc(stub, y, 6, 0, Math.PI * 2) } })
+    punch(o, (p) => { p.arc(stub, -6, 34, 0, Math.PI * 2); p.moveTo(stub + 34, h + 6); p.arc(stub, h + 6, 34, 0, Math.PI * 2) })
+    o.fillStyle = DW.ink; o.textAlign = "left"; type(o, 44, 0.2); o.fillText("ADMIT ONE", 70, 120)
+    type(o, 140, -0.05); o.fillText("BUILDER.", 62, 290)
+    o.fillStyle = DW.red; o.fillRect(70, 342, 200, 20); o.fillStyle = DW.blue; o.fillRect(286, 342, 200, 20)
+    o.fillStyle = DW.ink; type(o, 30, 0.12); o.fillText("DREAMTECH · #DWSA2027", 70, 410)
+    o.save(); o.translate(stub + 160, h / 2); o.rotate(-Math.PI / 2); o.textAlign = "center"
+    o.fillStyle = DW.gold; type(o, 64, -0.03); o.fillText("JAN 19–28", 0, -18)
+    o.fillStyle = "#fff"; type(o, 34, 0.14); o.fillText("GEEKDOM", 0, 46)
+    o.restore()
+    return dieCut(art, 28)
+  },
+  ring: () => {
+    const d = 760, art = cv(d, d), o = art.getContext("2d"), c = d / 2
+    o.fillStyle = DW.ink; o.beginPath(); o.arc(c, c, c, 0, Math.PI * 2); o.fill()
+    // the ring of words, set around the edge
+    const text = "SAN ANTONIO’S LEARNERS AND BUILDERS  ·  DREAMTECH 2027  ·  ", r = c - 66
+    type(o, 40, 0.12); o.fillStyle = "#fff"; o.textAlign = "center"
+    const widths = [...text].map((ch) => o.measureText(ch).width), total = widths.reduce((a, b) => a + b, 0)
+    let a = -Math.PI / 2 - (total / r) / 2
+    ;[...text].forEach((ch, i) => { const step = widths[i] / r; a += step / 2; o.save(); o.translate(c + Math.cos(a) * r, c + Math.sin(a) * r); o.rotate(a + Math.PI / 2); o.fillText(ch, 0, 14); o.restore(); a += step / 2 })
+    ;[DW.red, DW.blue, DW.gold].forEach((col, i) => { o.strokeStyle = col; o.lineWidth = 10; o.beginPath(); o.arc(c, c, c - 118 - i * 16, 0, Math.PI * 2); o.stroke() })
+    o.textAlign = "center"; type(o, 112, -0.05)
+    o.fillStyle = "#fff"; o.fillText("DREAM", c, c - 6); o.fillStyle = "#5ab0ea"; o.fillText("TECH.", c + 6, c + 100)
+    return dieCut(art, 24)
+  },
+  "word-talk": () => {
+    const art = cv(1000, 520), o = art.getContext("2d")
+    o.textAlign = "left"; type(o, 230, -0.05); o.lineJoin = "round"; o.lineWidth = 36; o.strokeStyle = DW.ink
+    o.strokeText("GIVE A", 40, 230); o.strokeText("TALK.", 40, 470)
+    o.fillStyle = DW.gold; o.fillText("GIVE A", 40, 230); o.fillStyle = DW.blue; o.fillText("TALK.", 40, 470)
+    return dieCut(art, 30)
+  },
+}
+
+window.VARIANTS = Object.keys(V)
+window.render = async (name) => {
+  await document.fonts.load("900 100px MO")
+  const out = V[name](), c = document.getElementById("c")
+  c.width = out.width; c.height = out.height; c.getContext("2d").drawImage(out, 0, 0)
+  return [out.width, out.height]
+}
+</script>
+</body>
+</html>

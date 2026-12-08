@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { EventsVisitMarker } from "@/components/events/conference-back-link"
 import { CommunityEventsSection } from "@/components/events/community-events-section"
+import { FeaturedDreamtech } from "@/components/events/featured-dreamtech"
 import { listCommunities } from "@/lib/communities"
 import { jsonLdScript } from "@/lib/json-ld"
 
@@ -137,7 +138,9 @@ export default async function EventsPage() {
           dropping them at the top of the list. Renders nothing. */}
       <EventsVisitMarker />
       <main className="min-h-screen bg-white text-gray-900">
-        <CommunityEventsSection communityCount={communityCount} />
+        {/* DreamTech's call lives in the calendar itself, as a strip above the first date (2026-12-07); it hides itself
+            when the call closes on December 20, and can come out then. */}
+        <CommunityEventsSection communityCount={communityCount} inList={<FeaturedDreamtech />} />
         {/* "Have a Talk in You?" was its own section here, with the community network. Both moved into the
             calendar's hero in November 2026: the network beside the h1, the call for speakers as its second ask. */}
         {/* The page ends here (November 2026). "The Ones We Run", DEVSA's four conferences as cards, came out:

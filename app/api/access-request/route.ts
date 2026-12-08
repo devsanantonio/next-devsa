@@ -25,11 +25,12 @@ interface AccessRequestBody {
   communityOrg: string;
   groupLink?: string;
   groupAbout?: string;
+  via?: string;
 }
 
 // Caps on what the public types: all are stored, and the name and group go
 // out in the confirmation email to whatever address was entered.
-const MAX_LEN = { name: 100, email: 200, communityOrg: 120, groupLink: 300, groupAbout: 200 } as const;
+const MAX_LEN = { name: 100, email: 200, communityOrg: 120, groupLink: 300, groupAbout: 200, via: 60 } as const;
 
 /** An http(s) URL, with https:// added when it was typed bare; anything else is dropped. */
 function cleanLink(raw: string): string | null {
@@ -73,6 +74,8 @@ export async function POST(request: NextRequest) {
     // and may copy them into the group's directory entry.
     const groupLink = cleanLink(sanitizeInput(text(body.groupLink, MAX_LEN.groupLink)));
     const groupAbout = sanitizeInput(text(body.groupAbout, MAX_LEN.groupAbout)) || null;
+    // Set by a form other than /organizers that files a request too (the DreamTech page's "Bring your org").
+    const via = sanitizeInput(text(body.via, MAX_LEN.via)) || null;
 
     // Validate required fields
     if (!name || !email || !communityOrg) {
@@ -126,6 +129,7 @@ export async function POST(request: NextRequest) {
       communityOrg,
       groupLink,
       groupAbout,
+      via,
       submittedAt: new Date(),
       status: 'pending',
     };
@@ -156,7 +160,7 @@ export async function POST(request: NextRequest) {
           to: ALERT_EMAIL,
           replyTo: normalizedEmail,
           subject: getAccessRequestAlertSubject(name, communityOrg),
-          html: AccessRequestAlertEmail({ name, email: normalizedEmail, communityOrg, groupLink, groupAbout }),
+          html: AccessRequestAlertEmail({ name, email: normalizedEmail, communityOrg, groupLink, groupAbout, message: via ? `Came in through ${via}; their host idea is in the Get Involved inbox.` : null }),
         });
       } catch (alertError) {
         console.error('Failed to send access request alert:', alertError);

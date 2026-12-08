@@ -1,0 +1,163 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  "Call for speakers" stickers for /events/dreamtech (December 2026): just the words (Jesse: no terminal window), in
+  DEVSA's sticker family: a white die-cut edge and a holographic sweep, Geist Pixel and Geist type, the tab colours.
+
+  ?v=<name> renders one; window.VARIANTS lists them. call-for-speakers.cjs renders one or all to PNG.
+
+    pixel    CALL FOR / SPEAKERS in Geist Pixel Square, white on a black plate
+    dots     the dot-matrix sticker (as HO HO HO and 404): CALL teal, FOR pink, SPEAKERS orange, on black
+    cutout   the words themselves as the sticker: black pixel letters, die-cut to their own outline
+    nametag  the HELLO MY NAME IS tag: CALL FOR over a white box reading SPEAKERS
+    bubble   a speech bubble, like hello, 2027: "call for speakers" in Geist Mono with a pink cursor
+    stamp    a round sticker: CALL FOR / SPEAKERS in the middle, the three tab colours as a ring
+    The DreamWeek San Antonio set, for /events/dreamtech (2026-12-07), all in their brand kit's colours with the
+    poster's heavy caps and stripes, DEVSA's die-cut edge and sweep. None redraws DWSA's own marks (the chevrons,
+    the 15): their kit forbids it.
+      dw-host     HOST AN EVENT, red, for the host form
+      dw-name     DREAMTECH. as the poster sets it, on charcoal
+      dw-dates    JAN 19–28, gold, for the dates
+      dw-people   TECHNOLOGY FOR PEOPLE., white, their own line for DreamTech
+      dw-first    a round sticker: FIRST-TIME SPEAKERS WELCOME
+      dw-geekdom  SEE YOU AT GEEKDOM, blue
+    dwsa     the one /events/dreamtech uses, beside its talk form (Jesse, 2026-12-07): DreamWeek San Antonio's
+             colours exactly as their 2027 brand kit's marks carry them (blue #1082CF, red #EF2E2B, gold #FBCF19,
+             charcoal #141516), the poster's heavy caps, and the poster's three stepped stripes under the words;
+             DEVSA's die-cut edge and holographic sweep
+-->
+<style>
+  @font-face { font-family: PxS; src: url(../../node_modules/geist/dist/fonts/geist-pixel/GeistPixel-Square.woff2) }
+  @font-face { font-family: PxC; src: url(../../node_modules/geist/dist/fonts/geist-pixel/GeistPixel-Circle.woff2) }
+  @font-face { font-family: GB; font-weight: 900; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Black.woff2) }
+  @font-face { font-family: GB; font-weight: 700; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Bold.woff2) }
+  @font-face { font-family: GM; font-weight: 700; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Bold.woff2) }
+  /* the DreamTech poster's face (DreamWeek San Antonio's Gotham stands in as Montserrat; OFL, copied here) */
+  @font-face { font-family: MO; font-weight: 900; src: url(fonts/Montserrat-Black.ttf) }
+  html, body { margin: 0; background: transparent }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const TEAL = "#00b2a9", PINK = "#ef426f", ORANGE = "#ff8200", FACE = "#0b0b0b"
+const DW = { blue: "#1082cf", red: "#ef2e2b", gold: "#fbcf19", ink: "#141516" }   // DreamWeek San Antonio's brand kit
+const cv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c }
+
+function sheen(c) {
+  const o = c.getContext("2d"), g = o.createLinearGradient(0, 0, c.width, c.height)
+  g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.4, "rgba(255,255,255,0)"); g.addColorStop(.48, "rgba(255,255,255,.14)")
+  g.addColorStop(.51, "rgba(200,240,255,.2)"); g.addColorStop(.56, "rgba(255,255,255,.08)"); g.addColorStop(.64, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(255,255,255,0)")
+  o.save(); o.globalCompositeOperation = "source-atop"; o.fillStyle = g; o.fillRect(0, 0, c.width, c.height); o.restore(); return c
+}
+function dieCut(art, edge) {
+  const pad = edge + 6, out = cv(art.width + pad * 2, art.height + pad * 2), o = out.getContext("2d")
+  const sil = cv(art.width, art.height), s = sil.getContext("2d"); s.drawImage(art, 0, 0); s.globalCompositeOperation = "source-in"; s.fillStyle = "#fff"; s.fillRect(0, 0, sil.width, sil.height)
+  for (let a = 0; a < 360; a += 5) { const r = a * Math.PI / 180; for (const k of [edge, edge * .66, edge * .33]) o.drawImage(sil, pad + Math.cos(r) * k, pad + Math.sin(r) * k) }
+  o.drawImage(art, pad, pad); return sheen(out)
+}
+function plate(w, h, radius, edge, fn, face = FACE) {
+  const out = cv(w, h), o = out.getContext("2d")
+  o.fillStyle = "#fff"; o.beginPath(); o.roundRect(0, 0, w, h, radius); o.fill()
+  o.fillStyle = face; o.beginPath(); o.roundRect(edge, edge, w - edge * 2, h - edge * 2, radius - edge); o.fill()
+  o.save(); o.beginPath(); o.roundRect(edge, edge, w - edge * 2, h - edge * 2, radius - edge); o.clip(); fn(o); o.restore()
+  return sheen(out)
+}
+const center = (o, t, x, y) => { o.textAlign = "center"; o.textBaseline = "alphabetic"; o.fillText(t, x, y) }
+
+const V = {
+  pixel: () => plate(880, 520, 64, 38, (o) => {
+    o.fillStyle = "#fff"; o.font = "150px PxS"; center(o, "CALL FOR", 440, 238); center(o, "SPEAKERS", 440, 398)
+  }),
+  dots: () => plate(900, 600, 64, 38, (o) => {
+    o.font = "150px PxC"; o.fillStyle = TEAL; center(o, "CALL", 450, 210); o.fillStyle = PINK; center(o, "FOR", 450, 360); o.fillStyle = ORANGE; center(o, "SPEAKERS", 450, 510)
+  }),
+  cutout: () => {
+    const art = cv(1040, 440), o = art.getContext("2d")
+    o.font = "200px PxS"; o.textAlign = "left"; o.textBaseline = "alphabetic"
+    o.lineJoin = "round"; o.lineWidth = 34; o.strokeStyle = FACE
+    o.strokeText("CALL FOR", 40, 200); o.strokeText("SPEAKERS", 40, 400)
+    o.fillStyle = "#fff"; o.fillText("CALL FOR", 40, 200); o.fillStyle = "#fbb731"; o.fillText("SPEAKERS", 40, 400)
+    return dieCut(art, 30)
+  },
+  nametag: () => plate(900, 600, 56, 38, (o) => {
+    o.fillStyle = "#fff"; o.font = "900 150px GB"; center(o, "CALL FOR", 450, 225)
+    o.beginPath(); o.roundRect(90, 290, 720, 210, 22); o.fill()
+    o.fillStyle = FACE; o.font = "132px PxS"; center(o, "SPEAKERS", 450, 445)
+  }),
+  bubble: () => {
+    const w = 1000, h = 520, out = cv(w, h), o = out.getContext("2d")
+    const shape = (i, fill) => { o.fillStyle = fill; o.beginPath(); o.roundRect(i, i, w - i * 2, 380 - i * 2, 110 - i); o.fill()
+      o.beginPath(); o.moveTo(150 + i, 350 - i); o.lineTo(110 + i * .5, 505 - i * 1.4); o.lineTo(330 - i, 350 - i); o.closePath(); o.fill() }
+    shape(0, "#fff"); shape(36, "#fafafa")
+    o.fillStyle = FACE; o.font = "700 112px GM"; o.textAlign = "left"; o.textBaseline = "alphabetic"
+    o.fillText("call for", 110, 175); o.fillText("speakers", 110, 300)
+    o.fillStyle = PINK; o.fillRect(110 + o.measureText("speakers").width + 26, 272, 78, 22)
+    return sheen(out)
+  },
+  dwsa: () => plate(940, 620, 56, 36, (o) => {
+    o.textAlign = "left"; o.textBaseline = "alphabetic"
+    o.fillStyle = "#fff"; o.font = "900 140px MO"; o.letterSpacing = "-6px"; o.fillText("CALL FOR", 84, 232)
+    o.fillStyle = DW.gold; o.fillText("SPEAKERS", 84, 370); o.letterSpacing = "0px"
+    // the poster's stripes, stepped and running off the right edge
+    ;[DW.red, DW.ink, DW.gold].forEach((c, i) => { o.fillStyle = c; o.beginPath(); o.roundRect(84 + i * 46, 436 + i * 34, 1000, 22, [11, 0, 0, 11]); o.fill() })
+  }, DW.blue),
+  "dw-host": () => plate(940, 620, 56, 36, (o) => {
+    o.textAlign = "left"; o.textBaseline = "alphabetic"; o.letterSpacing = "-6px"
+    o.fillStyle = "#fff"; o.font = "900 140px MO"; o.fillText("HOST AN", 84, 232)
+    o.fillStyle = DW.gold; o.fillText("EVENT.", 84, 370); o.letterSpacing = "0px"
+    ;[DW.ink, DW.gold, "#fff"].forEach((c, i) => { o.fillStyle = c; o.beginPath(); o.roundRect(84 + i * 46, 436 + i * 34, 1000, 22, [11, 0, 0, 11]); o.fill() })
+  }, DW.red),
+  "dw-name": () => plate(1000, 640, 56, 36, (o) => {
+    o.textAlign = "left"; o.textBaseline = "alphabetic"; o.letterSpacing = "-8px"; o.font = "900 184px MO"
+    o.fillStyle = "#fff"; o.fillText("DREAM", 78, 232); o.fillStyle = DW.blue; o.fillText("TECH.", 78, 386); o.letterSpacing = "0px"
+    ;[DW.red, DW.blue, DW.gold].forEach((c, i) => { o.fillStyle = c; o.beginPath(); o.roundRect(78 + i * 44, 440 + i * 34, 1000, 20, [10, 0, 0, 10]); o.fill() })
+  }, DW.ink),
+  "dw-dates": () => plate(900, 480, 52, 34, (o) => {
+    o.textAlign = "center"; o.textBaseline = "alphabetic"; o.fillStyle = DW.ink
+    o.font = "900 48px MO"; o.letterSpacing = "10px"; o.fillText("DREAMTECH", 450, 150)
+    o.font = "900 140px MO"; o.letterSpacing = "-6px"; o.fillText("JAN 19–28", 450, 318); o.letterSpacing = "0px"
+    o.fillStyle = DW.red; o.fillRect(290, 362, 320, 18)
+  }, DW.gold),
+  "dw-people": () => plate(980, 560, 56, 36, (o) => {
+    o.textAlign = "left"; o.textBaseline = "alphabetic"; o.letterSpacing = "-6px"; o.font = "900 108px MO"
+    o.fillStyle = DW.ink; o.fillText("TECHNOLOGY", 76, 222); o.fillStyle = DW.blue; o.fillText("FOR PEOPLE.", 76, 352); o.letterSpacing = "0px"
+    ;[DW.red, DW.blue, DW.gold].forEach((c, i) => { o.fillStyle = c; o.fillRect(76 + i * 92, 410, 80, 18) })
+  }, "#ffffff"),
+  "dw-first": () => {
+    const d = 720, out = cv(d, d), o = out.getContext("2d"), c = d / 2
+    o.fillStyle = "#fff"; o.beginPath(); o.arc(c, c, c, 0, Math.PI * 2); o.fill()
+    o.fillStyle = DW.gold; o.beginPath(); o.arc(c, c, c - 34, 0, Math.PI * 2); o.fill()
+    ;[DW.red, DW.blue, DW.ink].forEach((col, i) => { o.strokeStyle = col; o.lineWidth = 18; o.beginPath(); o.arc(c, c, c - 70 - i * 26, Math.PI * 0.15, Math.PI * 0.85); o.stroke() })
+    o.textAlign = "center"; o.textBaseline = "alphabetic"; o.fillStyle = DW.ink; o.letterSpacing = "-3px"
+    o.font = "900 92px MO"; o.fillText("FIRST-TIME", c, 268); o.fillText("SPEAKERS", c, 362)
+    o.fillStyle = DW.blue; o.fillText("WELCOME", c, 456); o.letterSpacing = "0px"
+    return sheen(out)
+  },
+  "dw-geekdom": () => plate(980, 520, 56, 36, (o) => {
+    o.textAlign = "left"; o.textBaseline = "alphabetic"; o.letterSpacing = "-6px"
+    o.fillStyle = "#fff"; o.font = "900 120px MO"; o.fillText("SEE YOU AT", 80, 214)
+    o.fillStyle = DW.gold; o.font = "900 140px MO"; o.fillText("GEEKDOM.", 80, 380); o.letterSpacing = "0px"
+  }, DW.blue),
+  stamp: () => {
+    const d = 760, out = cv(d, d), o = out.getContext("2d"), c = d / 2
+    o.fillStyle = "#fff"; o.beginPath(); o.arc(c, c, c, 0, Math.PI * 2); o.fill()
+    ;[TEAL, PINK, ORANGE].forEach((col, i) => { o.strokeStyle = col; o.lineWidth = 36; o.beginPath(); o.arc(c, c, c - 62, -Math.PI / 2 + i * 2 * Math.PI / 3 + .08, -Math.PI / 2 + (i + 1) * 2 * Math.PI / 3 - .08); o.stroke() })
+    o.fillStyle = FACE; o.beginPath(); o.arc(c, c, c - 92, 0, Math.PI * 2); o.fill()
+    o.fillStyle = "#fff"; o.font = "90px PxS"; center(o, "CALL FOR", c, c - 12); center(o, "SPEAKERS", c, c + 86)
+    return sheen(out)
+  },
+}
+
+window.VARIANTS = Object.keys(V)
+window.render = async (name) => {
+  for (const f of ["190px PxS", "150px PxC", "900 150px GB", "700 112px GM", "900 150px MO"]) await document.fonts.load(f)
+  const out = V[name](), c = document.getElementById("c")
+  c.width = out.width; c.height = out.height; c.getContext("2d").drawImage(out, 0, 0)
+  return [out.width, out.height]
+}
+</script>
+</body>
+</html>

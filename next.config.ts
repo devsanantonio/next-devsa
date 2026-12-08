@@ -80,6 +80,9 @@ const nextConfig: NextConfig = {
 
       // Legacy devsanantonio.com pages. That domain now redirects here
       // path-for-path, so old indexed URLs must resolve instead of 404ing.
+      // DreamTech's call lives with the other events DEVSA runs; the short address is for posters, QR codes and
+      // Discord (December 2026).
+      { source: "/dreamtech", destination: "/events/dreamtech", permanent: true },
       { source: "/mission", destination: "/buildingtogether", permanent: true },
 
       // localhost:210's short link, for slides, stickers and QR codes. The :210

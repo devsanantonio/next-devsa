@@ -327,6 +327,9 @@ export interface AccessRequest {
    *  the admin can judge the request and start the group's directory entry from them. */
   groupLink?: string | null;
   groupAbout?: string | null;
+  /** Where the request came from when it wasn't /organizers, e.g. "DreamTech 2027" for the DreamTech page's
+   *  "Bring your org" tab, which files an organizer request alongside the host idea (December 2026). */
+  via?: string | null;
   submittedAt: Date;
   status: 'pending' | 'approved' | 'rejected';
 }

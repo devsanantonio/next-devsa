@@ -7,6 +7,7 @@
 /** Pages that live under /events and are not events. A custom address cannot take one. */
 export const RESERVED_EVENT_SLUGS = [
   "access-granted",
+  "dreamtech",
   "embed",
   "morehumanthanhuman",
   "pysanantonio",

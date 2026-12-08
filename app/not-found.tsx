@@ -65,13 +65,13 @@ export default async function NotFound() {
   return (
     <main className="bg-[#0e0e0e]" data-bg-type="dark">
       {/* the bezel: the window less the navbar, as on /tv */}
-      <div className="flex min-h-svh flex-col px-3 pb-3 pt-[calc(3rem+0.75rem)] md:px-5 md:pb-5 md:pt-[calc(3rem+1.25rem)]">
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[22px] bg-black shadow-[0_0_0_1px_rgba(255,255,255,.06),0_30px_90px_-20px_rgba(0,0,0,.9)] md:rounded-[32px]">
+      <div className="flex min-h-svh flex-col px-3 pb-3 pt-15 md:px-5 md:pb-5 md:pt-17">
+        <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[22px] bg-black shadow-[0_0_0_1px_rgba(255,255,255,.06),0_30px_90px_-20px_rgba(0,0,0,.9)] md:rounded-4xl">
           {/* the test pattern */}
           <div aria-hidden className="absolute inset-0 flex flex-col saturate-[.9]">
-            <div className="flex flex-[67]">{BARS.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</div>
-            <div className="flex flex-[8]">{STRIP.map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}</div>
-            <div className="flex flex-[25]">{BLOCKS.map(([c, w], i) => <span key={i} style={{ background: c, flex: w }} />)}</div>
+            <div className="flex flex-67">{BARS.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</div>
+            <div className="flex flex-8">{STRIP.map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}</div>
+            <div className="flex flex-25">{BLOCKS.map(([c, w], i) => <span key={i} style={{ background: c, flex: w }} />)}</div>
           </div>
 
           {/* the CRT, as on /tv: scanlines, then a vignette and the glass's inner shadow */}

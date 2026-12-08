@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import type React from "react"
 import { ArrowRight, Check, ExternalLink, Plus, X } from "lucide-react"
 import { GroupHealth, type HealthRsvp } from "@/components/admin/group-health"
+import { DreamtechInvite } from "@/components/admin/dreamtech-invite"
 import { Pill } from "@/components/admin/data-table"
 import type { DirectoryEntry } from "@/components/admin/community-directory"
 
@@ -420,6 +421,8 @@ function OrganizerView(p: ViewProps & { nameOf: (id: string) => string }) {
 
   return (
     <div className="space-y-4">
+      {/* DreamTech's call, while it's open (components/admin/dreamtech-invite.tsx) */}
+      <DreamtechInvite name={p.nameFor(p.youEmail)} email={p.youEmail} groupName={group.name} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Tile label="Next up" className="lg:col-span-2" action={<TileLink onClick={() => p.go("events")}>Your events</TileLink>}>
           {next.length === 0 ? (

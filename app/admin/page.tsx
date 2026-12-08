@@ -1,5 +1,6 @@
 "use client"
 
+import { DREAMTECH_EVENT_ID, DREAMTECH_LABEL } from "@/data/dreamtech/2027"
 import type { StageTotals } from "@/lib/rsvp-stage"
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { EVENT_BRANDS, EVENT_BRAND_KEYS } from "@/lib/event-brands"
@@ -178,6 +179,8 @@ interface AccessRequest {
   /** Sent only for a group not yet in the directory. */
   groupLink?: string | null
   groupAbout?: string | null
+  /** Set when the request came from somewhere other than /organizers, e.g. "DreamTech 2027". */
+  via?: string | null
   submittedAt: string
   status: string
 }
@@ -3130,6 +3133,7 @@ export default function AdminPage() {
             // A group call's talks are keyed `group:<id>`; show the group's name instead.
             const eventLabel = (ev: string) => {
               if (isPoolTalk(ev)) return "Open pool · find a group"
+              if (ev === DREAMTECH_EVENT_ID) return `${DREAMTECH_LABEL} · call for speakers`
               const group = speakers.find((s) => (s.eventId || "—") === ev)?.groupName
               return group ? `${group} · call for speakers` : ev
             }
@@ -3674,6 +3678,8 @@ export default function AdminPage() {
                           <Td><PrimaryCell title={request.name} sub={<MailLink email={request.email} />} /></Td>
                           <Td>
                             <span className="block text-neutral-300">{request.communityOrg || "—"}</span>
+                            {/* A request filed by another form, like DreamTech's "Bring your org": its host idea is in Get Involved. */}
+                            {request.via && <span className="mt-1 block text-sm text-neutral-400">Via {request.via}</span>}
                             {/* What they told us about a group we don't list yet. */}
                             {request.groupAbout && <span className="mt-1 block max-w-88 text-sm text-neutral-400">{request.groupAbout}</span>}
                             {request.groupLink && (

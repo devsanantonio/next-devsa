@@ -20,6 +20,9 @@ import { GroupTalkNotifyEmail, getGroupTalkNotifySubject, TalkSharedEmail } from
 import { rateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit';
 import { groupCallEventId, plainText, OPEN_POOL_ID, isPoolTalk, SPEAKER_CALL_LIMITS as L } from '@/lib/speaker-calls';
 import { logActivity } from '@/lib/activity-log';
+import { DREAMTECH_EVENT_ID, dreamtechCallOpen } from '@/data/dreamtech/2027';
+import { DreamtechTalkInternalEmail, getDreamtechTalkSubject } from '@/lib/emails/dreamtech-talk-internal';
+import { ALERT_EMAIL } from '@/lib/contact';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { Community } from '@/lib/firebase-admin';
 import { emailLogoUrl } from '@/lib/email-logo';
@@ -74,6 +77,12 @@ export async function POST(request: NextRequest) {
       name, email, company, sessionTitle, sessionFormat, track, abstract, bio, linkedin,
       audienceLevel, considerFor, accommodations, eventId, alsoVolunteering,
     } = body;
+
+    // DreamTech's call has a close date (data/dreamtech/2027.ts); the page hides its form after it, and this
+    // refuses one sent from a page left open.
+    if (eventId === DREAMTECH_EVENT_ID && !dreamtechCallOpen()) {
+      return NextResponse.json({ error: 'The DreamTech call for speakers has closed.' }, { status: 400 });
+    }
 
     // Validate required fields
     if (!name || !email || !sessionTitle || !abstract) {
@@ -165,6 +174,24 @@ export async function POST(request: NextRequest) {
       }
     } else {
       console.log('Resend not configured - skipping thank you email');
+    }
+
+    // DreamTech: one alert to DEVSA per talk, so it is seen the day it arrives. Swallowed like the rest.
+    if (resolvedEventId === DREAMTECH_EVENT_ID && isResendConfigured() && resend) {
+      try {
+        await resend.emails.send({
+          from: EMAIL_FROM,
+          to: ALERT_EMAIL,
+          replyTo: email.toLowerCase(),
+          subject: getDreamtechTalkSubject(name, sessionTitle),
+          html: DreamtechTalkInternalEmail({
+            name, email: email.toLowerCase(), company, sessionTitle, sessionFormat, audienceLevel,
+            week: considerFor, abstract, bio, link: linkedin, notes: accommodations,
+          }),
+        });
+      } catch (notifyError) {
+        console.error('Failed to send DreamTech talk alert:', notifyError);
+      }
     }
 
     // Organizer notification. Access Granted only for now — other events have

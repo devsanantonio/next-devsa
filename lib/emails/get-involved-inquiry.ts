@@ -18,9 +18,11 @@ export function getGetInvolvedSubject({
   way,
   name,
   organization,
-}: Pick<GetInvolvedInquiryEmailProps, "path" | "way" | "name" | "organization">): string {
+  event,
+}: Pick<GetInvolvedInquiryEmailProps, "path" | "way" | "name" | "organization"> & { event?: string | null }): string {
   const what = partnerWayLabel(way) ?? getInvolvedPathLabel(path)
-  return `Get Involved: ${what}, from ${organization || name}`
+  // An inquiry sent from an event's own page (DreamTech's hosts) says so up front, so it stands out in the inbox.
+  return `${event ? `${event}: ` : "Get Involved: "}${what}, from ${organization || name}`
 }
 
 /**

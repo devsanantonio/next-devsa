@@ -731,6 +731,7 @@ function OpenCalendarBand({
 
 export function CommunityEventsSection({
   featured,
+  inList,
   communityCount,
 }: {
   /**
@@ -751,6 +752,13 @@ export function CommunityEventsSection({
    * A full card here would push the calendar a screen down; see the band.
    */
   featured?: React.ReactNode
+  /**
+   * A strip that lives in the calendar itself: under the search box, above the
+   * first date, as part of the list rather than the band (DreamTech's call,
+   * December 2026). Hidden while a search or a day is picked, so it never sits
+   * on top of results someone asked for. Also a slot, for the same reason.
+   */
+  inList?: React.ReactNode
 }) {
   const [firestoreEvents, setFirestoreEvents] = useState<FirestoreEvent[]>([])
   const [isLoadingEvents, setIsLoadingEvents] = useState(true)
@@ -1222,6 +1230,8 @@ export function CommunityEventsSection({
                 )}
               </div>
             </div>
+
+            {inList && !search && !selectedDay && inList}
 
             {/* Events list.
 

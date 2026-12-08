@@ -11,6 +11,7 @@ import { emailShell, eyebrow, heading, paragraph, panel, rows, button, esc, firs
 const EVENT_NAMES: Record<string, string> = {
   "pysanantonio-2026": "PySanAntonio II",
   "access-granted-2026": "Access Granted",
+  "dreamtech-2027": "DreamTech at DreamWeek San Antonio",
 }
 export const speakerEventName = (eventId?: string | null) => (eventId && EVENT_NAMES[eventId]) || "DEVSA"
 
