@@ -38,8 +38,8 @@
 <script>
 const closed = new URLSearchParams(location.search).get('s') === 'closed'
 const B = [
-  ['Week one', 'Tue–Sat · Jan 19–23', '#ee3e2e', '#14141e'],
-  ['Week two', 'Tue–Fri · Jan 26–29', '#0076c6', '#fff'],
+  ['DreamTech', 'Tue–Sat · Jan 19–23', '#ee3e2e', '#14141e'],
+  ['DreamTech', 'Tue–Fri · Jan 26–29', '#0076c6', '#fff'],
   closed ? ['Geekdom', '110 E Houston St, 3rd Floor', '#fbb731', '#14141e'] : ['Apply by', 'Sun · Dec 20', '#fbb731', '#14141e'],
 ]
 document.getElementById('bands').innerHTML = B.map(([a, b, bg, ink]) => `<div style="background:${bg};color:${ink}"><span>${a}</span><span>${b}</span></div>`).join('')

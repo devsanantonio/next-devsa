@@ -106,13 +106,15 @@ function Closed({ what }: { what: string }) {
 }
 
 /**
- * The hero's three bands, in DreamWeek San Antonio's colours with the text colour each one passes AA in. The two weeks
+ * The hero's three bands, in DreamWeek San Antonio's colours with the text colour each one passes AA in. The date bands
+ * say "DreamTech", not "Week one/two" (2026-12-07): beside DWSA's mark a bare range or "week one" read as the
+ * summit's own dates, which run January 15–31. The two weeks
  * are all of DreamTech (DEVSA's days and its partners' events, one programme; Jesse, 2026-12-07). The third is the
  * one fact with a clock on it while the call is open, its deadline; after it, the room.
  */
 const heroBands = (open: boolean) => [
-  { label: "Week one", value: "Tue–Sat · Jan 19–23", bg: RED, ink: "#14141e" },
-  { label: "Week two", value: "Tue–Fri · Jan 26–29", bg: BLUE, ink: "#ffffff" },
+  { label: "DreamTech", value: "Tue–Sat · Jan 19–23", bg: RED, ink: "#14141e" },
+  { label: "DreamTech", value: "Tue–Fri · Jan 26–29", bg: BLUE, ink: "#ffffff" },
   open
     ? { label: "Apply by", value: "Sun · Dec 20", bg: GOLD, ink: "#14141e" }
     : { label: "Geekdom", value: DREAMTECH_ADDRESS, bg: GOLD, ink: "#14141e" },
@@ -210,7 +212,7 @@ export default async function DreamTechPage() {
         <ul className="font-(family-name:--font-montserrat) text-base font-extrabold uppercase tracking-[0.08em] md:text-xl">
           {heroBands(open).map((b, i) => (
             <li
-              key={b.label}
+              key={b.value}
               className="flex items-baseline justify-between gap-4 px-(--gutter) py-3.5 motion-safe:animate-[band-in_0.9s_cubic-bezier(0.22,1,0.36,1)_both] md:py-4 [@media(max-height:820px)]:py-2.5 [@media(max-height:820px)]:md:py-2.5"
               style={{ background: b.bg, color: b.ink, animationDelay: `${250 + i * 140}ms` }}
             >
