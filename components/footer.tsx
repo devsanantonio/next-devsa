@@ -419,7 +419,7 @@ export function Footer() {
       </div>
 
       {/* The DEVSA agent, standing in the footer's bottom-right corner with its feet on the page's last edge: it peeks
-          up, breathes, blinks, waves, and talks when clicked (components/footer-agent.tsx). Part of the footer, not a
+          up, blinks, waves, and talks when clicked (components/footer-agent.tsx). Part of the footer, not a
           strip under it (a DEVSA FM and then a DEVSA TV strip were tried there first and taken out). The logo rule
           allows the pixel family on DEVSA's own playful surfaces. */}
       <FooterAgent />

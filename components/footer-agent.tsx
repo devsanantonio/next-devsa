@@ -9,8 +9,9 @@ import { ArrowRight } from "lucide-react"
  *
  * - It notices you: it waits below the footer's edge and peeks up when the footer comes into view, once a visit,
  *   then waves (after claude.dev's footer, where Claude appears only once the footer is a quarter in view).
- * - Small idle life, all CSS: it breathes (a rise and fall in pixel steps), blinks at random every 4–7 s (a lid in
- *   the body's colour drops over each button eye), and now and then waves again. The arm and the antenna are cut
+ * - Small idle life, all CSS: it blinks at random every 4–7 s (a lid in the body's colour drops over each button
+ *   eye), and now and then waves again. (It breathed too, a rise and fall in pixel steps; that read as bobbing up
+ *   and down and came out.) The arm and the antenna are cut
  *   from the sprite into their own layers (public/footer/agent-*.webp, from public/404/devsa-agent.webp); the arm
  *   only swings outward, because inward it would open the seam where it was cut.
  * - It has something to say: click it and it hops, the antenna wobbles, and a speech bubble shows the next
@@ -18,7 +19,7 @@ import { ArrowRight } from "lucide-react"
  *   cached), the Discord, giving a talk, finding your group. The lines are written here, not generated: it's a
  *   host, not a chatbot.
  *
- * Under reduced motion it stands still (no peek, breath, blink, wave or hop); the bubble still opens on click.
+ * Under reduced motion it stands still (no peek, blink, wave or hop); the bubble still opens on click.
  */
 
 type Line = { text: string; sub?: string; href: string }
@@ -163,9 +164,9 @@ export function FooterAgent() {
             className={`pointer-events-auto relative block aspect-[360/424] h-20 cursor-pointer transition-transform ease-out md:h-28 ${seen ? "duration-700" : "duration-0"}`}
             style={{ transform: seen ? "translateY(6%)" : "translateY(110%)" }}
           >
-            {/* hop, then breathe; the layers move together */}
+            {/* the hop; the layers move together */}
             <span key={hop} className={`absolute inset-0 ${hop && !still ? "animate-[agent-hop_520ms_cubic-bezier(.22,1,.36,1)]" : ""}`}>
-              <span className={`absolute inset-0 ${still ? "" : "animate-[agent-breathe_3.4s_steps(1)_infinite]"}`}>
+              <span className="absolute inset-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/footer/agent-body.webp" alt="" width={360} height={424} className="absolute inset-0 h-full w-full" style={pixel} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
