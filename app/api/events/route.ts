@@ -124,8 +124,14 @@ export async function GET(request: NextRequest) {
         .filter((p: { logo: string }) => p.logo);
       // The organizer's email is for the admin. Spread into the public list, it
       // put every organizer's address on the open internet, on every event.
+      // `messages` likewise: the "Message attendees" log stores each sender's
+      // email (`by`) and the subject of mail that went only to attendees. The
+      // reminders cron reads it from Firestore; nothing public needs it.
       const fields = { ...data };
-      if (!includeAll) delete fields.organizerEmail;
+      if (!includeAll) {
+        delete fields.organizerEmail;
+        delete fields.messages;
+      }
       return {
         id: doc.id,
         ...fields,
