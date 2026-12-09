@@ -548,3 +548,27 @@ body {
   animation-timing-function: steps(26, end);
   animation-fill-mode: both;
 }
+
+/* The DEVSA agent in the footer (components/footer-agent.tsx): the hop when clicked, its breath (in pixel steps),
+   the wave of its arm (outward only: inward would open the seam it was cut along), the antenna's wobble. */
+@keyframes agent-hop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-28%); }
+}
+@keyframes agent-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2%); }
+}
+@keyframes agent-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(3deg); }
+  60% { transform: rotate(14deg); }
+  80% { transform: rotate(3deg); }
+}
+@keyframes agent-antenna {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  55% { transform: rotate(7deg); }
+  80% { transform: rotate(-3deg); }
+}

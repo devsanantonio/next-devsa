@@ -6,6 +6,7 @@ import { ArrowRight, X, Loader2 } from "lucide-react"
 import { conferences } from "@/data/conferences"
 import { SOCIAL_CHANNELS } from "@/lib/channels"
 import { useState } from "react"
+import { FooterAgent } from "@/components/footer-agent"
 
 /**
  * The original mark — the terminal window with the teal/pink/orange title bar.
@@ -19,7 +20,46 @@ import { useState } from "react"
  */
 const DEVSA_LOGO = "/branding/devsa-logo.svg"
 
+/**
+ * The footer's link columns. Conferences come from data/conferences.ts so the list can't drift (names only: no dates,
+ * which go stale in a footer). "Get involved" is an action that lands on Building Together's form; "Build with
+ * DEVSA" is the GitHub org, where people build with DEVSA.
+ */
+const FOOTER_COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+  {
+    title: "Community",
+    links: [
+      { label: "Community Calendar", href: "/events" },
+      { label: "Building Together", href: "/buildingtogether" },
+      { label: "For Organizers", href: "/organizers" },
+      { label: "Give a talk", href: "/give-a-talk" },
+      { label: "Get involved", href: "/buildingtogether#get-involved" },
+    ],
+  },
+  {
+    title: "Channels",
+    links: [
+      { label: "DEVSA TV", href: "/tv" },
+      { label: "DEVSA FM", href: "/fm" },
+      { label: "localhost:210", href: "/localhost" },
+    ],
+  },
+  {
+    title: "Conferences",
+    links: conferences.filter((c) => c.href).map((c) => ({ label: c.name, href: c.href! })),
+  },
+  {
+    title: "DEVSA",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+      { label: "Build with DEVSA", href: "https://github.com/devsanantonio", external: true },
+    ],
+  },
+]
+
 const PRESET_AMOUNTS = [50, 100, 250, 500]
+
 
 /**
  * The footer used to list ten community groups by name.
@@ -259,9 +299,6 @@ export function Footer() {
             </Link>
 
             <p className="mt-7 text-neutral-400 text-[13px] font-normal leading-normal">
-              © {currentYear} DEVSA. All rights reserved.
-            </p>
-            <p className="text-neutral-400 text-[13px] font-normal mt-2 leading-normal">
               A{" "}
               <button
                 onClick={() => setShowDonate(true)}
@@ -307,126 +344,85 @@ export function Footer() {
                 99-2066455
               </Link>
             </p>
+
+            {/* Stay Connected, under the brand (December 2026; it was the fourth link column): one row of icons and one
+                link. /follow carries every channel, so the footer shows the five main ones (lib/channels.tsx, the list
+                /follow and the homepage read) and points there for the rest. */}
+            <h3 className="mt-8 mb-3 text-white text-base font-semibold tracking-[-0.01em]">Stay Connected</h3>
+            <ul className="flex flex-wrap gap-2">
+              {SOCIAL_CHANNELS.map(({ Icon, ...c }) => (
+                <li key={c.name}>
+                  <a
+                    href={c.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`DEVSA on ${c.name}`}
+                    title={`${c.name} · ${c.handle}`}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-800 text-neutral-300 transition-colors hover:border-neutral-600 hover:text-white"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/follow"
+              className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#ef426f] transition-colors hover:text-[#fbbf24]"
+            >
+              Every channel
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </motion.div>
 
-          {/* Right Side - Link Columns */}
+          {/* The link columns (December 2026), grouped by what people come for, none longer than five: Community
+              (showing up and taking part), Channels (DEVSA's "one channel": TV, FM, localhost), Conferences, and
+              DEVSA (who, how to reach us, the code). Before, "Site Navigation" mixed the navbar's pages with About,
+              Contact and the fine print and had Conferences stacked under it, eleven links deep beside columns of
+              six. Code of Conduct and Privacy are in the bottom row now, beside the copyright. Every link kept. */}
           <motion.div
             initial={{ y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-8"
+            className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10"
           >
-            {/* Pages */}
-            <div>
-              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mb-4">Site Navigation</h3>
-              <ul className="space-y-3.5">
-                <li><Link href="/buildingtogether" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Building Together</Link></li>
-                <li><Link href="/events" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Community Calendar</Link></li>
-                {/* Beside the calendar it fills: organizer access, for community groups and student orgs. Its only
-                    footer link went with "Find Your Community" (November 2026); the navbar doesn't carry it. */}
-                <li><Link href="/organizers" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">For Organizers</Link></li>
-                <li><Link href="/about" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">About</Link></li>
-                <li><Link href="/code-of-conduct" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Code of Conduct</Link></li>
-                <li><Link href="/contact" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Contact</Link></li>
-                <li><Link href="/privacy" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Privacy</Link></li>
-              </ul>
-
-              {/* Stacked under Site Navigation rather than given a column of
-                  its own, and not merged into the list above it.
-
-                  The list above is the navbar: three top-level destinations.
-                  These four are children of /events, so dropping them in with
-                  Building Together and the Community Calendar would flatten a
-                  hierarchy that is currently exact. A second heading in the
-                  same column keeps them subordinate and visibly separate, and
-                  leaves the grid — grid-cols-2 md:grid-cols-4, with Find Your
-                  Community spanning two — untouched. A fifth group would have
-                  needed five columns, which narrows the community sub-grid
-                  enough to start wrapping group names.
-
-                  They are here at all because the four pages had almost no way
-                  in. Every inbound link came from data/conferences.ts, feeding
-                  exactly two surfaces — the /events band and the homepage strip
-                  — both well down a scroll, while app/sitemap.ts advertises all
-                  four at priority 0.9. Asking search engines to rank a page the
-                  site barely links to is a mismatch, and a reader on one
-                  conference page had no route to the other three.
-
-                  Names only, from data/conferences.ts so the list cannot drift.
-                  No dates and no status: three of the four have no next date,
-                  and a footer that implies a schedule goes stale. No lockups
-                  either — at 13px the marks would be illegible, and four of
-                  them would compete with the DEVSA mark above. */}
-              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mt-8 mb-4">Conferences</h3>
-              <ul className="space-y-3.5">
-                {conferences
-                  .filter((conference) => conference.href)
-                  .map((conference) => (
-                    <li key={conference.key}>
+            {FOOTER_COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h3 className="text-white text-base font-semibold tracking-[-0.01em] mb-4">{col.title}</h3>
+                <ul className="space-y-3.5">
+                  {col.links.map((l) => (
+                    <li key={l.href}>
                       <Link
-                        href={conference.href!}
+                        href={l.href}
+                        {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                         className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors"
                       >
-                        {conference.name}
+                        {l.label}
                       </Link>
                     </li>
                   ))}
-              </ul>
-            </div>
-
-            {/* DEVSA's own pages, beside the navigation. GitHub joined them (November 2026) as "Build with DEVSA",
-                next to localhost:210: it is where people build with DEVSA, not a channel to follow. These pages sit
-                outside the navbar's destinations, and before the footer linked them /tv and /localhost were
-                reachable only by URL and the sitemap. */}
-            <div>
-              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mb-4">More from DEVSA</h3>
-              <ul className="space-y-3.5">
-                <li><Link href="/give-a-talk" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Give a talk</Link></li>
-                {/* An action, not a page (it lands on Building Together's form), so it sits with the other ways to take
-                    part rather than in Site Navigation. */}
-                <li><Link href="/buildingtogether#get-involved" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Get involved</Link></li>
-                <li><Link href="/tv" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">DEVSA TV</Link></li>
-                <li><Link href="/fm" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">DEVSA FM</Link></li>
-                <li><Link href="/localhost" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">localhost:210</Link></li>
-                <li><Link href="https://github.com/devsanantonio" target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white text-[13px] font-normal leading-normal transition-colors">Build with DEVSA</Link></li>
-              </ul>
-            </div>
-
-            {/* Stay Connected, as one row of icons and one link (November 2026). It was seven lines; /follow now
-                carries every channel, so the footer shows the five main ones (from lib/channels.tsx, the list
-                /follow and the homepage read) and points there for the rest: Facebook (Instagram's posts, shared),
-                DEVSA TV, DEVSA FM. "Find Your Community" went too: it repeated Building Together and /organizers,
-                which the navigation and the homepage already link. */}
-            <div>
-              <h3 className="text-white text-base font-semibold tracking-[-0.01em] mb-4">Stay Connected</h3>
-              <ul className="flex flex-wrap gap-2">
-                {SOCIAL_CHANNELS.map(({ Icon, ...c }) => (
-                  <li key={c.name}>
-                    <a
-                      href={c.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`DEVSA on ${c.name}`}
-                      title={`${c.name} · ${c.handle}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-800 text-neutral-300 transition-colors hover:border-neutral-600 hover:text-white"
-                    >
-                      <Icon className="h-4 w-4" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/follow"
-                className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#ef426f] transition-colors hover:text-[#fbbf24]"
-              >
-                Every channel
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+                </ul>
+              </div>
+            ))}
           </motion.div>
         </div>
       </div>
+
+      {/* The fine print, in one thin row: the copyright, the code of conduct and privacy. The agent stands at its end. */}
+      <div className="page-shell border-t border-neutral-900 py-6">
+        {/* the right end is kept clear for the agent, which stands over it */}
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-2 pr-24 text-[13px] text-neutral-400 md:pr-40">
+          <span>© {currentYear} DEVSA. All rights reserved.</span>
+          <Link href="/code-of-conduct" className="transition-colors hover:text-white">Code of Conduct</Link>
+          <Link href="/privacy" className="transition-colors hover:text-white">Privacy</Link>
+        </p>
+      </div>
+
+      {/* The DEVSA agent, standing in the footer's bottom-right corner with its feet on the page's last edge: it peeks
+          up, breathes, blinks, waves, and talks when clicked (components/footer-agent.tsx). Part of the footer, not a
+          strip under it (a DEVSA FM and then a DEVSA TV strip were tried there first and taken out). The logo rule
+          allows the pixel family on DEVSA's own playful surfaces. */}
+      <FooterAgent />
 
       {/* Donate Modal */}
       <AnimatePresence>
