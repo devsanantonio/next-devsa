@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refreshPublic, publishedEventDocs, communityDocs, partnerDocs } from '@/lib/public-data';
 import { isHostedBy } from '@/lib/event-hosts';
 import { logActivity, diffFields } from '@/lib/activity-log';
 import { verifiedEmail } from '@/lib/admin-auth';
@@ -10,30 +11,18 @@ import { defaultEventSlug, invalidCustomSlug, slugTaken } from '@/lib/event-slug
 import { isAdminRole } from '@/lib/admin-roles';
 import { sanitizeInput } from '@/lib/sanitize';
 
-// Helper to build community lookup map from Firestore
-async function buildCommunityLookup(db: FirebaseFirestore.Firestore) {
+/**
+ * Name and logo by id, for communities or partners (partners co-host events). Built from the shared cache in
+ * lib/public-data.ts, which every admin write clears, so a rename shows on the next read without this route
+ * reading both collections on every request.
+ */
+async function buildLookup(read: typeof communityDocs) {
   const lookup = new Map<string, { name: string; logo: string }>();
   try {
-    const communitiesSnapshot = await db.collection(COLLECTIONS.COMMUNITIES).get();
-    communitiesSnapshot.docs.forEach(doc => {
-      const data = doc.data();
+    for (const doc of await read()) {
+      const data = doc.data as { name?: string; logo?: string };
       lookup.set(doc.id, { name: data.name || doc.id, logo: data.logo || '' });
-    });
-  } catch {
-    // Firestore unavailable
-  }
-  return lookup;
-}
-
-// Helper to build partner lookup map from Firestore (partners co-host events)
-async function buildPartnerLookup(db: FirebaseFirestore.Firestore) {
-  const lookup = new Map<string, { name: string; logo: string }>();
-  try {
-    const partnersSnapshot = await db.collection(COLLECTIONS.PARTNERS).get();
-    partnersSnapshot.docs.forEach(doc => {
-      const data = doc.data();
-      lookup.set(doc.id, { name: data.name || doc.id, logo: data.logo || '' });
-    });
+    }
   } catch {
     // Firestore unavailable
   }
@@ -91,42 +80,27 @@ export async function GET(request: NextRequest) {
     // here, because having the link is the whole of the permission.
     const slug = request.nextUrl.searchParams.get('slug');
     
-    // Build merged community lookup (static + Firestore)
-    const communityLookup = await buildCommunityLookup(db);
-    const partnerLookup = await buildPartnerLookup(db);
+    const [communityLookup, partnerLookup] = await Promise.all([buildLookup(communityDocs), buildLookup(partnerDocs)]);
 
-    // For admin dashboard, fetch all events including drafts
-    // For public pages, only fetch published events
-    let eventsSnapshot;
-    if (includeAll) {
-      eventsSnapshot = await db.collection(COLLECTIONS.EVENTS).get();
-    } else if (slug) {
-      eventsSnapshot = await db
-        .collection(COLLECTIONS.EVENTS)
-        .where('slug', '==', slug)
-        .where('status', '==', 'published')
-        .limit(1)
-        .get();
-    } else {
-      eventsSnapshot = await db
-        .collection(COLLECTIONS.EVENTS)
-        .where('status', '==', 'published')
-        .get();
-    }
+    // The admin dashboard reads live, drafts included. Public reads (the list, and one event by slug) come from the
+    // published events cached in lib/public-data.ts: this route is fetched on every homepage and calendar view.
+    const stored = includeAll
+      ? (await db.collection(COLLECTIONS.EVENTS).get()).docs.map((doc) => ({ id: doc.id, data: doc.data() }))
+      : await publishedEventDocs();
 
     // The public list leaves link-only events out; see lib/event-visibility.ts.
     const docs = includeAll
-      ? eventsSnapshot.docs.filter((doc) => {
+      ? stored.filter((doc) => {
           if (draftsOnlyFor === null) return true;
-          const e = doc.data();
+          const e = doc.data;
           return (e.status === 'published' && isListed(e)) || isHostedBy(e, draftsOnlyFor);
         })
       : slug
-        ? eventsSnapshot.docs
-        : eventsSnapshot.docs.filter(doc => isListed(doc.data()));
+        ? stored.filter((doc) => doc.data.slug === slug).slice(0, 1)
+        : stored.filter((doc) => isListed(doc.data));
 
     const firestoreEvents = docs.map(doc => {
-      const data = doc.data();
+      const data = doc.data as FirebaseFirestore.DocumentData;
       // Support comma-separated communityIds for collaborative events
       const communityIds = (data.communityId || '').split(',').map((id: string) => id.trim()).filter(Boolean);
       const primaryCommunity = communityLookup.get(communityIds[0]);
@@ -596,7 +570,7 @@ export async function PATCH(request: NextRequest) {
     // Action: audit - find all events with invalid communityIds
     if (action === 'audit') {
       // Build merged community lookup for validation
-      const communityLookup = await buildCommunityLookup(db);
+      const communityLookup = await buildLookup(communityDocs);
       const eventsSnapshot = await db.collection(COLLECTIONS.EVENTS).get();
       
       const auditResults = eventsSnapshot.docs.map(doc => {
@@ -640,7 +614,7 @@ export async function PATCH(request: NextRequest) {
       }
 
       // Build merged community lookup for validation
-      const communityLookup = await buildCommunityLookup(db);
+      const communityLookup = await buildLookup(communityDocs);
       if (!communityLookup.has(newCommunityId)) {
         return NextResponse.json(
           { error: `Invalid newCommunityId. Must be one of: ${Array.from(communityLookup.keys()).join(', ')}` },
@@ -660,6 +634,7 @@ export async function PATCH(request: NextRequest) {
         communityId: newCommunityId,
         updatedAt: new Date(),
       });
+      refreshPublic('event');
 
       const community = communityLookup.get(newCommunityId);
 

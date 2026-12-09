@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refreshPublic, communityDocs } from '@/lib/public-data';
 import { verifiedEmail } from '@/lib/admin-auth';
 import { logActivity, diffFields } from '@/lib/activity-log';
 import { getDb, COLLECTIONS, byDisplayOrder, type Orderable, type Community, type ApprovedAdmin } from '@/lib/firebase-admin';
@@ -12,23 +13,10 @@ const kindOf = (kind: unknown): 'tech' | 'student' => (kind === 'student' ? 'stu
 // GET - Fetch all communities (public)
 export async function GET(request: NextRequest) {
   try {
-    const db = getDb();
-    
+    // The shared cache (lib/public-data.ts), cleared by every community write; timestamps are already ISO strings.
     // No Firestore orderBy — see byDisplayOrder. Ordering on a field that most
     // documents do not have yet would drop them from the result entirely.
-    const communitiesSnapshot = await db
-      .collection(COLLECTIONS.COMMUNITIES)
-      .get();
-
-    const communities: Orderable[] = communitiesSnapshot.docs.map(doc => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        ...data,
-        createdAt: data.createdAt?.toDate?.()?.toISOString() || data.createdAt,
-        updatedAt: data.updatedAt?.toDate?.()?.toISOString() || data.updatedAt,
-      };
-    });
+    const communities: Orderable[] = (await communityDocs()).map((doc) => ({ id: doc.id, ...doc.data }));
 
     communities.sort(byDisplayOrder);
 
@@ -342,6 +330,8 @@ export async function PATCH(request: NextRequest) {
       batch.update(db.collection(COLLECTIONS.COMMUNITIES).doc(id), { order: index, updatedAt: new Date() });
     });
     await batch.commit();
+    // A reorder isn't logged, so it clears the public cache itself (lib/public-data.ts).
+    refreshPublic('community');
 
     return NextResponse.json({ success: true, count: orderedIds.length });
   } catch (error) {

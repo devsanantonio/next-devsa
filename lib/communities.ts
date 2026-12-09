@@ -1,10 +1,6 @@
 import { cache } from "react"
-import {
-  getDb,
-  COLLECTIONS,
-  byDisplayOrder,
-  type Orderable,
-} from "@/lib/firebase-admin"
+import { byDisplayOrder, type Orderable } from "@/lib/firebase-admin"
+import { communityDocs } from "@/lib/public-data"
 
 /**
  * Communities, read from Firestore — the only source.
@@ -47,9 +43,9 @@ export interface CommunityLink {
  * carry yet drops those documents from the result entirely. Sorting in memory
  * keeps every record and puts the ones with an explicit `order` first.
  *
- * `cache()` dedupes within a single render pass. It does not persist between
- * requests, which is the point — the footer is on every page and admin changes
- * are supposed to show immediately.
+ * The collection read is shared and cached across requests until an admin
+ * write clears it (lib/public-data.ts), so admin changes still show
+ * immediately; `cache()` additionally dedupes the mapping within one render.
  *
  * Returns an empty array if Firestore is unreachable rather than throwing. A
  * community column that renders short is an honest failure; a hardcoded list
@@ -57,12 +53,7 @@ export interface CommunityLink {
  */
 export const listCommunities = cache(async (): Promise<CommunityLink[]> => {
   try {
-    const snapshot = await getDb().collection(COLLECTIONS.COMMUNITIES).get()
-
-    const rows: Orderable[] = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }))
+    const rows: Orderable[] = (await communityDocs()).map((doc) => ({ id: doc.id, ...doc.data }))
     rows.sort(byDisplayOrder)
 
     return rows
@@ -87,8 +78,7 @@ export const listCommunities = cache(async (): Promise<CommunityLink[]> => {
  */
 export const listCommunityProfiles = cache(async (): Promise<{ id: string; name: string; description: string }[]> => {
   try {
-    const snapshot = await getDb().collection(COLLECTIONS.COMMUNITIES).get()
-    const rows: Orderable[] = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
+    const rows: Orderable[] = (await communityDocs()).map((doc) => ({ id: doc.id, ...doc.data }))
     rows.sort(byDisplayOrder)
     return rows
       .filter((row): row is Orderable & { name: string } => Boolean(row.name))

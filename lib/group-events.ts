@@ -1,4 +1,4 @@
-import { getDb, COLLECTIONS } from "@/lib/firebase-admin"
+import { publishedEventDocs } from "@/lib/public-data"
 import { isListed } from "@/lib/event-visibility"
 
 /**
@@ -9,6 +9,8 @@ import { isListed } from "@/lib/event-visibility"
  * per request with these, so a group's name, description and meetups are in the HTML a search engine
  * reads. Until November 2026 the group page fetched the whole calendar in the browser after load, and the
  * server sent a spinner: no heading, no description, no events.
+ *
+ * From the shared cache in lib/public-data.ts, which every event write clears, not a query per page view.
  */
 export type GroupEvent = {
   id: string
@@ -23,9 +25,8 @@ export type GroupEvent = {
 
 export async function listPublishedEvents(): Promise<GroupEvent[]> {
   try {
-    const snap = await getDb().collection(COLLECTIONS.EVENTS).where("status", "==", "published").get()
-    return snap.docs
-      .map((d): Record<string, unknown> & { id: string } => ({ ...(d.data() as Record<string, unknown>), id: d.id }))
+    return (await publishedEventDocs())
+      .map((d): Record<string, unknown> & { id: string } => ({ ...d.data, id: d.id }))
       .filter((e) => isListed(e as { unlisted?: unknown }))
       .map((e) => ({
         id: e.id,

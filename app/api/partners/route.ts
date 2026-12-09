@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refreshPublic, partnerDocs } from '@/lib/public-data';
 import { verifiedEmail } from '@/lib/admin-auth';
 import { logActivity, diffFields } from '@/lib/activity-log';
 import { getDb, COLLECTIONS, byDisplayOrder, type Orderable, type Partner, type ApprovedAdmin } from '@/lib/firebase-admin';
@@ -24,22 +25,9 @@ async function requireAdmin(db: FirebaseFirestore.Firestore, adminEmail: string)
 // GET - Fetch all partners (public)
 export async function GET() {
   try {
-    const db = getDb();
-
+    // The shared cache (lib/public-data.ts), cleared by every partner write; timestamps are already ISO strings.
     // No Firestore orderBy — see byDisplayOrder.
-    const partnersSnapshot = await db
-      .collection(COLLECTIONS.PARTNERS)
-      .get();
-
-    const partners: Orderable[] = partnersSnapshot.docs.map(doc => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        ...data,
-        createdAt: data.createdAt?.toDate?.()?.toISOString() || data.createdAt,
-        updatedAt: data.updatedAt?.toDate?.()?.toISOString() || data.updatedAt,
-      };
-    });
+    const partners: Orderable[] = (await partnerDocs()).map((doc) => ({ id: doc.id, ...doc.data }));
 
     partners.sort(byDisplayOrder);
 
@@ -224,6 +212,8 @@ export async function PATCH(request: NextRequest) {
       batch.update(db.collection(COLLECTIONS.PARTNERS).doc(id), { order: index, updatedAt: new Date() });
     });
     await batch.commit();
+    // A reorder isn't logged, so it clears the public cache itself (lib/public-data.ts).
+    refreshPublic('partner');
 
     return NextResponse.json({ success: true, count: orderedIds.length });
   } catch (error) {

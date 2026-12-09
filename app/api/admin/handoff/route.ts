@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refreshPublic } from '@/lib/public-data';
 import { FieldValue } from 'firebase-admin/firestore';
 import { verifiedEmail } from '@/lib/admin-auth';
 import { logActivity } from '@/lib/activity-log';
@@ -92,6 +93,7 @@ export async function POST(request: NextRequest) {
         until: monthYear(),
       };
       await communityRef.update({ pastLeads: FieldValue.arrayUnion(lead), updatedAt: new Date() });
+      refreshPublic('community');
       await callerQuery.docs[0].ref.delete();
       await logActivity({ actor: me, action: 'removed', kind: 'admin', targetId: callerQuery.docs[0].id, label: me, detail: `stepped down from ${caller.communityId}` });
     }

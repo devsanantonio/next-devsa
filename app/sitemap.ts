@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { getDb, COLLECTIONS } from "@/lib/firebase-admin"
+import { publishedEventDocs, communityDocs } from "@/lib/public-data"
 import { isListed } from "@/lib/event-visibility"
 import { listPartners } from "@/lib/partners"
 import { listCommunityProfiles } from "@/lib/communities"
@@ -67,6 +67,12 @@ function staticRoutes(): MetadataRoute.Sitemap {
   ]
 }
 
+/** A stored time as a Date: the cached reads (lib/public-data.ts) hold ISO strings; older records may hold either. */
+const stamp = (v: unknown): Date | undefined => {
+  const t = typeof v === "string" ? new Date(v) : (v as { toDate?: () => Date } | undefined)?.toDate?.()
+  return t && Number.isFinite(t.getTime()) ? t : undefined
+}
+
 /**
  * Published events only, and only ones that have not finished.
  *
@@ -75,14 +81,9 @@ function staticRoutes(): MetadataRoute.Sitemap {
  * indexable if already known — they are simply not promoted here.
  */
 async function eventRoutes(): Promise<MetadataRoute.Sitemap> {
-  const snapshot = await getDb()
-    .collection(COLLECTIONS.EVENTS)
-    .where("status", "==", "published")
-    .get()
-
   const now = Date.now()
-  return snapshot.docs
-    .map((doc) => doc.data())
+  return (await publishedEventDocs())
+    .map((doc) => doc.data as FirebaseFirestore.DocumentData)
     .filter((d) => {
       // Link-only events are noindexed; listing them here would contradict that.
       if (!d.slug || !d.date || !isListed(d)) return false
@@ -95,17 +96,16 @@ async function eventRoutes(): Promise<MetadataRoute.Sitemap> {
     })
     .map((d) => ({
       url: `${baseUrl}/events/${d.slug}`,
-      lastModified: d.updatedAt?.toDate?.() ?? d.createdAt?.toDate?.() ?? new Date(),
+      lastModified: stamp(d.updatedAt) ?? stamp(d.createdAt) ?? new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     }))
 }
 
 async function communityRoutes(): Promise<MetadataRoute.Sitemap> {
-  const snapshot = await getDb().collection(COLLECTIONS.COMMUNITIES).get()
-  return snapshot.docs.map((doc) => ({
+  return (await communityDocs()).map((doc) => ({
     url: `${baseUrl}/buildingtogether/${doc.id}`,
-    lastModified: doc.data().updatedAt?.toDate?.() ?? new Date(),
+    lastModified: stamp(doc.data.updatedAt) ?? new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.75,
   }))

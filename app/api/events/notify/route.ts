@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { refreshPublic } from '@/lib/public-data';
 import { verifiedEmail } from '@/lib/admin-auth';
 import { getDb, COLLECTIONS } from '@/lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
@@ -135,6 +136,8 @@ export async function POST(request: NextRequest) {
         await eventDoc.ref.update({
           messages: FieldValue.arrayUnion({ at, by: email.toLowerCase(), type, subject: type === 'details' ? getEventDetailsSubject(day, event.title) : subject, sent: sent.length }),
         });
+        // Not logged, so it clears the public cache itself (lib/public-data.ts).
+        refreshPublic('event');
       }
       return NextResponse.json({ sent: sent.length, total: recipients.length, skipped, configured });
     }

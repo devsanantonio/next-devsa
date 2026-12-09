@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { HomePage } from "@/components/home/home-page"
-import { getDb, COLLECTIONS } from "@/lib/firebase-admin"
+import { publishedEventDocs } from "@/lib/public-data"
 import { isListed } from "@/lib/event-visibility"
 import { listCommunities, listCommunityProfiles } from "@/lib/communities"
 import { groupsByTopic } from "@/lib/community-topics"
@@ -20,13 +20,18 @@ export const metadata: Metadata = {
 
 const SITE = "https://www.devsa.community"
 
-/** The next few listed, published events, for the no-JavaScript summary. Empty if Firestore can't be read. */
+/**
+ * The next few listed, published events, for the no-JavaScript summary. Empty if Firestore can't be read.
+ *
+ * Reads the shared, cached list (lib/public-data.ts) rather than querying per request: this page renders on
+ * every visit, crawlers and agents included, and reading all ~200 published events here is what pushed daily
+ * Firestore reads past the budget in December 2026. Past events are dropped here, in memory.
+ */
 async function upcoming(limit = 8) {
   try {
-    const snap = await getDb().collection(COLLECTIONS.EVENTS).where("status", "==", "published").get()
     const now = Date.now() - 3 * 3600_000
-    return snap.docs
-      .map((d) => d.data() as { title?: string; slug?: string; date?: string; location?: string; communityName?: string; unlisted?: boolean })
+    return (await publishedEventDocs())
+      .map((d) => d.data as { title?: string; slug?: string; date?: string; location?: string; communityName?: string; unlisted?: boolean })
       .filter((e) => e.title && e.slug && e.date && isListed(e) && new Date(e.date).getTime() >= now)
       .sort((a, b) => new Date(a.date!).getTime() - new Date(b.date!).getTime())
       .slice(0, limit)

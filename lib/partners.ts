@@ -1,5 +1,6 @@
 import { cache } from "react"
-import { getDb, COLLECTIONS, byDisplayOrder } from "@/lib/firebase-admin"
+import { byDisplayOrder } from "@/lib/firebase-admin"
+import { partnerDocs } from "@/lib/public-data"
 
 /**
  * Partners, read from Firestore — the only source now.
@@ -42,10 +43,9 @@ export interface Partner {
  * drop any partner never given an `order`; byDisplayOrder sorts in memory and
  * puts those after the ordered ones, alphabetically.
  *
- * `cache()` dedupes within a single render pass, so a route that needs
- * partners for `generateMetadata` and again for the page body pays for one
- * Firestore read rather than two. It does not persist between requests —
- * `revalidate` on the route is what controls that.
+ * The collection read is shared and cached across requests until an admin
+ * write clears it (lib/public-data.ts); `cache()` additionally dedupes the
+ * mapping within one render.
  *
  * Returns an empty array if Firestore is unreachable rather than throwing.
  * A partner wall that renders empty is a visible, honest failure; the old
@@ -54,11 +54,9 @@ export interface Partner {
  */
 export const listPartners = cache(async (): Promise<Partner[]> => {
   try {
-    const snapshot = await getDb().collection(COLLECTIONS.PARTNERS).get()
-
-    return snapshot.docs
+    return (await partnerDocs())
       .map((doc) => {
-        const d = doc.data()
+        const d = doc.data as Omit<Partner, "id" | "order"> & { order?: unknown }
         return {
           id: doc.id,
           name: d.name,
