@@ -21,7 +21,7 @@ export const SOCIAL_CHANNELS: { name: string; handle: string; href: string; Icon
   { name: "Instagram", handle: "@devsatx", href: "https://instagram.com/devsatx", Icon: InstagramIcon, note: "Announcements and photos, also on Facebook" },
   { name: "LinkedIn", handle: "/company/devsa", href: "https://linkedin.com/company/devsa", Icon: LinkedInIcon, note: "News and announcements" },
   { name: "X", handle: "@devsatx", href: "https://x.com/devsatx", Icon: TwitterIcon, note: "What's on, as it happens" },
-  { name: "YouTube", handle: "@devsatx", href: "https://www.youtube.com/@devsatx", Icon: YouTubeIcon, note: "DEVSA FM live, and every DEVSA TV episode" },
+  { name: "YouTube", handle: "@devsatx", href: "https://www.youtube.com/@devsatx", Icon: YouTubeIcon, note: "Every DEVSA FM edition and DEVSA TV episode" },
 ]
 
 export const GITHUB = { name: "GitHub", handle: "devsanantonio", href: "https://github.com/devsanantonio", Icon: GitHubIcon as Icon }

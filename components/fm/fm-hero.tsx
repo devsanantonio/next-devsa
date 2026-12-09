@@ -2,127 +2,143 @@
 
 import { useEffect, useRef, useState } from "react"
 import { track } from "@vercel/analytics"
-import { ArrowUpRight, Volume2, VolumeX } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
+import { PixelRadio } from "@/components/fm/pixel-radio"
+import { GitHubIcon, YouTubeIcon } from "@/components/icons/social-icons"
+import { fmWatchUrl, type FmEdition, type FmScene } from "@/lib/devsa-fm"
 
 /**
- * The /fm hero: the night bus, the stream's opening scene, set into the page with the words beside it and
- * the radio along its foot: the >FM mark is the sound control. It was a rounded, bordered video under the words, and read as a sticker on the
- * page. Now the scene shows whole, anchored bottom right, its left and top edges masked to transparent: the
- * scene's near-black (#0c0c0c) melts into the page's (#0a0a0a), so it reads as part of the page.
+ * The /fm hero (December 2026): left and right. The words on the left; on the right, a scene from the edition that
+ * leads, in its own column at the same height, so the two sit on one line.
  *
- * Sized to the viewport from lg up (100svh, capped at 60rem, under the fixed, translucent nav), so a laptop or
- * a big monitor sees the whole hero, bus included, without scrolling. The scene is drawn at most 1500 px wide,
- * a little over the video's 1280, so it stays sharp on a large monitor rather than being blown up to fill it.
- * (Stretched full-bleed it was zoomed in: the bus ran into the words on a laptop and went soft on a monitor.)
- * Below lg the words come first and the scene runs edge to edge under them.
+ * The scene follows the edition (lib/devsa-fm.ts) and is always one of that edition's own scenes: the DEVSA TV
+ * episode 1 desk's Christmas tree through December, episode 2's New Year fireworks through January, then the River
+ * Walk at night. It's cropped to 4:3 around its subject (the scenes are 2:1 with their subject in the middle third)
+ * and its edges fade into the page, so it reads as a picture set into the page rather than a framed video. It was
+ * a full-width background behind the words first; that put the words over the scene and never lined them up.
  *
- * A video, not a live scene: a live scene is a 1920-wide canvas redrawing every frame, and framed on the page
- * it ran on the page's own thread (the cathedral blocked it 70-95 ms a frame). A video costs the page nothing.
+ * When a scene's own track is on the site (scene.audio), pressing the radio plays it over the scene: music, no
+ * video player. An embedded YouTube player was tried and taken out; the hero keeps the scene. The audio is
+ * preload="none", so it loads only on press.
  *
- * Two files keep the page light for people who never turn the sound on:
- *   night-bus-loop.mp4  32 s, silent, ~2.5 MB: what autoplays. The scene very nearly repeats every 32 s and
- *                       the cut closes on a half-second cross-fade, so it loops without a jump.
- *   night-bus.mp4       the whole loop as it airs, 2 min 38 s with "Smooth Tech-jano", ~13 MB, loaded only
- *                       on Sound on. The short loop is the long one from 18.5 s, so the frame carries over.
- * Both are cut from devsa-fm's out/loop-commute-night.mp4: crop=1920:960:0:0 (the stream's footer bar off),
- * scale 1280x640, H.264 (+ AAC 128k for the long one), faststart.
+ * The left side ends on two buttons, Watch on YouTube and Build a scene, and the edition's music credit. A
+ * player-shaped card for the edition sat above them; the Editions section right below is the same thing larger,
+ * so it came out. The radio, the >FM mark in its pixel form (components/fm/pixel-radio.tsx), sits small beside the
+ * music credit with its notes rising (perched on the buttons it covered their labels on phones), and becomes the
+ * play button when the scene's track is on the site.
  *
- * With prefers-reduced-motion it waits on its poster until someone presses Sound on.
- * Vercel Analytics: fm_sound (on).
+ * Under reduced motion the scene waits on its poster and the notes don't rise.
+ * Vercel Analytics: fm_sound (on, edition), fm_youtube (edition, from hero).
  */
-const LOOP = "/fm/night-bus-loop.mp4"
-const FULL = "/fm/night-bus.mp4"
-const LOOP_AT = 18.5
-const PATRICK = "https://www.linkedin.com/in/patrick-robinson-dev/"
 
-export function FmHero({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const [sound, setSound] = useState(false)
+const START_AT = 12 // the River Walk opens on an empty river; see lib/devsa-fm.ts
+
+const primary =
+  "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white whitespace-nowrap px-3 text-[13px] font-medium text-gray-900 sm:text-sm transition-colors duration-200 hover:bg-gray-100"
+
+const secondary =
+  "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 whitespace-nowrap px-3 text-[13px] font-medium text-white/85 sm:text-sm backdrop-blur-sm transition-colors duration-200 hover:border-white/20 hover:bg-white/10 hover:text-white"
+
+// fades on all four sides, wide left and right, light top and bottom: the scenes' near-blacks (some a touch blue)
+// melt into the page with no edge showing, and the subject (the tree's trunk, the barge) keeps its foot
+const fade = "linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 12%, #000 92%, transparent 100%)"
+
+export function FmHero({ edition, scene: shown, children }: { edition: FmEdition; scene: FmScene; children: React.ReactNode }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const audio = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
-    const v = ref.current
-    if (v && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {})
+    const v = video.current
+    if (v && !matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {})
   }, [])
 
   function toggle() {
-    const v = ref.current
-    if (!v) return
-    const on = !sound
-    if (on && !v.currentSrc.endsWith(FULL)) {
-      // swap to the full loop at the same frame; unmuting inside the click keeps autoplay rules happy
-      const at = LOOP_AT + (v.currentTime || 0)
-      v.src = FULL
-      v.addEventListener("loadedmetadata", () => { v.currentTime = at }, { once: true })
-    }
-    v.muted = !on
-    v.play().catch(() => {})
-    setSound(on)
-    track("fm_sound", { on })
+    const a = audio.current
+    if (!a) return
+    const on = a.paused
+    if (on) a.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+    else { a.pause(); setPlaying(false) }
+    track("fm_sound", { on, edition: edition.key })
   }
 
   return (
-    <section className="relative isolate flex flex-col overflow-hidden lg:block lg:h-[min(100svh,60rem)] lg:min-h-[620px]" data-bg-type="dark">
-      {/* The scene, whole and at its own size, set into the page: anchored bottom right from lg up with its
-          left and top edges faded out, so its near-black melts into the page's and the words sit in the dark
-          it leaves; edge to edge under the words below lg. No frame, no corners. */}
-      <div
-        className="relative order-2 aspect-2/1 w-full lg:absolute lg:bottom-0 lg:right-0 lg:-z-10 lg:w-[74%] lg:max-w-[1500px]"
-        style={{
-          maskImage: "linear-gradient(to right, transparent 0%, #000 32%), linear-gradient(to bottom, transparent 0%, #000 22%, #000 88%, transparent 100%)",
-          maskComposite: "intersect",
-          WebkitMaskImage: "linear-gradient(to right, transparent 0%, #000 32%), linear-gradient(to bottom, transparent 0%, #000 22%, #000 88%, transparent 100%)",
-          WebkitMaskComposite: "source-in",
-        }}
-      >
-        <video
-          ref={ref}
-          className="absolute inset-0 h-full w-full object-cover"
-          src={LOOP}
-          poster="/fm/night-bus.jpg"
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-label="DEVSA FM's night bus: a city bus with DEVSA's stickers in its windows, rolling past Mission San José at night, drawn in ASCII characters"
-        />
-      </div>
+    <section className="relative isolate overflow-hidden bg-[#0a0a0a]" data-bg-type="dark">
+      {shown.audio && <audio ref={audio} src={shown.audio.src} preload="none" loop onPause={() => setPlaying(false)} />}
 
-      <div className="page-shell relative order-1 flex flex-col pb-10 pt-24 md:pt-28 lg:h-full lg:justify-center lg:pb-28 lg:pt-16">
-        <div className="max-w-xl">{children}</div>
-      </div>
+      <div className="page-shell grid items-center gap-10 pb-12 pt-28 md:pt-32 lg:min-h-[min(100svh,56rem)] lg:grid-cols-2 lg:gap-12 lg:py-24">
+        {/* left: the words, the edition, the ways out */}
+        <div className="max-w-xl">
+          {children}
 
-      {/* The sound control is the >FM mark itself: the radio. Off, it's the one-colour alt mark; pressed, the
-          sound comes on and the radio lights up in its colours, the full mark; pressed again, it goes quiet.
-          The song's credit sits beside it, clear of the bus. */}
-      <div className="page-shell relative order-3 pb-8 pt-2 lg:absolute lg:inset-x-0 lg:bottom-0 lg:pb-10 lg:pt-0">
-        <div className="flex items-end gap-4">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-pressed={sound}
-            aria-label={sound ? "Turn the sound off" : "Turn the sound on"}
-            className="group shrink-0 rounded-lg transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- the brand SVGs, served as-is */}
-            <img
-              src={sound ? "/branding/devsa-fm/devsa-fm-mark.svg" : "/branding/devsa-fm/devsa-fm-alt-mark.svg"}
-              alt=""
-              className="h-16 w-auto md:h-20"
-            />
-          </button>
-          <div className="pb-1">
-            <p className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
-              {sound ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-              {sound ? "Sound off" : "Sound on: press the radio"}
-            </p>
-            <p className="mt-1.5 font-mono text-[11px] uppercase tracking-widest text-white/60">
-              <span className="text-[#ff8200]">♪</span> Smooth Tech-jano ·{" "}
-              <a href={PATRICK} className="text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
-                Patrick Robinson
-                <ArrowUpRight className="ml-0.5 inline h-3 w-3 align-[-1px]" />
-              </a>
+          {/* The two ways in: the whole edition on YouTube, and the repo. */}
+          <div className="mt-10 flex w-full max-w-md gap-2">
+            <a
+              href={fmWatchUrl(edition)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("fm_youtube", { edition: edition.key, from: "hero" })}
+              className={primary}
+            >
+              <YouTubeIcon className="h-4 w-4 shrink-0 text-[#ff0033]" /> Watch on YouTube
+            </a>
+            <a href="#build" className={secondary}>
+              <GitHubIcon className="h-4 w-4 shrink-0" /> Build a scene
+            </a>
+          </div>
+
+          {/* The music: the radio, small, notes rising, beside the edition's credit. Once the scene's track is on
+              the site, the radio is the play button for music here. */}
+          <div className="mt-6 flex items-end gap-3">
+            {shown.audio ? (
+              <button
+                type="button"
+                onClick={toggle}
+                aria-pressed={playing}
+                aria-label={playing ? "Pause the music" : `Play ${shown.audio.title}`}
+                className="w-12 shrink-0 rounded-md transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                <PixelRadio playing={playing} />
+              </button>
+            ) : (
+              <div aria-hidden className="w-12 shrink-0">
+                <PixelRadio />
+              </div>
+            )}
+            <p className="pb-0.5 font-mono text-[11px] uppercase tracking-widest text-white/60">
+              {shown.audio ? (
+                <span className="mb-1 block normal-case tracking-normal text-sm font-medium text-white">
+                  {playing ? `Now playing: ${shown.audio.title}` : "Press the radio for music"}
+                </span>
+              ) : null}
+              {edition.music.href ? (
+                <a href={edition.music.href} target="_blank" rel="noopener noreferrer" className="text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white">
+                  {edition.music.credit}
+                  <ArrowUpRight className="ml-0.5 inline h-3 w-3 align-[-1px]" />
+                </a>
+              ) : (
+                edition.music.credit
+              )}
             </p>
           </div>
+        </div>
+
+        {/* right: the scene, cropped 4:3 around its subject, its edges faded into the page */}
+        <div
+          className="relative aspect-4/3 w-full"
+          style={{ maskImage: fade, maskComposite: "intersect", WebkitMaskImage: fade, WebkitMaskComposite: "source-in" }}
+        >
+          <video
+            ref={video}
+            className="absolute inset-0 h-full w-full object-cover"
+            src={`${shown.video}#t=${START_AT}`}
+            poster={shown.poster}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={shown.label}
+          />
         </div>
       </div>
     </section>

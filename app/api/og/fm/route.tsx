@@ -7,16 +7,17 @@ export const runtime = "nodejs"
  * DEVSA FM's share card (December 2026, rebuilt from scratch), on the site's sticker card
  * (lib/og-sticker-card.tsx). The DEVSA FM radio sprite, antenna up and notes rising, is the sticker, with the
  * alt DEVSA mark beside it as on every card. No "DEVSA FM" wordmark beside the mark. The words follow the
- * page: a lofi livestream on YouTube, downtown at night in ASCII, open source.
+ * page's title, "Lofi beats, ASCII streets": lofi editions on YouTube, downtown in ASCII, open source. Not "livestream": each edition premieres
+ * once and then plays anytime (lib/devsa-fm.ts).
  */
 export async function GET() {
   const [fonts, s] = await Promise.all([stickerFonts(), stickers()])
   return new ImageResponse(
     (
       <StickerCard
-        headline="A night in San Antonio."
-        serif="In ASCII, with lofi."
-        body="DEVSA's lofi livestream on YouTube: downtown at night, with Tejano lofi. Open source, and anyone can build a scene."
+        headline="Lofi beats,"
+        serif="ASCII streets."
+        body="Tejano lofi over downtown San Antonio drawn in text characters, on YouTube to play anytime. Open source: anyone can build a scene."
         path="/fm"
         art={
           <>

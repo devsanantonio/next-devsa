@@ -533,3 +533,18 @@ body {
   50% { transform: translate(calc(var(--dx, 100px) * 0.35), calc(var(--dy, 40px) * -0.2)); }
   75% { transform: translate(calc(var(--dx, 100px) * -0.6), calc(var(--dy, 40px) * 0.6)); }
 }
+
+/* DEVSA FM's radio notes (components/fm/pixel-radio.tsx): each rises from the antenna, drifting sideways, in
+   pixel steps rather than smoothly, as the sprite's do, and fades out near the top. */
+@keyframes fm-note {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  75% { opacity: 0.9; }
+  100% { transform: translate(var(--fm-dx, 0%), -720%); opacity: 0; }
+}
+.fm-note {
+  animation-name: fm-note;
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(26, end);
+  animation-fill-mode: both;
+}

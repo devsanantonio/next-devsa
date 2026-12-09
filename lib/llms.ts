@@ -57,7 +57,7 @@ San Antonio is one of the largest cities in the country, and it has never lacked
 - **Partner pop-ups**: SheBuilds with Lovable, and Zero to Agent with Vercel.
 - **Give a talk** (${SITE}/give-a-talk): every San Antonio community group currently looking for speakers, and any DEVSA conference whose call for speakers is open. Each group's form is on its own page (${SITE}/buildingtogether/<group>#speak). A speaker who doesn't know which group fits can send the talk to DEVSA's open pool on the same page, and with their consent DEVSA shares it with the organizers of the groups it suits. First-time speakers are welcome.
 - **DEVSA TV** (${SITE}/tv): DEVSA programming airs on TVSA, San Antonio's public access channel, every Wednesday at 11:30 AM and Thursday at 7:30 PM (Central time); episode 1 premiered on TVSA on December 3, 2026. Each episode is a community event, made for TV: a community spotlight and a featured tech talk. The first two episodes were recorded at the TVSA studios in November 2026: episode 1 (December) spotlights RowdyHacks with a talk by Patrick Robinson on software factories; episode 2 (January 2027) spotlights DreamWeek San Antonio with a talk by Daniel Ward on making AI adoption stick. Watch on Spectrum 20, Grande 19 or AT&T 99 (TVSA Public has no online stream); every episode is also on demand on DEVSA's YouTube (https://www.youtube.com/@devsatx); episode 1 premieres there on December 4, 2026 (https://www.youtube.com/watch?v=wIlKIybbDVQ).
-- **DEVSA FM** (${SITE}/fm): DEVSA's lofi livestream on YouTube (https://www.youtube.com/@devsatx): downtown San Antonio at night drawn in ASCII characters (the River Walk, Market Square, San Fernando Cathedral and more), with Tejano lofi by Patrick Robinson from the DEVSA community. The page explains it and shows the opening scene. It's open source (https://github.com/devsanantonio/devsa-fm, MIT): every scene is one HTML file, and anyone can propose one by pull request; maintainers choose what joins the stream.
+- **DEVSA FM** (${SITE}/fm): DEVSA's Tejano lofi editions on YouTube (https://www.youtube.com/@devsatx), each about two and a half hours, premiered live once and then on YouTube to play anytime: downtown San Antonio drawn in ASCII characters (the River Walk, Market Square, San Fernando Cathedral and more), with Tejano lofi by Patrick Robinson from the DEVSA community. The page lists every edition and shows the opening scene. It's open source (https://github.com/devsanantonio/devsa-fm, MIT): every scene is one HTML file, and anyone can propose one by pull request; maintainers choose what goes into the next edition.
 
 The community groups run themselves. DEVSA does not own them; it gives them the calendar, the directory, the channel and the room.`)
 
@@ -134,7 +134,7 @@ ${partners.map((p) => `- [${p.name}](${SITE}/buildingtogether/${p.id})${p.websit
 - [Privacy](${SITE}/privacy)
 - [Give a talk: groups looking for speakers](${SITE}/give-a-talk)
 - [DEVSA TV: on TVSA, San Antonio's public access channel, every Wednesday and Thursday](${SITE}/tv)
-- [DEVSA FM: a night in San Antonio, in ASCII; DEVSA's lofi livestream, open source](${SITE}/fm)
+- [DEVSA FM: a night in San Antonio, in ASCII; DEVSA's Tejano lofi editions, open source](${SITE}/fm)
 - [Branding kit: logos, colors and conference wordmarks](${SITE}/branding)
 - Conferences: [The Model](${SITE}/events/the-model), [Access Granted](${SITE}/events/access-granted), [PySanAntonio](${SITE}/events/pysanantonio), [More Human Than Human](${SITE}/events/morehumanthanhuman)
 
