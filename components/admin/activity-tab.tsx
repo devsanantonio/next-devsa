@@ -29,7 +29,7 @@ interface ActivityRow {
   at: string | null
   actor: string
   action: "created" | "updated" | "deleted" | "restored" | "sent" | "approved" | "declined" | "removed"
-  kind: "event" | "community" | "partner" | "admin" | "rsvp" | "newsletter" | "access" | "speaker" | "inquiry"
+  kind: "event" | "community" | "partner" | "sponsor" | "admin" | "rsvp" | "newsletter" | "access" | "speaker" | "inquiry"
   targetId: string
   label: string
   changes: Record<string, [string, string]> | null
@@ -43,6 +43,7 @@ const KIND_LABEL: Record<ActivityRow["kind"], string> = {
   event: "Event",
   community: "Group",
   partner: "Partner",
+  sponsor: "Sponsor",
   admin: "Access",
   rsvp: "RSVP",
   newsletter: "Newsletter",
@@ -129,6 +130,7 @@ export function ActivityTab({
     ["event", "Events"],
     ["community", "Groups"],
     ["partner", "Partners"],
+    ["sponsor", "Sponsors"],
     ["admin", "Access"],
     ["rsvp", "RSVPs"],
     ["newsletter", "Newsletter"],

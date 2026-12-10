@@ -143,6 +143,9 @@ export const COLLECTIONS = {
   EVENTS: 'events',
   COMMUNITIES: 'communities',
   PARTNERS: 'partners',
+  // Paid sponsors (lib/sponsor-levels.ts). Separate from partners, who give in kind. Admin-managed from the
+  // Sponsors tab; every sponsor credit on the site reads it through lib/public-data.ts.
+  SPONSORS: 'sponsors',
   EVENT_RSVPS: 'event_rsvps',
   AI_CONFERENCE_SPEAKERS: 'ai_conference_speakers',
   AI_CONFERENCE_SESSIONS: 'ai_conference_sessions',

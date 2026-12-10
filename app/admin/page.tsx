@@ -41,6 +41,7 @@ import {
   Home,
   Download,
   Handshake,
+  HandCoins,
   Search,
   ChevronLeft,
   ChevronRight,
@@ -84,6 +85,7 @@ import { AdminOverview, type OverviewTab } from "@/components/admin/admin-overvi
 import { ActivityTab } from "@/components/admin/activity-tab"
 import { RsvpsTab } from "@/components/admin/rsvps-tab"
 import { AdminsTab } from "@/components/admin/admins-tab"
+import { SponsorsTab, type SponsorRow } from "@/components/admin/sponsors-tab"
 import { SpeakerCallPanel } from "@/components/admin/speaker-call-panel"
 import { SpeakerCallDrawer } from "@/components/admin/speaker-call-drawer"
 import { isPoolTalk } from "@/lib/speaker-calls"
@@ -301,7 +303,7 @@ import { eventDescriptionToPlainText } from "@/lib/event-markdown"
 import { isAdminRole } from "@/lib/admin-roles"
 import { csvCell, csvFilename } from "@/lib/csv"
 
-type Tab = "overview" | "activity" | "newsletter" | "speakers" | "volunteers" | "access" | "admins" | "events" | "communities" | "partners" | "rsvps" | "demoday" | "getinvolved"
+type Tab = "overview" | "activity" | "newsletter" | "speakers" | "volunteers" | "access" | "admins" | "events" | "communities" | "partners" | "sponsors" | "rsvps" | "demoday" | "getinvolved"
 
 /**
  * A Demo Day partner or sponsor inquiry, as /api/admin/demo-day-inquiries
@@ -611,6 +613,8 @@ export default function AdminPage() {
   })
   const [isCreatingCommunity, setIsCreatingCommunity] = useState(false)
 
+  // Sponsors: paid, admin-managed, their own tab (components/admin/sponsors-tab.tsx)
+  const [sponsors, setSponsors] = useState<SponsorRow[]>([])
   // Partners
   const [partners, setPartners] = useState<Partner[]>([])
   const [showCreatePartner, setShowCreatePartner] = useState(false)
@@ -699,7 +703,7 @@ export default function AdminPage() {
   // Initialize the active section from the URL (?tab=) so sections are deep-linkable
   useEffect(() => {
     const validTabs: Tab[] = [
-      "overview", "activity", "newsletter", "speakers", "volunteers", "access", "admins", "events", "communities", "partners", "rsvps", "demoday", "getinvolved",
+      "overview", "activity", "newsletter", "speakers", "volunteers", "access", "admins", "events", "communities", "partners", "sponsors", "rsvps", "demoday", "getinvolved",
     ]
     const t = new URLSearchParams(window.location.search).get("tab") as Tab | null
     if (t && validTabs.includes(t)) setActiveTab(t)
@@ -1051,11 +1055,13 @@ export default function AdminPage() {
     // In a group view, everything below is that group's organizer view, whatever the account is.
     const viewing = viewRef.current
     try {
-      const [adminDataRes, eventsRes, communitiesRes, partnersRes] = await Promise.all([
+      const [adminDataRes, eventsRes, communitiesRes, partnersRes, sponsorsRes] = await Promise.all([
         adminFetch(viewing ? `/api/admin/data?view=${encodeURIComponent(viewing)}` : "/api/admin/data"),
         adminFetch('/api/events?includeAll=true'),
         adminFetch('/api/communities'),
-        adminFetch('/api/partners')
+        adminFetch('/api/partners'),
+        // Sponsors are admins-only: an organizer, or an admin viewing as a group, never loads them.
+        !viewing && hasAdminAccess(role ?? adminRole) ? adminFetch('/api/sponsors') : null,
       ])
 
       const adminData = await adminDataRes.json()
@@ -1089,6 +1095,8 @@ export default function AdminPage() {
       if (partnersRes.ok) {
         setPartners(partnersData.partners || [])
       }
+
+      setSponsors(sponsorsRes?.ok ? (await sponsorsRes.json()).sponsors || [] : [])
 
       if (eventsRes.ok) {
         // Organizers can only see events for their community
@@ -2449,7 +2457,11 @@ export default function AdminPage() {
     { label: "Calendar", items: [eventsNav, rsvpsNav] },
     {
       label: "Directory",
-      items: [myCommunityNav, { id: "partners", label: "Partners", icon: Handshake, count: partners.length }],
+      items: [
+        myCommunityNav,
+        { id: "partners", label: "Partners", icon: Handshake, count: partners.length },
+        { id: "sponsors", label: "Sponsors", icon: HandCoins, count: sponsors.filter((s) => s.active).length },
+      ],
     },
     {
       label: "Inbox",
@@ -2481,6 +2493,7 @@ export default function AdminPage() {
     rsvps: "RSVPs",
     communities: adminRole === "organizer" ? "My Community" : "Communities",
     partners: "Partners",
+    sponsors: "Sponsors",
     newsletter: "Newsletter",
     speakers: "Speakers",
     volunteers: "Volunteers",
@@ -5701,6 +5714,28 @@ export default function AdminPage() {
                     </form>
               </SlideDrawer>
             </div>
+          )}
+
+          {/* A shared ?tab=sponsors link opened by someone who isn't an admin: say so, rather than a blank page. */}
+          {activeTab === "sponsors" && adminRole && !hasAdminAccess(adminRole) && (
+            <EmptyState>
+              Sponsors are managed by DEVSA&apos;s admins.{" "}
+              <button onClick={() => setActiveTab("overview")} className="font-medium text-white underline underline-offset-2">
+                Go to the Overview
+              </button>
+            </EmptyState>
+          )}
+
+          {/* Sponsors Tab - Admin Only */}
+          {activeTab === "sponsors" && hasAdminAccess(adminRole) && (
+            <SponsorsTab
+              sponsors={sponsors}
+              events={calendar.map((e) => ({ id: e.id, title: e.title, date: e.date }))}
+              adminFetch={adminFetch}
+              onChanged={() => fetchData(adminEmail, adminRole ?? undefined, adminCommunityId ?? undefined)}
+              onError={setError}
+              onSuccess={setSuccessMessage}
+            />
           )}
 
           {/* Partners Tab - Admin Only */}

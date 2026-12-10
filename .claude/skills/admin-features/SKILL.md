@@ -19,7 +19,7 @@ Detailed request/response shapes are in [reference.md](reference.md). The concep
 
 ## Tabs
 
-Eleven, not the five an earlier version of this skill listed. `Tab` is a union near the top of the file and `tabTitles` maps each to its display name.
+Twelve (Sponsors joined 2026-12-09), not the five an earlier version of this skill listed. `Tab` is a union near the top of the file and `tabTitles` maps each to its display name.
 
 | Tab | Title | Gated |
 |---|---|---|
@@ -27,6 +27,7 @@ Eleven, not the five an earlier version of this skill listed. `Tab` is a union n
 | `rsvps` | RSVPs | all roles (organizers see only their community) |
 | `communities` | Communities, or **My Community** for organizers | all roles |
 | `partners` | Partners | `hasAdminAccess` |
+| `sponsors` | Sponsors (paid; `components/admin/sponsors-tab.tsx`) | `hasAdminAccess` |
 | `newsletter` | Newsletter | `hasAdminAccess` |
 | `speakers` | Speakers | all roles, scoped |
 | `volunteers` | Volunteers | all roles, scoped |
@@ -68,7 +69,7 @@ If you add a tab, prefer extending `/api/admin/data` over a new route, unless th
 
 ## Firestore collections
 
-Names live in `COLLECTIONS` in `lib/firebase-admin.ts` — import from there, never write string literals. The dashboard touches: `events`, `communities`, `partners`, `event_rsvps`, `newsletter_subscriptions`, `speaker_submissions`, `volunteer_signups`, `access_requests`, `approved_admins`, `demo_day_inquiries`, `get_involved_inquiries`.
+Names live in `COLLECTIONS` in `lib/firebase-admin.ts` — import from there, never write string literals. The dashboard touches: `events`, `communities`, `partners`, `sponsors`, `event_rsvps`, `newsletter_subscriptions`, `speaker_submissions`, `volunteer_signups`, `access_requests`, `approved_admins`, `demo_day_inquiries`, `get_involved_inquiries`.
 
 `getDb()` opens the **named** database `'devsa'`, not `(default)`. Any script you write against this data must pass `'devsa'` explicitly or it reads a different, near-empty database in the same project and reports zeros for everything.
 

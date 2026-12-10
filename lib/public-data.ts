@@ -2,7 +2,7 @@ import { unstable_cache, revalidateTag } from "next/cache"
 import { getDb, COLLECTIONS } from "@/lib/firebase-admin"
 
 /**
- * The public site's reads of events, communities and partners, cached across requests and cleared on every
+ * The public site's reads of events, communities, partners and sponsors, cached across requests and cleared on every
  * admin write.
  *
  * Why this exists: every public surface used to read whole collections on every request, which is how CLAUDE.md's
@@ -30,7 +30,7 @@ export interface StoredDoc {
   data: Record<string, unknown>
 }
 
-const TAGS = { event: "public-events", community: "public-communities", partner: "public-partners" } as const
+const TAGS = { event: "public-events", community: "public-communities", partner: "public-partners", sponsor: "public-sponsors" } as const
 export type PublicKind = keyof typeof TAGS
 
 const BACKSTOP_SECONDS = 3600
@@ -70,7 +70,14 @@ export const partnerDocs = unstable_cache(
   { tags: [TAGS.partner], revalidate: BACKSTOP_SECONDS },
 )
 
-/** Call after a write to events, communities or partners. Never throws: a failed refresh must not fail the save. */
+/** Every paid sponsor, active or not: the founding list keeps founders after they stop paying (lib/sponsor-levels.ts). */
+export const sponsorDocs = unstable_cache(
+  async () => toStored(await getDb().collection(COLLECTIONS.SPONSORS).get()),
+  ["public-sponsors-v1"],
+  { tags: [TAGS.sponsor], revalidate: BACKSTOP_SECONDS },
+)
+
+/** Call after a write to events, communities, partners or sponsors. Never throws: a failed refresh must not fail the save. */
 export function refreshPublic(...kinds: PublicKind[]): void {
   for (const kind of kinds) {
     try {

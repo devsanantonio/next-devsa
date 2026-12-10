@@ -44,6 +44,8 @@ export async function POST(request: NextRequest) {
     // `communities/`, so a partner logo would have been filed under a community
     // id it has nothing to do with.
     const partnerId = formData.get('partnerId') as string | null;
+    // Sponsor logos the same way, under sponsors/. Admin only, like partners.
+    const sponsorId = formData.get('sponsorId') as string | null;
 
     if (!file || !adminEmail) {
       return NextResponse.json(
@@ -75,14 +77,14 @@ export async function POST(request: NextRequest) {
     const adminData = adminQuery.docs[0].data() as ApprovedAdmin;
     const isAdmin = isAdminRole(adminData.role);
 
-    if (partnerId !== null) {
+    if (partnerId !== null || sponsorId !== null) {
       // Partners are admin-managed — there is no organizer scoped to one, so
       // the organizer branch below must not be reachable for them. An organizer
       // passing a partnerId would otherwise fall through to the community check
       // and pass it whenever their own communityId happened to be empty.
       if (!isAdmin) {
         return NextResponse.json(
-          { error: 'Unauthorized - only admins can upload partner logos' },
+          { error: 'Unauthorized - only admins can upload partner and sponsor logos' },
           { status: 403 }
         );
       }
@@ -119,9 +121,11 @@ export async function POST(request: NextRequest) {
     // Generate a unique filename
     const extension = file.name.split('.').pop() || 'png';
     const filename =
-      partnerId !== null
-        ? `partners/${partnerId || 'new'}-${Date.now()}.${extension}`
-        : `communities/${communityId || 'new'}-${Date.now()}.${extension}`;
+      sponsorId !== null
+        ? `sponsors/${sponsorId || 'new'}-${Date.now()}.${extension}`
+        : partnerId !== null
+          ? `partners/${partnerId || 'new'}-${Date.now()}.${extension}`
+          : `communities/${communityId || 'new'}-${Date.now()}.${extension}`;
 
     // Upload to Vercel Blob
     const blob = await put(filename, file, {

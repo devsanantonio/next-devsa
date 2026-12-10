@@ -17,7 +17,7 @@
 import { getDb, COLLECTIONS } from '@/lib/firebase-admin';
 import { refreshPublic, isPublicKind } from '@/lib/public-data';
 
-export type ActivityKind = 'event' | 'community' | 'partner' | 'admin' | 'rsvp' | 'newsletter' | 'access' | 'speaker' | 'inquiry';
+export type ActivityKind = 'event' | 'community' | 'partner' | 'sponsor' | 'admin' | 'rsvp' | 'newsletter' | 'access' | 'speaker' | 'inquiry';
 export type ActivityAction = 'created' | 'updated' | 'deleted' | 'restored' | 'sent' | 'approved' | 'declined' | 'removed';
 
 /** Which collection a restorable kind lives in. */
@@ -25,6 +25,7 @@ export const RESTORABLE: Partial<Record<ActivityKind, string>> = {
   event: COLLECTIONS.EVENTS,
   community: COLLECTIONS.COMMUNITIES,
   partner: COLLECTIONS.PARTNERS,
+  sponsor: COLLECTIONS.SPONSORS,
   rsvp: COLLECTIONS.EVENT_RSVPS,
 };
 
@@ -65,7 +66,7 @@ export function diffFields(before: Record<string, unknown> | undefined, update: 
 }
 
 export async function logActivity(entry: Omit<ActivityEntry, 'at'>): Promise<void> {
-  // The public site caches events, communities and partners until a write clears them (lib/public-data.ts).
+  // The public site caches events, communities, partners and sponsors until a write clears them (lib/public-data.ts).
   // Every route that changes one logs here, so this is the one place that has to remember.
   if (isPublicKind(entry.kind)) refreshPublic(entry.kind);
   try {
