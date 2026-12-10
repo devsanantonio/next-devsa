@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: The site's type scale, spacing, color-contrast floors and the two eyebrow idioms. Load before adding or restyling a marketing section, or when a section looks out of step with the ones around it.
+description: The site's heading style (Semibold with a Geist Serif clause, no eyebrows on marketing pages), spacing, cards and color-contrast floors. Load before adding or restyling a marketing section, or when a section looks out of step with the ones around it.
 ---
 
 # Design system
@@ -14,19 +14,21 @@ it was built out of `/events` and inherited that page's idiom.
 Measured on the homepage before this was written: **six different eyebrow
 definitions** and **five different h2 definitions**, on one page.
 
-## Two eyebrow idioms, and they are not interchangeable
+## Marketing pages have no eyebrow; event and brand pages keep the mono one
 
-**Marketing pages** — homepage, `/buildingtogether`. Sans, and bigger than you
-think:
+**Marketing pages** — the homepage, About, Building Together, the `/events`
+calendar page, `/fm`, `/sponsor` — open a section with its heading alone. No
+uppercase label above it, and no tab-colour bar above that. Vercel-style
+restraint (November 2026): the heading carries the section, and the photo or the
+data does the rest. The marketing sans eyebrow this file used to prescribe
+(`text-sm md:text-base font-medium uppercase tracking-[0.2em]`) is retired; a
+section built from an older page will bring it back with it, so take it out.
 
-```
-text-sm md:text-base font-medium uppercase tracking-[0.2em]
-```
+Small uppercase *data* labels are a different thing and stay: a table's row
+heads, "How we counted: …", a figure's caption. They label a number, not a
+section.
 
-Used by EcosystemShowcase, AudienceLanes, HeroCommunities, DevsaConferences,
-HowWeHelp.
-
-**Event and brand pages** — `/events`, the four conference routes. Mono, small,
+**Event and brand pages** — the four conference routes — keep their mono label,
 because mono *is* the brand grammar there (Access Granted's terminal prompts,
 The Model's labels):
 
@@ -34,45 +36,46 @@ The Model's labels):
 font-mono text-[11px] uppercase tracking-widest
 ```
 
-Do not bring the mono form onto a marketing page. It reads as a different, and
-smaller, system.
+Do not bring the mono form onto a marketing page.
 
 ## The h2 ramp
 
-Marketing sections run the full four steps. Dropping `xl:text-7xl` makes a
-heading render one size below its neighbours above 1280px, which is subtle
-enough to ship and obvious once seen:
-
-```
-text-balance font-sans leading-[0.95] font-black tracking-[-0.02em]
-text-4xl md:text-5xl lg:text-6xl xl:text-7xl
-```
-
-The muted clause inside a heading is `font-light italic` at `text-white/50` on
-dark (`text-gray-400`-ish on light). It is a span inside the h2, never a
-separate element.
-
-**On the homepage, About, Building Together and /tv (November 2026) headings
-are Semibold, not Black.** On the homepage the muted word is also Geist Serif,
-upright (the other three still use the light italic sans; moving them is open):
+Every marketing heading, December 2026 (homepage, About, Building Together,
+Events, `/tv`, `/fm`, `/sponsor`): **Semibold, tight, and a Geist Serif clause.**
 
 ```
 text-balance font-sans leading-[0.95] font-semibold tracking-[-0.03em]
 text-4xl md:text-5xl lg:text-6xl xl:text-7xl
-… <span className="font-serif font-normal text-gray-500">Serve</span> …
 ```
 
-Black was there because all the contrast in a heading came from weight (900
-beside light italic). With the serif accent the contrast comes from the change
-of face, and 900 beside it read as two loud things at once. Keep `font-black`
-only for marks and numbers that are not sentences: the hero's "builds" tiles,
-the About timeline dates and figures, rank numbers, the TV channel numbers.
-The conference pages keep their own headings; they follow their brands.
+```tsx
+Make the Rooms <span className="font-serif font-normal text-white/70">Easier to Run</span>.
+Where to Be <span className="font-serif font-normal text-gray-500">Next</span>.
+```
+
+- Title Case, and the closing period sits **outside** the span, in the sans.
+- The clause is `text-white/50`–`/70` on dark, `text-gray-500`–`600` on light.
+  Never `italic` and never a bold weight on the serif: it has one weight and no
+  italic, so the browser fakes both (see Typefaces).
+- It is a span inside the h2, never a separate element.
+- Run the full four steps. Dropping `xl:text-7xl` renders a heading one size
+  below its neighbours above 1280px, which is subtle enough to ship and obvious
+  once seen. (A page's hero h1 may stop at `lg:text-6xl`.)
+
+What this replaced: `font-black tracking-[-0.02em]` with the clause in
+`font-light italic` sans. Black was there because all the contrast came from
+weight (900 beside light italic). With the serif clause the contrast comes from
+the change of face, and 900 beside it reads as two loud things at once. `/fm`
+and `/sponsor` were still on the old pair until December 2026, because this file
+still described it; that is how the drift happens. Keep `font-black` only for
+marks and numbers that are not sentences: the hero's "builds" tiles, the About
+timeline figures, rank numbers, the TV channel numbers, a packet's prices. The
+conference pages keep their own headings; they follow their brands.
 
 ## Section padding
 
 `py-16 md:py-24` is the marketing default (AboutDevsa adds `lg:py-28`; it is the
-page's opening statement and earns it). Eyebrow to h2 is `mt-5`.
+page's opening statement and earns it). On a conference page, its mono label to the h2 is `mt-5`.
 
 ## Cards
 

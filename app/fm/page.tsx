@@ -159,9 +159,9 @@ export default function FmPage() {
       />
       <main className="min-h-screen bg-[#0a0a0a] text-white">
         <FmHero edition={now} scene={scene}>
-          <h1 className="text-balance font-sans text-4xl font-black leading-[0.95] tracking-[-0.02em] text-white md:text-5xl lg:text-6xl xl:text-7xl">
-            Lofi beats,{" "}
-            <span className="font-light italic text-white/60">ASCII streets.</span>
+          <h1 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-5xl lg:text-6xl xl:text-7xl">
+            Lofi Beats,{" "}
+            <span className="font-serif font-normal text-white/70">ASCII Streets</span>.
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-white/75">
             DEVSA FM is music for San Antonio&apos;s learners and builders, set to downtown drawn entirely in text
@@ -176,9 +176,9 @@ export default function FmPage() {
             and the hero's white YouTube button. It was a heading over two cards. */}
         <section id="editions" className="scroll-mt-24 border-t border-neutral-900 py-16 md:py-24" data-bg-type="dark">
           <div className="page-shell">
-            <h2 className="text-balance font-sans text-4xl font-black leading-[0.95] tracking-[-0.02em] text-white md:text-5xl lg:text-6xl">
-              Pick an edition,{" "}
-              <span className="font-light italic text-white/60">press play.</span>
+            <h2 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-5xl lg:text-6xl xl:text-7xl">
+              Pick an Edition,{" "}
+              <span className="font-serif font-normal text-white/70">Press Play</span>.
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
               Each one premiered live once and stays up on YouTube: two and a half hours, every scene set to its own song.
@@ -211,7 +211,7 @@ export default function FmPage() {
                     <p className="font-mono text-[11px] uppercase tracking-widest text-white/60">
                       Premiered {fmPremiereDate(e)} · {fmLength(e)}
                     </p>
-                    <h3 className="mt-3 text-balance text-3xl font-black tracking-[-0.02em] text-white md:text-4xl">{e.name}</h3>
+                    <h3 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] text-white md:text-4xl">{e.name}</h3>
                     <ol className="mt-6 grid grid-cols-1 gap-x-6 gap-y-2 text-[15px] text-white/75 sm:grid-cols-2">
                       {e.places.map((place, n) => (
                         <li key={place} className="flex gap-3">
@@ -255,9 +255,9 @@ export default function FmPage() {
               <div aria-hidden className="mb-8 w-16">
                 <PixelRadio />
               </div>
-              <h2 className="text-balance font-sans text-4xl font-black leading-[0.95] tracking-[-0.02em] text-white md:text-5xl lg:text-6xl">
-                Your street,{" "}
-                <span className="font-light italic text-white/60">next edition.</span>
+              <h2 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-5xl lg:text-6xl xl:text-7xl">
+                Your Street,{" "}
+                <span className="font-serif font-normal text-white/70">Next Edition</span>.
               </h2>
               <p className="mt-6 text-lg leading-relaxed text-white/75">
                 DEVSA FM is open source, and every scene is one HTML file. Draw a place you know, open a pull request, and it
