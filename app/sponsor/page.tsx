@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { listCommunities, listCommunityProfiles } from "@/lib/communities"
-import { calendarRecord } from "@/lib/calendar-record"
+import { calendarRecord, ownEventCount } from "@/lib/calendar-record"
 import { topicFilters } from "@/lib/community-topics"
 import { SponsorPage } from "@/components/sponsor/sponsor-page"
 import { discordMembers } from "@/lib/discord-members"
@@ -13,30 +13,37 @@ import { discordMembers } from "@/lib/discord-members"
  * noindex. It is not in robots.txt's disallow list on purpose, because a crawler that cannot fetch the page
  * cannot see its noindex either.
  *
- * Its figures read the live directory and calendar where the site has them (the group count, the network,
+ * Its figures read the live directory and calendar where the site has them (the group count,
  * the stack, events since 2024), so the page does not go stale the way the PDF did; the rest are dated in
  * place. The printable PDF is rendered from design/sponsor-packet/packet.html.
  */
 
 export const metadata: Metadata = {
-  title: "Sponsor the Bridge · DEVSA 2027",
-  description: "DEVSA's 2027 sponsorship: four conferences, one a quarter, and the bridge to San Antonio's learners and builders.",
+  title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
+  description: "DEVSA's 2027 sponsorship: four conferences, one a quarter, and San Antonio's learners and builders, by stack.",
   robots: { index: false, follow: false, nocache: true },
   openGraph: {
-    title: "Sponsor the Bridge · DEVSA 2027",
-    description: "Four conferences, one a quarter, and the bridge to San Antonio's learners and builders.",
-    images: [{ url: "/api/og/home", width: 1200, height: 630 }],
+    title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
+    description: "Four conferences a year, every one at capacity, and one channel for the city's tech groups. DEVSA's 2027 sponsorship.",
+    images: [{ url: "/api/og/sponsor", width: 1200, height: 630 }],
+  },
+  // the root layout's twitter card points at the homepage's image, so without this X and some Slack previews kept it
+  twitter: {
+    card: "summary_large_image",
+    title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
+    description: "Four conferences a year, every one at capacity, and one channel for the city's tech groups. DEVSA's 2027 sponsorship.",
+    images: ["/api/og/sponsor"],
   },
 }
 
 export default async function Page() {
-  const [communities, profiles, record, discord] = await Promise.all([
+  const [communities, profiles, record, own, discord] = await Promise.all([
     listCommunities(),
     listCommunityProfiles(),
     calendarRecord(),
+    ownEventCount(),
     discordMembers(896),
   ])
-  const network = communities.filter((c) => c.logo).map((c) => ({ id: c.id, name: c.name, logo: c.logo! }))
   const stack = topicFilters(profiles).map((t) => ({
     label: t.name,
     groups: t.ids.map((id) => profiles.find((p) => p.id === id)?.name.trim() ?? "").filter(Boolean),
@@ -44,10 +51,10 @@ export default async function Page() {
   return (
     <SponsorPage
       groupCount={communities.length}
-      network={network}
       stack={stack}
       since2024={record?.since2024 ?? "600+"}
       thisYear={record?.thisYear ?? null}
+      ownEvents={own ?? 40}
       discord={discord}
     />
   )

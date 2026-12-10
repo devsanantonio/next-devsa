@@ -16,6 +16,30 @@ import { isListed } from '@/lib/event-visibility';
  */
 const LUMA_EVENTS = 214 + 204 + 8;
 
+/**
+ * DEVSA's own events (the ones it organized, not listed), for the sponsor packet.
+ *
+ * The packet's Nov 10 figure was 39. Firestore held 11 of them then (marked "Official DEVSA event", all from
+ * SA Startup + Tech Week on), so 28 ran on Luma before devsa.community and are fixed. Everything since is
+ * read live, so the count moves when the admin adds one. No official event on Firestore predates
+ * September 2026, so none of the Luma 28 is counted twice.
+ */
+const LUMA_OWN_EVENTS = 28;
+
+export async function ownEventCount(): Promise<number | null> {
+  try {
+    const snap = await getDb()
+      .collection(COLLECTIONS.EVENTS)
+      .where('isOfficial', '==', true)
+      .select('unlisted', 'status')
+      .get();
+    return LUMA_OWN_EVENTS + snap.docs.map((d) => d.data()).filter((e) => isListed(e) && e.status === 'published').length;
+  } catch (err) {
+    console.error('own event count:', err);
+    return null;
+  }
+}
+
 export async function calendarRecord(now = new Date()): Promise<{ thisYear: number; since2024: string } | null> {
   const year = now.getFullYear();
   try {
