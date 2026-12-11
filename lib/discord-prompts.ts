@@ -618,12 +618,30 @@ export const ADVENT: readonly AdventDay[] = [
   { date: '12-14', emoji: '✨', topic: 'Your agent: the soundtrack', prompt: { kind: 'question', text: "Give your AI agent a soundtrack: its theme song, made with any AI audio model or platform, from ElevenLabs to Suno. Share the track, your prompt and what you used. Tracks may play on future DEVSA FM streams. <https://devsa.community/fm>" } },
   { date: '12-15', emoji: '❄️', topic: 'AI Jeopardy', prompt: { kind: 'question', text: "AI Jeopardy, for $400.\n> Instead of writing every line, a team builds this: a repeatable setup where agents write, test and ship the code, and people design the system and review what comes out.\nAnswer in the form of a question, then reveal ours: ||**What is a software factory?** The work moves from typing code to building the line that makes it: the specs, the agents, the tests and the checks at every step.||" } },
   { date: '12-16', emoji: '✨', topic: 'The Model', prompt: { kind: 'question', text: 'For the creatives: what’s something you made with AI that you couldn’t have made alone, and which part did you insist on doing yourself?' } },
-  { date: '12-17', emoji: '⭐', topic: 'Full-stack AI', prompt: { kind: 'question', text: 'You’re building a full-stack AI app from scratch over the break. What’s your stack, front to back, including where the model runs and where its data lives?' } },
+  // Was "your stack, front to back, including where the model runs and where its data lives": it assumed everyone
+  // builds full-stack AI apps. The 12-10 harness question got no replies for the same reason (Jesse, 2026-12-10), so
+  // this asks for the idea first and the stack as a bonus.
+  { date: '12-17', emoji: '⭐', topic: 'Your AI app', prompt: { kind: 'question', text: 'If you built one small AI app over the break, what would it do? One sentence is plenty. Bonus: what would you build it with?' } },
   { date: '12-18', emoji: '🎁', topic: 'Build-and-tell', prompt: { kind: 'build', text: 'Last build-and-tell before Christmas: show us the project you’re wrapping up for the year.' } },
   { date: '12-19', emoji: '⛄', topic: 'Your agent: the game', prompt: { kind: 'question', text: "Put your AI agent in a game: what would it do, and what would the player do? Tell us in one sentence and what you’d build it with. Built a prototype? Share it." } },
   { date: '12-20', emoji: '✨', topic: 'DEVSA TV', prompt: { kind: 'question', text: 'DEVSA TV puts San Antonio’s builders on TVSA, the city’s public access channel. If you could spotlight one local builder, group or project on air, who or what would it be? <https://devsa.community/tv>' } },
   { date: '12-21', emoji: '⛄', topic: 'Check-in', prompt: { kind: 'question', text: "On December 1 you told us what you wanted to build or learn before the year ends. How’s it going? Half-finished counts." } },
-  { date: '12-22', emoji: '✨', topic: 'More Human Than Human', prompt: { kind: 'question', text: 'For the AI engineers: if agents wrote, tested and shipped most of your code, where would you put the one human checkpoint, and why there?' } },
+  // Was "if agents wrote, tested and shipped most of your code, where would you put the one human checkpoint": the
+  // same abstract, agents-in-production framing as 12-10's harness question, which got no replies. A poll anyone who
+  // has used an AI for code can answer, with the checkpoint question kept in the note for those who build agents.
+  {
+    date: '12-22',
+    emoji: '✨',
+    topic: 'More Human Than Human',
+    prompt: {
+      kind: 'poll',
+      note: 'Pick the one you always do. Building agents? Tell us where you’d put the one human checkpoint.',
+      poll: {
+        question: 'When an AI writes code for you, what do you check before you trust it?',
+        answers: ['I run the tests', 'I read every line', 'I try it myself', 'I ask another model to review it', 'I ship it and hope 😅', 'I don’t use AI for code yet'],
+      },
+    },
+  },
   { date: '12-23', emoji: '🌟', topic: 'Last question', prompt: { kind: 'question', text: "Last question before Christmas: who in San Antonio helped you learn or build something this year? Give them a shoutout, and tag them if they’re here." } },
 ];
 
