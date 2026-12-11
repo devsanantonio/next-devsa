@@ -304,7 +304,14 @@ export default async function DreamTechPage() {
       <section id="talk" className="scroll-mt-16 bg-[#14141e] px-(--gutter) py-20 md:py-28">
         <span id="host" className="block scroll-mt-16" aria-hidden />
         <h2 className={h2}>Take part.</h2>
-        {open && <p className="mt-5 text-lg font-semibold text-white">The call closes {DREAMTECH_CLOSES_LABEL}. You&apos;ll hear back by email either way.</p>}
+        {/* DEVSA's own call, a feeler to its audience for its six days, not DreamWeek San Antonio's or DreamTech's
+            submission process (Jesse, 2026-12-10), so it says whose it is. */}
+        {open && (
+          <p className="mt-5 text-lg text-white">
+            <span className="font-semibold">DEVSA is lining up talks and hosts for its DreamTech days.</span> The call closes{" "}
+            {DREAMTECH_CLOSES_LABEL}. You&apos;ll hear back by email either way.
+          </p>
+        )}
         <div className="mt-10">
           <TakePart
             talk={
@@ -314,10 +321,17 @@ export default async function DreamTechPage() {
                     Teach something, show something you built, or tell the room what you learned the hard way. Talks,
                     lightning talks, workshops and demos, for every level. First-time speakers are welcome.
                   </p>
+                  {/* An AI-engineering afternoon is being considered as a pop-up conference on one of DEVSA's days; its
+                      name isn't confirmed, so this asks for the talks without naming it (Jesse, 2026-12-10). */}
+                  <p className="mt-6 text-pretty text-lg leading-relaxed text-[#c7ccdb]">
+                    <span className="font-semibold text-white">Building with AI agents?</span> DEVSA is planning an
+                    afternoon for developers and engineers during DreamTech: how people actually build with agents, and the
+                    tools, tests and guardrails around them. Submit your talk here, and mention it in &ldquo;What it&apos;s about.&rdquo;
+                  </p>
                   {/* the panel's sticker, the hero's bands as a die-cut strip (design/stickers/dreamtech.html), under what it gets */}
                   <Image
                     src="/dreamtech/stickers/bands-talk.webp"
-                    alt="Call for speakers, DreamTech 2027"
+                    alt="Call for speakers for DEVSA’s DreamTech days"
                     width={1072}
                     height={522}
                     className="mt-10 w-64 -rotate-3 drop-shadow-[0_14px_22px_rgba(0,0,0,.4)] sm:w-72 lg:mt-12 lg:w-80"
