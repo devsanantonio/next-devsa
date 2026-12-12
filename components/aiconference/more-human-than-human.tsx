@@ -604,7 +604,7 @@ export function MoreHumanThanHuman() {
                   DEVSA AI Conference
                 </h2>
                 <p className="font-mono text-sm text-[#737373] tracking-wide leading-relaxed max-w-3xl mx-auto lg:mx-0">
-                  Join San Antonio's builders, dreamers, and technologists as we explore how AI is transforming the way we write code, test, automate, and ship. Submit your talk and share your expertise with the San Antonio tech community.
+                  Join San Antonio&rsquo;s builders, dreamers, and technologists as we explore how AI is transforming the way we write code, test, automate, and ship. Submit your talk and share your expertise with the San Antonio tech community.
                 </p>
               </div>
 
