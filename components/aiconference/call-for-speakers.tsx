@@ -4,7 +4,6 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "motion/react"
 import { Calendar, MapPin, Send, AlertCircle, Loader2 } from "lucide-react"
-import Link from "next/link"
 
 const sessionFormats = [
   { id: "talk", label: "Talk (30-45 min)", description: "Standard presentation with Q&A" },

@@ -44,9 +44,9 @@ export async function GET() {
             status: 'active',
             notes: 'Filters the feed to events whose participating community list includes any requested community ID. Accepts a single ID or a comma-separated list with match-any semantics.',
             examples: [
-              `${SITE_URL}/api/events/feed?communityId=devsa`,
-              `${SITE_URL}/api/events/feed?communityId=devsa,alamo-python`,
-              `${SITE_URL}/api/events/feed/past?communityId=devsa`,
+              `${SITE_URL}/api/events/feed?communityId=alamo-python`,
+              `${SITE_URL}/api/events/feed?communityId=datanauts,alamo-python`,
+              `${SITE_URL}/api/events/feed/past?communityId=datanauts`,
             ],
           },
         ],

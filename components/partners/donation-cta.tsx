@@ -252,14 +252,14 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
                   className={`cursor-pointer text-sm font-medium transition-colors ${
                     isCustom
                       ? "text-[#ef426f]"
-                      : "text-white/40 hover:text-white/60"
+                      : "text-white/55 hover:text-white/75"
                   }`}
                 >
                   Custom amount
                 </button>
                 {isCustom && (
                   <div className="mt-2 relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm font-medium">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50 text-sm font-medium">
                       $
                     </span>
                     <input
@@ -272,7 +272,7 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
                         setCustomAmount(e.target.value)
                         setError("")
                       }}
-                      className="w-full rounded-lg bg-white/6 border border-white/10 text-white pl-7 pr-4 py-3 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#ef426f]/50 focus:ring-1 focus:ring-[#ef426f]/30"
+                      className="w-full rounded-lg bg-white/6 border border-white/10 text-white pl-7 pr-4 py-3 text-sm placeholder:text-white/50 focus:outline-none focus:border-[#ef426f]/50 focus:ring-1 focus:ring-[#ef426f]/30"
                     />
                   </div>
                 )}
@@ -282,14 +282,14 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
               <div>
                 <label className="block text-sm font-medium text-white/50 mb-2">
                   Name{" "}
-                  <span className="text-white/30 font-normal">(optional)</span>
+                  <span className="text-white/50 font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
                   placeholder="Your name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg bg-white/6 border border-white/10 text-white px-4 py-3 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#ef426f]/50 focus:ring-1 focus:ring-[#ef426f]/30"
+                  className="w-full rounded-lg bg-white/6 border border-white/10 text-white px-4 py-3 text-sm placeholder:text-white/50 focus:outline-none focus:border-[#ef426f]/50 focus:ring-1 focus:ring-[#ef426f]/30"
                 />
               </div>
 
@@ -297,7 +297,7 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
               <div>
                 <label className="block text-sm font-medium text-white/50 mb-2">
                   Email{" "}
-                  <span className="text-white/30 font-normal">
+                  <span className="text-white/50 font-normal">
                     (for receipt)
                   </span>
                 </label>
@@ -306,7 +306,7 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg bg-white/6 border border-white/10 text-white px-4 py-3 text-sm placeholder:text-white/30 focus:outline-none focus:border-[#ef426f]/50 focus:ring-1 focus:ring-[#ef426f]/30"
+                  className="w-full rounded-lg bg-white/6 border border-white/10 text-white px-4 py-3 text-sm placeholder:text-white/50 focus:outline-none focus:border-[#ef426f]/50 focus:ring-1 focus:ring-[#ef426f]/30"
                 />
               </div>
 
@@ -329,7 +329,7 @@ export function DonationCta({ campaign }: { campaign?: CampaignKey } = {}) {
                 )}
               </button>
 
-              <p className="text-xs text-white/30 text-center leading-relaxed">
+              <p className="text-xs text-white/50 text-center leading-relaxed">
                 Secure payment via Stripe. DEVSA is a 501(c)(3), and you&apos;ll get a receipt by email for your
                 records.
               </p>

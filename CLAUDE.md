@@ -6,7 +6,7 @@ Next.js 16 App Router site for DEVSA, San Antonio's tech community hub. Firestor
 
 `pnpm build` is the real gate — there is no broad test suite (one Vitest file, `pnpm test:feed`).
 
-`pnpm lint` currently exits 1 on ~15 pre-existing errors (unescaped entities, setState-in-effect, impure calls during render). A non-zero exit does not mean you broke something — compare against the errors already on `main` before assuming your change caused one.
+`pnpm lint` currently exits 1 on ~9 pre-existing errors (unescaped entities, setState-in-effect, impure calls during render). A non-zero exit does not mean you broke something — compare against the errors already on `main` before assuming your change caused one.
 
 Deleting or renaming an API route poisons the Turbopack route-type cache: the build fails with `Cannot find module '../../../app/api/<deleted>/route.js'` from `.next/dev/types/validator.ts`. Fix with `rm -rf .next` and rebuild.
 

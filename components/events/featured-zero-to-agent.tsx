@@ -1,5 +1,6 @@
 "use client"
 import { motion } from "motion/react"
+import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 function V0Logo({ className }: { className?: string }) {
@@ -139,13 +140,13 @@ export function FeaturedZeroToAgent() {
                     <span className="font-geist-pixel-square leading-none">Register</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </a>
-                  <a
+                  <Link
                     href="/events/zero-to-agent"
                     className="group inline-flex items-center gap-2.5 border border-white/20 text-white text-sm font-medium uppercase tracking-wider px-6 py-3 transition-all hover:bg-white/5 active:scale-[0.98]"
                   >
                     <span className="font-geist-pixel-square leading-none">Resources</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </a>
+                  </Link>
                 </div>
 
                 <div className="mt-5 flex items-center gap-3">

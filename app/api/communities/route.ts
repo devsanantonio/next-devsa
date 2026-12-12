@@ -11,7 +11,7 @@ import { isAdminRole } from '@/lib/admin-roles';
 const kindOf = (kind: unknown): 'tech' | 'student' => (kind === 'student' ? 'student' : 'tech');
 
 // GET - Fetch all communities (public)
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     // The shared cache (lib/public-data.ts), cleared by every community write; timestamps are already ISO strings.
     // No Firestore orderBy — see byDisplayOrder. Ordering on a field that most

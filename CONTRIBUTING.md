@@ -2,9 +2,11 @@
 
 This is the source of [devsa.community](https://www.devsa.community). Thanks for helping. The DEVSA-wide guide is [here](https://github.com/devsanantonio/.github/blob/main/.github/CONTRIBUTING.md); this page is what's specific to this repo.
 
-## Good first issues
+## The best way to help DEVSA
 
-Issues labeled [`good first issue`](https://github.com/devsanantonio/next-devsa/labels/good%20first%20issue) are small, self-contained, and say where to look. Comment on one before you start so two people don't take the same one.
+DEVSA happens in rooms, not in this repo. If you want to help, come to an event on [the calendar](https://www.devsa.community/events), join the [Discord](https://discord.gg/cvHHzThrEw), or bring your group's events to the calendar.
+
+This repo is how the site runs. Pull requests are welcome, but we don't keep a list of tasks for outside contributors. If you've found something broken on the site, open an issue that says what you saw and where.
 
 ## Running it
 
@@ -19,7 +21,7 @@ Most features fail soft without their keys, so many changes, such as copy, layou
 ## Checking your change
 
 - **`pnpm build` is the real gate.** There's no broad test suite, so the build is what catches a broken change. Run it before opening a pull request.
-- **`pnpm lint` already fails on `main`,** on a handful of existing errors. That doesn't mean you broke something. Compare against `main`, and don't add new errors. Fixing the existing ones is a good first issue in itself.
+- **`pnpm lint` already fails on `main`,** on a handful of existing errors. That doesn't mean you broke something. Compare against `main`, and don't add new errors.
 - **Look at it.** For anything visual, check a phone width and a desktop width, and put screenshots in the pull request.
 
 ## Before you restyle anything

@@ -4,7 +4,6 @@ import { DREAMTECH_EVENT_ID, DREAMTECH_LABEL } from "@/data/dreamtech/2027"
 import type { StageTotals } from "@/lib/rsvp-stage"
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { EVENT_BRANDS, EVENT_BRAND_KEYS } from "@/lib/event-brands"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { 
   ArrowLeft, 
@@ -20,9 +19,7 @@ import {
   History,
   CheckCircle,
   XCircle,
-  Shield,
   Plus,
-  Calendar,
   CalendarDays,
   Edit,
   Trash2,
@@ -389,7 +386,6 @@ const getCommunityName = (communityId: string | undefined, communityList?: Commu
 const viewStorageKey = (email: string) => `devsa-admin-view:${email.toLowerCase()}`
 
 export default function AdminPage() {
-  const router = useRouter()
   const [adminEmail, setAdminEmail] = useState("")
   const [adminRole, setAdminRole] = useState<"admin" | "organizer" | null>(null)
   const [adminCommunityId, setAdminCommunityId] = useState<string | null>(null)
@@ -626,7 +622,6 @@ export default function AdminPage() {
   const [newPartner, setNewPartner] = useState<Partner>(emptyPartner)
   const [isUploadingNewLogo, setIsUploadingNewLogo] = useState(false)
   const [isDeletingCommunity, setIsDeletingCommunity] = useState<string | null>(null)
-  const [isDevsaAccordionOpen, setIsDevsaAccordionOpen] = useState(false)
   const [newsletterCommunityFilter, setNewsletterCommunityFilter] = useState<string>("all")
   const [newsletterSearch, setNewsletterSearch] = useState("")
   const [newsletterStatus, setNewsletterStatus] = useState<"all" | "active" | "unsubscribed">("all")

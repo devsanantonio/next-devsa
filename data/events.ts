@@ -93,14 +93,4 @@ export const moreHumanThanHumanEvent: OnDemandEvent | null = {
   url: "https://www.digitalcanvas.community/conferences/morehumanthanhuman",
 };
 
-// Helper to generate a URL-friendly slug (same logic as Convex)
-function generateSlug(title: string, date: string): string {
-  const dateSlug = new Date(date).toISOString().split("T")[0];
-  const titleSlug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-  return `${titleSlug}-${dateSlug}`;
-}
-
 export const initialCommunityEvents: CommunityEvent[] = [];
