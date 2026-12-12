@@ -266,7 +266,7 @@ export default async function DreamTechPage() {
             </p>
           </div>
           <div className="flex items-center gap-5">
-            <Image src="/dreamtech/dwsa27-official-event-badge-light.png" alt="Official DWSA2027 event" width={1200} height={673} className="h-auto w-24 flex-none" />
+            <Image src="/dreamtech/dwsa27-official-event-badge-dark.png" alt="Official DWSA2027 event" width={1200} height={673} className="h-auto w-24 flex-none" />
             <p className="max-w-sm text-base leading-relaxed text-[#c7ccdb]">
               Official events of DreamWeek San Antonio. The whole summit is on{" "}
               <a href={DWSA_SCHEDULE} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">its schedule</a>.
