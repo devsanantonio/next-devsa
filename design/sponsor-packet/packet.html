@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <!--
-  DEVSA 2027 sponsor packet: eight 1920x1080 pages, rendered to public/sponsor/devsa-sponsor-packet-2027.pdf by
-  pdf.cjs. It is /sponsor as a document, in the same order and the same words, photo-led like the page
-  (December 2026): each slide is a photograph of the rooms and one fact. No caption says who is in a photo.
-  The page reads its counts live; this file carries them as of the date in the record slide's footnote, so
-  update the figures here when you re-render. No sponsor amounts or SASTW financials appear, by design.
+  DEVSA 2027 sponsor packet: nine 1920x1080 pages, rendered to public/sponsor/devsa-sponsor-packet-2027.pdf by
+  pdf.cjs. It is /sponsor as a document, in the same order and the same words (rebuilt to match the page on Dec 14,
+  2026): the cover, the builders by topic, what was already built, Startup Week with the record, the conferences,
+  the recap video, the six levels (pages 7 and 8: the page's "Compare all six" link opens page 7) and the ask.
+  No caption says who is in a photo. The page reads its counts live; this file carries them as of the dates in the
+  Startup Week footnote, so update the figures here when you re-render. No sponsor amounts or SASTW financials.
+  On Feb 1, 2027 the closing card's commit-by line becomes "Annual levels run twelve months from the day you
+  commit.", as the page's does: change it here and re-render.
 -->
 <style>
   @font-face { font-family: G; src: url(../../lib/og-fonts/Geist-Regular.ttf); font-weight: 400 }
@@ -59,123 +62,105 @@
   .lv .p { font-size: 40px; font-weight: 900; letter-spacing: -.02em; white-space: nowrap }
   .lv .p small { font-size: 18px; font-weight: 500; color: rgba(255,255,255,.6); letter-spacing: 0 }
   .lv .inc { font-size: 18px; line-height: 1.45; color: rgba(255,255,255,.82); padding-top: 6px }
+  .tile { border-top: 1px solid rgba(255,255,255,.18); padding-top: 14px }
+  .tile .t { display: flex; justify-content: space-between; align-items: baseline; font-size: 24px; font-weight: 600 }
+  .tile .t b { font-size: 34px; font-weight: 900 }
+  .tile p.g { font-size: 17px; line-height: 1.45; color: rgba(255,255,255,.62); margin-top: 6px }
+  .card { position: relative; overflow: hidden }
+  .card > *:not(.ph) { position: relative; z-index: 1 }
+  .card .ph { position: absolute; top: 0; right: 0; width: 50%; height: 330px; background-repeat: no-repeat }
+  .card .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#171717 0%,rgba(23,23,23,0) 55%), linear-gradient(0deg,#171717 0%,rgba(23,23,23,0) 55%) }
+  .card .o { max-width: 56% }
 </style>
 </head>
 <body>
 
 <!-- 1. the cover: a full room, the headline over it -->
 <section class="slide" id="s1">
-  <div class="bg" style="background-image:url(../../public/hero/sastw-room-tables.webp);background-position:center 55%"></div>
-  <div class="scrim" style="background:linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 42%,rgba(10,10,10,.4) 75%,rgba(10,10,10,.55) 100%)"></div>
+  <div class="bg" style="background-image:url(../../public/hero/sastw-room-tables.webp);background-position:center 48%"></div>
+  <div class="scrim" style="background:linear-gradient(90deg,rgba(10,10,10,.55) 0%,rgba(10,10,10,.3) 50%,rgba(10,10,10,0) 80%),linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.8) 18%,rgba(10,10,10,.5) 48%,rgba(10,10,10,.3) 78%,rgba(10,10,10,.55) 100%)"></div>
   <div class="rel" style="display:flex;flex-direction:column;justify-content:flex-end">
-    <h1 style="font-size:168px;line-height:.92">Meet San Antonio&rsquo;s <em style="color:rgba(255,255,255,.82)">Builders</em>.</h1>
+    <h1 style="font-size:168px;line-height:.92;text-shadow:0 2px 30px rgba(0,0,0,.5)">Meet San Antonio&rsquo;s <em style="color:rgba(255,255,255,.82)">Builders</em>.</h1>
     <div style="margin-top:48px;display:grid;grid-template-columns:1.35fr 1fr;gap:90px;align-items:end">
-      <p style="font-size:38px;line-height:1.4;color:rgba(255,255,255,.86)">Four conferences a year and one channel for the city&rsquo;s tech groups. <b>Sponsor 2027 and put your tools in their hands.</b></p>
+      <p style="font-size:38px;line-height:1.4;color:rgba(255,255,255,.9)">Four conferences a year and one channel for the city&rsquo;s tech groups. <b>Sponsor 2027 and put your tools in their hands.</b></p>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px;border-top:1px solid rgba(255,255,255,.25);padding-top:26px">
-        <div><p class="num" style="font-size:64px">30</p><p class="muted" style="font-size:22px;margin-top:8px">tech groups</p></div>
+        <div><p class="num" style="font-size:64px">31</p><p class="muted" style="font-size:22px;margin-top:8px">tech groups</p></div>
         <div><p class="num" style="font-size:64px">600+</p><p class="muted" style="font-size:22px;margin-top:8px">events since 2024</p></div>
-        <div><p class="num" style="font-size:64px">2,674</p><p class="muted" style="font-size:22px;margin-top:8px">followers</p></div>
+        <div><p class="num" style="font-size:64px">2,677</p><p class="muted" style="font-size:22px;margin-top:8px">followers</p></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 2. who you reach -->
+<!-- 2. the builders in the room: who you meet, as topic tiles (from the directory as of Dec 14, 2026; a topic with
+     three or more groups gets a tile, the rest share the closing line, as on /sponsor) -->
 <section class="slide" id="s2">
-  <div class="rel" style="display:grid;grid-template-columns:1fr 780px;gap:90px">
+  <div class="rel" style="display:grid;grid-template-columns:1fr 720px;gap:90px">
     <div style="display:flex;flex-direction:column;justify-content:center">
-      <!-- Dec 14: matches /sponsor. The State of Innovation quote and citation came out; heading, one paragraph, the three people. -->
-      <h2 style="font-size:88px">The Builders<br><em>in the Room</em>.</h2>
-      <p style="font-size:30px;line-height:1.5;color:rgba(255,255,255,.76);margin-top:40px">San Antonio never lacked builders. It lacked anything connecting them. <b>DEVSA is that connection</b>: one channel for the city&rsquo;s tech groups, free to every one of them.</p>
-      <div style="margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
-        <div style="border-top:3px solid var(--teal);padding-top:14px"><p style="font-size:28px;font-weight:600">Learners</p><p class="muted" style="font-size:19px;line-height:1.4;margin-top:6px">Students and people new to the city, finding their way in</p></div>
-        <div style="border-top:3px solid var(--pink);padding-top:14px"><p style="font-size:28px;font-weight:600">Organizers</p><p class="muted" style="font-size:19px;line-height:1.4;margin-top:6px">The people who run 30 tech groups</p></div>
-        <div style="border-top:3px solid var(--orange);padding-top:14px"><p style="font-size:28px;font-weight:600">Builders</p><p class="muted" style="font-size:19px;line-height:1.4;margin-top:6px">The engineers, analysts and designers who fill the rooms</p></div>
+      <h2 style="font-size:84px">The Builders <em>in the Room</em>.</h2>
+      <p style="font-size:25px;line-height:1.5;color:rgba(255,255,255,.76);margin-top:30px">San Antonio never lacked builders. It lacked anything connecting them. <b>DEVSA is that connection</b>, free to every tech group in the city: learners finding their way in, the organizers who run the groups, and the engineers, analysts and designers who fill the rooms.</p>
+      <p style="font-size:25px;line-height:1.5;color:rgba(255,255,255,.76);margin-top:14px">San Antonio is the seventh-largest city in the US and one of its largest cybersecurity and military hubs.</p>
+      <div style="margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:26px 40px">
+        <div class="tile"><p class="t">AI, models and agents <b style="color:var(--teal)">4</b></p><p class="g">Alamo City AI · AITX · Alamo Agents · Agentic Nights</p></div>
+        <div class="tile"><p class="t">Cybersecurity <b style="color:var(--pink)">5</b></p><p class="g">DEF CON Group SATX · San Antonio Hackers Association · Alamo City Locksport · OWASP San Antonio · GRC Engineering Club</p></div>
+        <div class="tile"><p class="t">Students <b style="color:var(--orange)">5</b></p><p class="g">ACM UTSA · UTSA CyberJedis · ACM TAMUSA · ACM Trinity · AWS Student Builder Group @WGU</p></div>
+        <div class="tile"><p class="t">Game design <b style="color:var(--teal)">3</b></p><p class="g">Greater Gaming Society · Unreal Engine SA · Alamo City Unity User Group</p></div>
       </div>
+      <p style="font-size:20px;line-height:1.5;color:rgba(255,255,255,.75);margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16)">Plus groups for Linux, UI/UX, cloud, Python, .NET, data and Bitcoin, and community groups that cover a mix of topics. <b>All 31 by topic: devsa.community/buildingtogether/topics</b></p>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.1fr;gap:20px">
       <div class="photo" style="grid-column:span 2;background-image:url(../../public/hero/sastw-listening.webp)"></div>
-      <div class="photo" style="background-image:url(../../public/hero/techday5.webp)"></div>
+      <div class="photo" style="background-image:url(../../public/hero/sastw-stickers.webp)"></div>
       <div class="photo" style="background-image:url(../../public/hero/replay7.webp)"></div>
     </div>
   </div>
 </section>
 
-<!-- 3. the record, over a room -->
+<!-- 3. what sponsors already built with DEVSA -->
 <section class="slide" id="s3">
-  <div class="bg" style="background-image:url(../../public/photos/access-granted-keynote.webp)"></div>
-  <div class="scrim" style="background:linear-gradient(180deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.74) 40%,rgba(10,10,10,.82) 75%,#0a0a0a 100%)"></div>
-  <div class="rel" style="display:flex;flex-direction:column;justify-content:center">
-    <h2>Two and a Half Years <em>of Rooms</em>.</h2>
-    <p class="lead">The first time DEVSA has measured its own work. Each year&rsquo;s packet tracks it from here.</p>
-    <div style="margin-top:80px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px">
-      <div><p class="num" style="font-size:128px">214</p><p style="font-size:26px;color:rgba(255,255,255,.82);margin-top:16px;max-width:320px">events on the shared calendar in 2024</p></div>
-      <div><p class="num" style="font-size:128px">204</p><p style="font-size:26px;color:rgba(255,255,255,.82);margin-top:16px">in 2025</p></div>
-      <div><p class="num" style="font-size:128px">196+</p><p style="font-size:26px;color:rgba(255,255,255,.82);margin-top:16px;max-width:320px">so far in 2026, on devsa.community</p></div>
-      <div><p class="num" style="font-size:128px">40</p><p style="font-size:26px;color:rgba(255,255,255,.82);margin-top:16px;max-width:320px">DEVSA&rsquo;s own events since April 2024</p></div>
+  <div class="rel">
+    <h2>Already Built <em>With DEVSA</em>.</h2>
+    <div style="margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:48px">
+      <div>
+        <div class="photo" style="height:520px;background-image:url(../../public/photos/shebuilds-8o8a0032.webp)"></div>
+        <p style="font-size:21px;font-weight:500;color:var(--orange);margin-top:24px">Mar 8, 2026 · with Lovable</p>
+        <p style="font-size:38px;font-weight:600;margin-top:6px">SheBuilds</p>
+        <p class="muted" style="font-size:23px;line-height:1.45;margin-top:8px;max-width:760px">Lovable started it worldwide. Anthropic and Stripe put credits in builders&rsquo; hands. DEVSA brought San Antonio&rsquo;s builders, and they shipped.</p>
+      </div>
+      <div>
+        <div class="photo" style="height:520px;background-image:url(../../public/sponsor/zero-to-agent-room.webp)"></div>
+        <p style="font-size:21px;font-weight:500;color:var(--orange);margin-top:24px">Apr 25, 2026 · Vercel Global Build Week</p>
+        <p style="font-size:38px;font-weight:600;margin-top:6px">Zero to Agent</p>
+        <p class="muted" style="font-size:23px;line-height:1.45;margin-top:8px;max-width:760px">DEVSA was the official San Antonio community partner: builders shipped AI agents with the Vercel AI SDK, v0 and AI Gateway.</p>
+      </div>
     </div>
-    <p style="font-size:26px;line-height:1.5;color:rgba(255,255,255,.8);margin-top:80px;max-width:1500px">From about ten tech groups on the calendar in April 2024 to 30 today. <b style="font-weight:900">909</b> on Discord, <b style="font-weight:900">1,010</b> on Instagram, <b style="font-weight:900">755</b> on LinkedIn, <b>DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b>DEVSA FM</b> on YouTube.</p>
-    <p style="font-size:19px;color:rgba(255,255,255,.6);margin-top:18px">How we counted: Luma 2024&ndash;25, devsa.community 2026. All figures as of Dec 9, 2026.</p>
   </div>
 </section>
 
-<!-- 4. the stack (as /sponsor read it from the directory on Dec 9, 2026), and what sponsors already built with DEVSA -->
+<!-- 4. SA Startup + Tech Week over its own stage, with the record by year closing it -->
 <section class="slide" id="s4">
-  <div class="rel" style="display:grid;grid-template-columns:1fr 720px;gap:90px">
-    <div>
-      <h2 style="font-size:80px">Builders Who Ship <em>With Your Tools</em>.</h2>
-      <p class="lead" style="font-size:23px;margin-top:22px">30 tech groups on one calendar, including <b>Alamo Agents</b>, San Antonio&rsquo;s agent builders, meeting monthly. San Antonio is the seventh-largest city in the US and one of its largest cybersecurity and military hubs. <b>DEVSA is how you reach its developers.</b></p>
-      <div style="margin-top:30px;border-top:1px solid rgba(255,255,255,.14)">
-        <div class="row"><b>Linux and open source</b><span>Linux San Antonio · Red Hat User Group</span></div>
-        <div class="row"><b>Python</b><span>Alamo Python</span></div>
-        <div class="row"><b>.NET and C#</b><span>.NET User Group</span></div>
-        <div class="row"><b>AI, models and agents</b><span>Alamo City AI · AITX · Alamo Agents · Agentic Nights</span></div>
-        <div class="row"><b>Cybersecurity</b><span>DEF CON Group SATX · UTSA CyberJedis · Alamo City Locksport · OWASP San Antonio · ACM TAMUSA · ACM Trinity</span></div>
-        <div class="row"><b>Cloud</b><span>AWS User Group · .NET User Group · AWS Student Builder Group @WGU</span></div>
-        <div class="row"><b>Data</b><span>Datanauts · Alamo Regional Data Alliance</span></div>
-        <div class="row"><b>Game development</b><span>Greater Gaming Society · .NET User Group · Unreal Engine SA · Alamo City Unity User Group</span></div>
-        <div class="row"><b>Design and UX</b><span>Unreal Engine SA · UXSA</span></div>
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column">
-      <h3 style="font-size:46px">Already Built <em>With DEVSA</em>.</h3>
-      <div style="margin-top:28px;display:grid;gap:28px">
-        <div>
-          <div class="photo" style="height:250px;background-image:url(../../public/photos/shebuilds-8o8a0032.webp)"></div>
-          <p style="font-size:18px;font-weight:500;color:var(--orange);margin-top:16px">Mar 8, 2026 · with Lovable</p>
-          <p style="font-size:30px;font-weight:600;margin-top:4px">SheBuilds</p>
-          <p class="muted" style="font-size:19px;line-height:1.45;margin-top:6px">Lovable started it worldwide. Anthropic and Stripe put credits in builders&rsquo; hands. DEVSA brought San Antonio&rsquo;s builders, and they shipped.</p>
-        </div>
-        <div>
-          <div class="photo" style="height:250px;background-image:url(../../public/sponsor/zero-to-agent-room.webp)"></div>
-          <p style="font-size:18px;font-weight:500;color:var(--orange);margin-top:16px">Apr 25, 2026 · Vercel Global Build Week</p>
-          <p style="font-size:30px;font-weight:600;margin-top:4px">Zero to Agent</p>
-          <p class="muted" style="font-size:19px;line-height:1.45;margin-top:6px">DEVSA was the official San Antonio community partner: builders shipped AI agents with the Vercel AI SDK, v0 and AI Gateway.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 5. SA Startup + Tech Week, over its own stage -->
-<section class="slide" id="s5">
   <div class="bg" style="background-image:url(../../public/photos/sastw-2026-the-model-r00.webp)"></div>
   <div class="scrim" style="background:linear-gradient(90deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.35) 100%),linear-gradient(0deg,#0a0a0a 0%,transparent 30%)"></div>
   <div class="rel" style="display:flex;flex-direction:column;justify-content:center">
-    <h2 style="max-width:1400px">DEVSA Ran the Tech Track <em style="white-space:nowrap">at SA Startup + Tech Week</em>.</h2>
-    <p class="lead" style="max-width:1000px">SA Startup + Tech Week 2026, the week&rsquo;s eleventh year.</p>
-    <p class="num" style="margin-top:50px;color:var(--amber)"><span style="font-size:230px">723</span><span style="font-size:56px;letter-spacing:-.02em;color:rgba(255,255,255,.8);margin-left:20px">of 1,137</span></p>
-    <p style="font-size:38px;font-weight:600;margin-top:14px">tech-track registrants came for the first time</p>
-    <div style="margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;max-width:1250px">
-      <div style="border-top:1px solid rgba(255,255,255,.28);padding-top:18px"><p class="num" style="font-size:72px">12</p><p style="font-size:24px;font-weight:600;margin-top:10px">events at the Rand</p><p class="muted" style="font-size:19px;margin-top:6px;line-height:1.4">PySanAntonio II, Access Granted, The Model and nine tech groups</p></div>
-      <div style="border-top:1px solid rgba(255,255,255,.28);padding-top:18px"><p class="num" style="font-size:72px">1</p><p style="font-size:24px;font-weight:600;margin-top:10px">computer drive at the Central Library</p><p class="muted" style="font-size:19px;margin-top:6px;line-height:1.4">Give-a-LOT, with learnOPENtech and LaunchSA</p></div>
-      <div style="border-top:1px solid rgba(255,255,255,.28);padding-top:18px"><p class="num" style="font-size:72px">7</p><p style="font-size:24px;font-weight:600;margin-top:10px">speakers at Texas Public Radio</p><p class="muted" style="font-size:19px;margin-top:6px;line-height:1.4">sent by DEVSA to the week&rsquo;s anchor venue</p></div>
+    <h2 style="max-width:1400px;font-size:80px">DEVSA Ran the Tech Track <em style="white-space:nowrap">at SA Startup + Tech Week</em>.</h2>
+    <p class="lead" style="max-width:1000px;margin-top:20px">SA Startup + Tech Week 2026, the week&rsquo;s eleventh year.</p>
+    <p class="num" style="margin-top:22px;color:var(--amber)"><span style="font-size:180px">723</span><span style="font-size:52px;letter-spacing:-.02em;color:rgba(255,255,255,.8);margin-left:20px">of 1,137</span></p>
+    <p style="font-size:34px;font-weight:600;margin-top:10px">tech-track registrants came for the first time</p>
+    <div style="margin-top:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;max-width:1250px">
+      <div style="border-top:1px solid rgba(255,255,255,.28);padding-top:16px"><p class="num" style="font-size:60px">12</p><p style="font-size:22px;font-weight:600;margin-top:8px">events at the Rand</p><p class="muted" style="font-size:18px;margin-top:4px;line-height:1.4">PySanAntonio II, Access Granted, The Model and nine tech groups</p></div>
+      <div style="border-top:1px solid rgba(255,255,255,.28);padding-top:16px"><p class="num" style="font-size:60px">1</p><p style="font-size:22px;font-weight:600;margin-top:8px">computer drive at the Central Library</p><p class="muted" style="font-size:18px;margin-top:4px;line-height:1.4">Give-a-LOT, with learnOPENtech and LaunchSA</p></div>
+      <div style="border-top:1px solid rgba(255,255,255,.28);padding-top:16px"><p class="num" style="font-size:60px">7</p><p style="font-size:22px;font-weight:600;margin-top:8px">speakers at Texas Public Radio</p><p class="muted" style="font-size:18px;margin-top:4px;line-height:1.4">sent by DEVSA to the week&rsquo;s anchor venue</p></div>
+    </div>
+    <div style="margin-top:30px;max-width:1250px;border-top:1px solid rgba(255,255,255,.28);padding-top:18px">
+      <p style="font-size:16px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.7)">The record, by year</p>
+      <p style="font-size:22px;line-height:1.5;color:rgba(255,255,255,.82);margin-top:10px"><b style="font-weight:900">214</b> events on the shared calendar in 2024, <b style="font-weight:900">204</b> in 2025 and <b style="font-weight:900">196+</b> so far in 2026, with <b style="font-weight:900">40</b> of DEVSA&rsquo;s own since April 2024. The calendar grew from about ten tech groups to 31. <b style="font-weight:900">912</b> on Discord, <b style="font-weight:900">1,010</b> on Instagram, <b style="font-weight:900">755</b> on LinkedIn, <b>DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b>DEVSA FM</b> on YouTube.</p>
+      <p style="font-size:16px;color:rgba(255,255,255,.6);margin-top:8px">How we counted: Luma 2024&ndash;25, devsa.community 2026. Discord and the calendar as of Dec 14, 2026; Instagram and LinkedIn as of Dec 9, 2026.</p>
     </div>
   </div>
 </section>
 
-<!-- 6. the four conferences as posters, then DreamTech after them -->
-<section class="slide" id="s6">
+<!-- 5. the four conferences as posters, then DreamTech after them -->
+<section class="slide" id="s5">
   <div class="rel">
     <h2>Four Conferences, <em>One a Quarter</em>.</h2>
     <p class="lead" style="margin-top:20px">Every one so far filled Geekdom&rsquo;s 80 seats. <b>Put your name on the next one.</b></p>
@@ -199,36 +184,47 @@
   </div>
 </section>
 
-<!-- 7. the levels, part one: a name on DEVSA all year -->
+<!-- 6. the room, on film: the recap's poster frame, linked to where it plays (a PDF can't play video) -->
+<section class="slide" id="s6">
+  <div class="rel" style="display:grid;grid-template-columns:1080px 1fr;gap:90px;align-items:center">
+    <a href="https://www.devsa.community/about" style="position:relative;display:block;height:608px;border-radius:28px;overflow:hidden;background:#171717 url(../../public/photos/about-poster.webp) center/cover">
+      <span style="position:absolute;inset:0;background:rgba(0,0,0,.25)"></span>
+      <span style="position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="48" height="54" viewBox="0 0 48 54"><path d="M8 4 L44 27 L8 50 Z" fill="#111"/></svg></span>
+    </a>
+    <div>
+      <h2 style="font-size:84px">The Room, <em>on Film</em>.</h2>
+      <p style="font-size:27px;line-height:1.5;color:rgba(255,255,255,.76);margin-top:30px">Sponsored conferences, build nights and speaker spotlights each get a video, filmed by DEVSA&rsquo;s media partners and <b>yours to share</b>. This one is More Human Than Human&rsquo;s recap, by 434 MEDIA.</p>
+      <p style="font-size:22px;font-weight:600;margin-top:30px"><a href="https://www.devsa.community/about" style="color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:6px">Watch it at devsa.community/about</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. the levels, in the page's price order, each card with its level's photo top right as on /sponsor -->
 <section class="slide" id="s7">
   <div class="rel">
     <h2 style="font-size:64px;margin-top:-20px">Six Ways <em>to Sponsor 2027</em>.</h2>
     <p style="font-size:24px;color:rgba(255,255,255,.75);margin-top:14px">Every sponsorship keeps the calendar, the directory and the rooms free for every builder and every tech group.</p>
-    <h3 class="g" style="margin-top:30px">Back <em>the Whole Year</em>.</h3>
-    <p class="gl">Your name on DEVSA from January to December, at the conferences you choose.</p>
-    <div class="cards" style="grid-template-columns:repeat(3,1fr)"><div class="card"><p class="n"><i style="background:var(--teal)"></i>Founding sponsor</p><p class="o">For companies backing DEVSA&rsquo;s whole year</p><p class="p" style="color:var(--teal)">$25,000 <small>/ year</small></p><ul><li>Your name in the footer of every page on devsa.community</li><li>Listed for good as one of DEVSA&rsquo;s founding sponsors</li><li>A 5-minute talk at the conference you choose</li><li>A table at every conference and 10 reserved seats a year</li><li>Your logo first on the thank-you screen at every conference</li><li>A documentary-style spotlight video on your team, yours to share too</li><li>Your own DEVSA FM edition, 2&frac12; hours live</li><li>Featured on DEVSA&rsquo;s socials through the year</li><li>A quarterly report on the calendar, the conferences and your video&rsquo;s views</li></ul></div><div class="card"><p class="n"><i style="background:var(--teal)"></i>Calendar sponsor</p><p class="o">For being seen wherever people look for the next event · one sponsor a year</p><p class="p" style="color:var(--teal)">$5,000 <small>/ year</small></p><ul><li>&ldquo;Supported by&rdquo; your name on the calendar and every event page</li><li>The only sponsor on the calendar, all year</li><li>Your name on every event&rsquo;s share graphic</li><li>Your name on the Monday &ldquo;This week&rdquo; graphic in Discord</li><li>Your logo on the thank-you screen at every conference</li><li>A table at one conference</li><li>4 reserved seats a year</li><li>A quarterly report on the calendar&rsquo;s visitors</li></ul><p class="pr" style="color:var(--teal)">About 600 people a month on the calendar pages, Nov 2026</p></div><div class="card"><p class="n"><i style="background:var(--pink)"></i>Supporter</p><p class="o">For companies that want to keep the rooms going</p><p class="p" style="color:var(--pink)">$2,500 <small>/ year</small></p><ul><li>Your name on DEVSA&rsquo;s supporters list at devsa.community</li><li>Your logo on the thank-you screen at every conference</li><li>2 reserved seats a year</li><li>A welcome post on DEVSA&rsquo;s socials</li><li>A year-end report on what your support made possible</li></ul></div></div>
-    <p style="font-size:18px;color:rgba(255,255,255,.6);margin-top:20px">Use your reserved seats at any of the year&rsquo;s conferences. Sponsors hold no more than 15 seats in any one room, so most of every room stays open to builders. Want to give less than $2,500? Any amount helps: donate at devsa.community/buildingtogether.</p>
+    <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:34px"><div class="card"><div class="ph" style="background-image:url(../../public/hero/morehuman-9676.webp);background-size:auto 180%;background-position:76% 60%"></div><p class="n"><i style="background:var(--teal)"></i>Founding sponsor</p><p class="o">For companies backing DEVSA&rsquo;s whole year · 6 of 6 open</p><p class="p" style="color:var(--teal)">$25,000 <small>/ year</small></p><ul><li>Your name in the footer of every page on devsa.community</li><li>Listed for good as one of DEVSA&rsquo;s founding sponsors</li><li>A 5-minute talk at the conference you choose</li><li>A table at every conference and 10 reserved seats a year</li><li>Your logo first on the thank-you screen at every conference</li><li>A documentary-style spotlight video on your team, yours to share too</li><li>Your own DEVSA FM edition, 2&frac12; hours live</li><li>Featured on DEVSA&rsquo;s socials through the year</li><li>A quarterly report on the calendar, the conferences and your video&rsquo;s views</li></ul></div><div class="card"><div class="ph" style="background-image:url(../../public/hero/sastw-the-reading.webp);background-size:auto 120%;background-position:55% 10%"></div><p class="n"><i style="background:var(--pink)"></i>A conference</p><p class="o">For putting your name on a full day and a full room · 4 a year</p><p class="p" style="color:var(--pink)">$12,000 <small>each</small></p><ul><li>&ldquo;Presented by&rdquo; your name, as the only presenting sponsor</li><li>Your name on the conference&rsquo;s page, posters and share graphics</li><li>A 5-minute opening from the stage</li><li>A table and 6 reserved seats</li><li>Your spotlight in the conference recap video</li><li>The recap is yours to share, too</li><li>Your scene in the conference&rsquo;s DEVSA FM edition</li><li>Promoted on the calendar, in Discord and on DEVSA&rsquo;s socials</li><li>A report on attendance, first-timers and the recap&rsquo;s views</li></ul><p class="pr" style="color:var(--pink)">Every DEVSA conference so far filled Geekdom&rsquo;s 80 seats</p></div><div class="card"><div class="ph" style="background-image:url(../../public/hero/ltai-talk.webp);background-size:auto 135%;background-position:80% 20%"></div><p class="n"><i style="background:var(--orange)"></i>A build night</p><p class="o">For developer-relations teams putting their tools in builders&rsquo; hands · or co-host, up to 3 companies at $3,500 each</p><p class="p" style="color:var(--orange)">$7,500 <small>each</small></p><ul><li>&ldquo;Presented by&rdquo; your name</li><li>Your team leads or co-leads the session</li><li>Your tools and credits in every builder&rsquo;s hands</li><li>Demos at the end of what builders made</li><li>Promoted on the calendar, in Discord and on DEVSA&rsquo;s socials</li><li>A media team films a spotlight video on your team and tools</li><li>The video is yours to share, too</li><li>A report on attendance, the demos and the video&rsquo;s views</li></ul><p class="pr" style="color:var(--orange)">Like SheBuilds and Zero to Agent</p></div></div>
   </div>
 </section>
 
-<!-- 7b. the levels, part two: one room, and attendee lists never -->
-<section class="slide" id="s7b">
+<!-- 8. the levels, continued, then attendee lists: never -->
+<section class="slide" id="s8">
   <div class="rel">
-    <h3 class="g" style="margin-top:30px">Make One Room <em>Yours</em>.</h3>
-    <p class="gl">One event, presented by your name, and a video that outlasts it.</p>
-    <div class="cards" style="grid-template-columns:repeat(3,1fr)"><div class="card"><p class="n"><i style="background:var(--pink)"></i>A conference</p><p class="o">For putting your name on a full day and a full room · 4 a year</p><p class="p" style="color:var(--pink)">$12,000 <small>each</small></p><ul><li>&ldquo;Presented by&rdquo; your name, as the only presenting sponsor</li><li>Your name on the conference&rsquo;s page, posters and share graphics</li><li>A 5-minute opening from the stage</li><li>A table and 6 reserved seats</li><li>Your spotlight in the conference recap video</li><li>The recap is yours to share, too</li><li>Your scene in the conference&rsquo;s DEVSA FM edition</li><li>Promoted on the calendar, in Discord and on DEVSA&rsquo;s socials</li><li>A report on attendance, first-timers and the recap&rsquo;s views</li></ul><p class="pr" style="color:var(--pink)">Every DEVSA conference so far filled Geekdom&rsquo;s 80 seats</p></div><div class="card"><p class="n"><i style="background:var(--orange)"></i>A build night</p><p class="o">For developer-relations teams putting their tools in builders&rsquo; hands, in person or on Discord · or co-host, up to 3 companies at $3,500 each</p><p class="p" style="color:var(--orange)">$7,500 <small>each</small></p><ul><li>&ldquo;Presented by&rdquo; your name</li><li>Your team leads or co-leads the session</li><li>Your tools and credits in every builder&rsquo;s hands</li><li>Demos at the end of what builders made</li><li>Promoted on the calendar, in Discord and on DEVSA&rsquo;s socials</li><li>A media team films a spotlight video on your team and tools</li><li>The video is yours to share, too</li><li>A report on attendance, the demos and the video&rsquo;s views</li></ul><p class="pr" style="color:var(--orange)">Like SheBuilds and Zero to Agent</p></div><div class="card"><p class="n"><i style="background:var(--pink)"></i>A speaker spotlight</p><p class="o">For teams with a speaker builders should hear: one pop-up, built around them</p><p class="p" style="color:var(--pink)">$5,000 <small>each</small></p><ul><li>&ldquo;Presented by&rdquo; your name</li><li>Your speaker at a custom DEVSA pop-up</li><li>A talk that teaches, not a pitch, shaped with DEVSA</li><li>Promoted on the calendar, in Discord and on DEVSA&rsquo;s socials</li><li>A media partner films a spotlight video on your speaker</li><li>The video is yours to share, too</li><li>A report on attendance and the video&rsquo;s views</li></ul></div></div>
-    <div style="margin-top:56px;display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center">
+    <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:0"><div class="card"><div class="ph" style="background-image:url(../../public/hero/sastw-speaker-point.webp);background-size:auto 120%;background-position:40% 5%"></div><p class="n"><i style="background:var(--pink)"></i>A speaker spotlight</p><p class="o">For teams with a speaker builders should hear: one pop-up, built around them</p><p class="p" style="color:var(--pink)">$5,000 <small>each</small></p><ul><li>&ldquo;Presented by&rdquo; your name</li><li>Your speaker at a custom DEVSA pop-up</li><li>A talk that teaches, not a pitch, shaped with DEVSA</li><li>Promoted on the calendar, in Discord and on DEVSA&rsquo;s socials</li><li>A media partner films a spotlight video on your speaker</li><li>The video is yours to share, too</li><li>A report on attendance and the video&rsquo;s views</li></ul></div><div class="card"><div class="ph" style="background-image:url(../../public/hero/techday2.webp);background-size:auto 140%;background-position:92% 22%"></div><p class="n"><i style="background:var(--teal)"></i>Calendar sponsor</p><p class="o">For being seen wherever people look for the next event · one sponsor a year</p><p class="p" style="color:var(--teal)">$5,000 <small>/ year</small></p><ul><li>&ldquo;Supported by&rdquo; your name on the calendar and every event page</li><li>The only sponsor on the calendar, all year</li><li>Your name on every event&rsquo;s share graphic</li><li>Your name on the Monday &ldquo;This week&rdquo; graphic in Discord</li><li>Your logo on the thank-you screen at every conference</li><li>A table at one conference</li><li>4 reserved seats a year</li><li>A quarterly report on the calendar&rsquo;s visitors</li></ul><p class="pr" style="color:var(--teal)">About 600 people a month on the calendar pages, Nov 2026</p></div><div class="card"><div class="ph" style="background-image:url(../../public/hero/morehuman-9715.webp);background-size:auto 140%;background-position:60% 25%"></div><p class="n"><i style="background:var(--pink)"></i>Supporter</p><p class="o">For companies that want to keep the rooms going</p><p class="p" style="color:var(--pink)">$2,500 <small>/ year</small></p><ul><li>Your name on DEVSA&rsquo;s supporters list at devsa.community</li><li>Your logo on the thank-you screen at every conference</li><li>2 reserved seats a year</li><li>A welcome post on DEVSA&rsquo;s socials</li><li>A year-end report on what your support made possible</li></ul></div></div>
+    <p style="font-size:18px;color:rgba(255,255,255,.6);margin-top:20px">Use your reserved seats at any of the year&rsquo;s conferences. Sponsors hold no more than 15 seats in any one room, so most of every room stays open to builders. Want to give less than $2,500? Any amount helps: donate at devsa.community/buildingtogether.</p>
+    <div style="margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center">
       <p style="font-size:46px;font-weight:600;letter-spacing:-.02em">Attendee Lists: <span style="font-family:S,serif;font-weight:400;color:var(--pink)">Never</span>.</p>
       <p style="font-size:22px;line-height:1.5;color:rgba(255,255,255,.76)">No sponsorship includes attendee contact details. You meet builders face to face, and anyone who wants to hear from you signs up through your own link. <b>That trust is what keeps the rooms full.</b></p>
     </div>
   </div>
 </section>
 
-<!-- 8. where it goes, and the ask, over the closing room -->
-<section class="slide" id="s8">
+<!-- 9. where the money goes, and the ask, over the closing room -->
+<section class="slide" id="s9">
   <div class="bg" style="background-image:url(../../public/photos/community-close.webp)"></div>
   <div class="scrim" style="background:linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.84) 50%,rgba(10,10,10,.6) 100%)"></div>
-  <div class="rel" style="display:grid;grid-template-columns:1fr 680px;gap:100px;align-items:end">
+  <div class="rel" style="display:grid;grid-template-columns:1fr 700px;gap:100px;align-items:end">
     <div>
       <h2>Where <em>the Money</em> Goes.</h2>
       <div style="margin-top:50px;display:grid;grid-template-columns:1fr 1fr;gap:50px">
@@ -236,14 +232,19 @@
         <div><p style="font-size:32px;font-weight:600">Bigger rooms for the conferences</p><p style="font-size:22px;line-height:1.5;color:rgba(255,255,255,.76);margin-top:10px">The conferences have outgrown their room. Venues like Stable Hall make room for everyone who wants in.</p></div>
       </div>
     </div>
-    <div style="border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:54px;background:rgba(0,0,0,.6)">
-      <p style="font-size:60px;font-weight:600;line-height:1;letter-spacing:-.03em">Let&rsquo;s Build It <em style="color:rgba(255,255,255,.8)">Together</em>.</p>
-      <p style="font-size:32px;font-weight:600;margin-top:40px">Jesse Hernandez</p>
-      <p style="font-size:22px;color:rgba(255,255,255,.7);margin-top:4px">Founder, DEVSA</p>
-      <p style="font-size:24px;margin-top:22px">jesse@devsanantonio.com</p>
-      <p style="font-size:24px;margin-top:4px">devsa.community</p>
-      <p style="font-size:22px;font-weight:600;color:var(--amber);margin-top:30px;padding-top:24px;border-top:1px solid rgba(255,255,255,.16)">Commit by January 31, 2027 for a full year of recognition.</p>
-      <p style="font-size:18px;line-height:1.45;color:rgba(255,255,255,.66);margin-top:12px">Invoiced by DEVSA, a 501(c)(3) nonprofit. Written acknowledgment provided for your records. EIN 99-2066455.</p>
+    <div style="border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:48px 54px;background:rgba(0,0,0,.6)">
+      <p style="font-size:56px;font-weight:600;line-height:1;letter-spacing:-.03em">Let&rsquo;s Build It <em style="color:rgba(255,255,255,.8)">Together</em>.</p>
+      <p style="font-size:30px;font-weight:600;margin-top:32px">Jesse Hernandez</p>
+      <p style="font-size:21px;color:rgba(255,255,255,.7);margin-top:4px">Founder, DEVSA</p>
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);font-size:21px;line-height:1.4;color:rgba(255,255,255,.82)">
+        <p><b style="color:var(--amber);font-weight:900;margin-right:12px">1</b>Name a level by email or the form.</p>
+        <p style="margin-top:8px"><b style="color:var(--amber);font-weight:900;margin-right:12px">2</b>DEVSA confirms what is open and sends the invoice.</p>
+        <p style="margin-top:8px"><b style="color:var(--amber);font-weight:900;margin-right:12px">3</b>We plan your sessions and videos with your team, and your credits go up.</p>
+      </div>
+      <p style="font-size:23px;margin-top:22px">jesse@devsanantonio.com</p>
+      <p style="font-size:19px;color:rgba(255,255,255,.75);margin-top:4px">The form: devsa.community/buildingtogether</p>
+      <p style="font-size:22px;font-weight:600;color:var(--amber);margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16)">Commit by January 31, 2027 for a full year of recognition.</p>
+      <p style="font-size:17px;line-height:1.45;color:rgba(255,255,255,.66);margin-top:10px">Invoiced by DEVSA, a 501(c)(3) nonprofit. Written acknowledgment provided for your records. EIN 99-2066455.</p>
     </div>
   </div>
 </section>

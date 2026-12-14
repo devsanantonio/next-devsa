@@ -185,15 +185,16 @@ function SampleVideo() {
 // the wide panel's whole width, so object-position alone can't move a subject sideways.
 // (The conference and build-night photos before these were taken back from it: their faces sat behind the perks.)
 // `lift` starts the photo's frame above the panel (a negative top), zooming it from the bottom up so a face that sits
-// mid-photo rises beside the title, and the person reads as close as the speaker spotlight's.
-type Level = { name: string; price: string; per: string; note: string; open: string; ask: string; color: string; photo: string; focus?: string; right?: string; lift?: string; includes: string[]; proof?: string }
+// mid-photo rises beside the title, and the person reads as close as the speaker spotlight's. `zoom` scales the phone's
+// photo strip around `focus`, for a strip that would otherwise take in someone else (the calendar photo's second builder).
+type Level = { name: string; price: string; per: string; note: string; open: string; ask: string; color: string; photo: string; focus?: string; right?: string; lift?: string; zoom?: number; includes: string[]; proof?: string }
 
 // The levels are a selector (December 2026): every name and price in one column, so they compare at a glance, and
 // one level's perks at a time in a panel over a photo of the rooms. Two earlier forms read as a wall: seven rows with
 // their perks run together on one line, then seven cards. Price order, highest first; "/ year" or "each" says which
 // kind of level it is. Photos are backdrops, never captioned (memory: never assert what a photo shows).
 const LEVELS: Level[] = [
-  { name: "Founding sponsor", price: "$25,000", per: "/ year", note: "For companies backing DEVSA’s whole year", open: "6 of 6 open", ask: "founding sponsorship", color: TEAL, photo: "/hero/morehuman-9676.webp", focus: "60% 30%", right: "78% 50%", lift: "-48%",
+  { name: "Founding sponsor", price: "$25,000", per: "/ year", note: "For companies backing DEVSA’s whole year", open: "6 of 6 open", ask: "founding sponsorship", color: TEAL, photo: "/hero/morehuman-9676.webp", focus: "78% 32%", right: "78% 50%", lift: "-48%", zoom: 1.6,
     // Neither the footer credit nor the founding list is built yet. "For good" is a standing promise: the founding list
     // keeps a company after it stops paying, because 2027 is the year DEVSA's sponsorship began and that stays true.
     includes: ["Your name in the footer of every page on devsa.community", "Listed for good as one of DEVSA’s founding sponsors", "A 5-minute talk at the conference you choose", "A table at every conference and 10 reserved seats a year", "Your logo first on the thank-you screen at every conference", "A documentary-style spotlight video on your team, yours to share too", "Your own DEVSA FM edition, 2½ hours live", "Featured on DEVSA’s socials through the year", "A quarterly report on the calendar, the conferences and your video’s views"] },
@@ -222,7 +223,7 @@ const LEVELS: Level[] = [
   // visitors; the share graphics the site makes, which travel with every shared event link; and the Monday
   // calendar post in DEVSA's Discord. On another group's event card the credit is a small footer line, never a
   // logo on their event, and a group can opt out; none of these slots is built yet, so build them before selling it.
-  { name: "Calendar sponsor", price: "$5,000", per: "/ year", note: "For being seen wherever people look for the next event", open: "1 of 1 open · one sponsor a year", ask: "the calendar", color: TEAL, photo: "/hero/techday2.webp", focus: "75% 30%", right: "80% 50%", lift: "-30%",
+  { name: "Calendar sponsor", price: "$5,000", per: "/ year", note: "For being seen wherever people look for the next event", open: "1 of 1 open · one sponsor a year", ask: "the calendar", color: TEAL, photo: "/hero/techday2.webp", focus: "75% 30%", right: "80% 50%", lift: "-30%", zoom: 1.7,
     // Refresh each quarter from Vercel Web Analytics (unique visitors on /events and /events/[slug], production,
     // bots excluded): `vercel metrics vercel.analytics.page_view.count --aggregation unique/visitorId`.
     proof: "About 600 people a month on the calendar pages, November 2026",
@@ -240,23 +241,24 @@ const LEVELS: Level[] = [
 function LevelPanel({ l, id }: { l: Level; id?: string }) {
   const mail = `mailto:${MAIL}?subject=${encodeURIComponent(`DEVSA 2027 sponsorship: ${l.name}`)}&body=${encodeURIComponent(`Hi Jesse,\n\nWe'd like to talk about ${l.ask} (${l.price} ${l.per}).\n\n`)}`
   return (
-    <div id={id} className="relative isolate flex h-full min-h-[30rem] flex-col justify-end overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-900">
+    <div id={id} className="relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-900 md:min-h-[30rem] md:justify-end">
+      {/* On a phone the photo is a strip above the words, fading into the panel, and the words sit on solid ground
+          (Dec 14): behind the text it was both hard to see and a drag on the text's contrast. Wide screens keep the
+          photo beside or behind the words, as below. */}
+      <div aria-hidden className="relative h-64 overflow-hidden md:hidden">
+        <Image src={l.photo} alt="" fill sizes="100vw" className="object-cover" style={{ objectPosition: l.focus, transform: l.zoom ? `scale(${l.zoom})` : undefined, transformOrigin: l.focus }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(0deg,#171717 0%,rgba(23,23,23,0) 55%)" }} />
+      </div>
       {l.right ? (
-        <>
-          <Image src={l.photo} alt="" fill sizes="100vw" className="-z-10 object-cover md:hidden" style={{ objectPosition: l.focus }} />
-          <div aria-hidden className="absolute bottom-0 right-0 -z-10 hidden w-[46%] md:block" style={{ top: l.lift ?? 0 }}>
-            <Image src={l.photo} alt="" fill sizes="30vw" className="object-cover" style={{ objectPosition: l.right }} />
-            <div className="absolute inset-0" style={{ background: "linear-gradient(90deg,#171717 0%,rgba(23,23,23,0) 45%)" }} />
-          </div>
-        </>
+        <div aria-hidden className="absolute bottom-0 right-0 -z-10 hidden w-[46%] md:block" style={{ top: l.lift ?? 0 }}>
+          <Image src={l.photo} alt="" fill sizes="30vw" className="object-cover" style={{ objectPosition: l.right }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(90deg,#171717 0%,rgba(23,23,23,0) 45%)" }} />
+        </div>
       ) : (
-        <Image src={l.photo} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-10 object-cover" style={{ objectPosition: l.focus }} />
+        <Image src={l.photo} alt="" fill sizes="60vw" className="-z-10 hidden object-cover md:block" style={{ objectPosition: l.focus }} />
       )}
-      {/* The lighter top is for the wide layout, where the photo sits beside the words. On a phone the photo is behind
-          them, and a bright one (the conference stage's white wall) needs the darker scrim to keep the price legible. */}
-      <div aria-hidden className={`absolute inset-0 -z-10 ${l.right ? "md:hidden" : ""}`} style={{ background: `linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,${l.right ? ".72" : ".55"}) 100%)` }} />
-      {l.right && <div aria-hidden className="absolute inset-0 -z-10 hidden md:block" style={{ background: "linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.35) 100%)" }} />}
-      <div className="p-6 md:p-10">
+      <div aria-hidden className="absolute inset-0 -z-10 hidden md:block" style={{ background: `linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,${l.right ? ".35" : ".55"}) 100%)` }} />
+      <div className="p-6 pt-0 md:p-10">
         <p className="text-3xl font-semibold tracking-[-0.02em] md:text-4xl">{l.name}</p>
         <p className={`mt-2 text-base text-white/75 ${l.right ? "max-w-xl md:max-w-md" : "max-w-xl"}`}>{l.note}</p>
         <p className="mt-4 whitespace-nowrap text-6xl font-black tabular-nums tracking-[-0.03em] md:text-7xl" style={{ color: l.color }}>
