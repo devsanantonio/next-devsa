@@ -41,9 +41,12 @@ export function TakePart({ talk, host }: { talk: ReactNode; host: ReactNode }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Ways to take part" className="inline-flex gap-1 rounded-xl border border-white/15 p-1">
-        {tab("talk", "Give a talk")}
-        {tab("host", "Bring your org")}
+      {/* centred on the page's centre line, under the section's centred heading (Dec 14) */}
+      <div className="flex justify-center">
+        <div role="tablist" aria-label="Ways to take part" className="inline-flex gap-1 rounded-xl border border-white/15 p-1">
+          {tab("talk", "Give a talk")}
+          {tab("host", "Bring your org")}
+        </div>
       </div>
       <div id="panel-talk" role="tabpanel" aria-labelledby="tab-talk" hidden={way !== "talk"} className="mt-10">{talk}</div>
       <div id="panel-host" role="tabpanel" aria-labelledby="tab-host" hidden={way !== "host"} className="mt-10">{host}</div>
