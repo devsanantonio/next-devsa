@@ -20,18 +20,18 @@ import { discordMembers } from "@/lib/discord-members"
 
 export const metadata: Metadata = {
   title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
-  description: "DEVSA's 2027 sponsorship: four conferences, one a quarter, and San Antonio's learners and builders, by stack.",
+  description: "DEVSA's 2027 sponsorship: four conferences, one a quarter, and the tech groups where San Antonio's learners and builders meet.",
   robots: { index: false, follow: false, nocache: true },
   openGraph: {
     title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
-    description: "Four conferences a year, every one at capacity, and one channel for the city's tech groups. DEVSA's 2027 sponsorship.",
+    description: "Four conferences a year and one channel for the city's tech groups. DEVSA's 2027 sponsorship.",
     images: [{ url: "/api/og/sponsor", width: 1200, height: 630 }],
   },
   // the root layout's twitter card points at the homepage's image, so without this X and some Slack previews kept it
   twitter: {
     card: "summary_large_image",
     title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
-    description: "Four conferences a year, every one at capacity, and one channel for the city's tech groups. DEVSA's 2027 sponsorship.",
+    description: "Four conferences a year and one channel for the city's tech groups. DEVSA's 2027 sponsorship.",
     images: ["/api/og/sponsor"],
   },
 }

@@ -23,7 +23,7 @@ export async function GET() {
       <PhotoCard
         title="Meet San Antonio’s"
         accent="Builders."
-        hook="Four conferences a year, every one at capacity, and one channel for the city’s tech groups. DEVSA’s 2027 sponsorship."
+        hook="Four conferences a year and one channel for the city’s tech groups. DEVSA’s 2027 sponsorship."
         address="/sponsor"
         photo={photo}
         logo={logo}

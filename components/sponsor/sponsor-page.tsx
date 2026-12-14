@@ -16,10 +16,14 @@ import { DREAMTECH_PATH } from "@/data/dreamtech/2027"
  * who is in a photo or what they are doing (memory: never assert what a photo shows); the photos are the rooms,
  * the words beside them are the facts.
  *
- * Order, for a developer-relations reader who decides on stack first: the cover · who you reach · the record ·
- * the stack, and what sponsors already built · SA Startup + Tech Week · the four conferences, then DreamTech
- * (DreamWeek's program, shown as context, never as a package) · the levels as a selector ·
- * attendee lists, never · the ask, over the closing photo.
+ * Order, for a developer-relations reader who decides on stack first: the cover (the only place for the totals) ·
+ * who you'll meet, by stack · what sponsors already built, then SA Startup + Tech Week, then the record by year ·
+ * the four conferences, then DreamTech (DreamWeek's program, shown as context, never as a package) · the levels as
+ * a selector · attendee lists, never · where the money goes, and the ask, over the closing photo.
+ *
+ * Each fact is said once, where it lands hardest (Dec 14, after a review found "80 seats" five times and the group
+ * count four): the totals in the hero; "80 seats" on the conferences and the conference level; "connection" is the
+ * page's one image for what DEVSA does (a "bridge" once appeared in two headings with nothing setting it up).
  *
  * Words this page holds to: "tech groups", every time; a 2027 conference is "80 seats", never "at capacity",
  * because it hasn't happened yet. Headings follow the design-system skill: Semibold, a Geist Serif clause, no
@@ -39,6 +43,7 @@ const TEAL = "#00b2a9", PINK = "#ef426f", ORANGE = "#ff8200", AMBER = "#ffcf6a"
 const EASE = [0.16, 1, 0.3, 1] as const
 const PDF = "/sponsor/devsa-sponsor-packet-2027.pdf"
 const MAIL = "jesse@devsanantonio.com"
+const FORM = "/buildingtogether?path=partner&way=conference#get-involved"
 const MAILTO = `mailto:${MAIL}?subject=${encodeURIComponent("DEVSA 2027 sponsorship")}`
 
 /* ---------- pieces ---------- */
@@ -325,7 +330,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
           >
             <div>
               <p className="max-w-2xl text-xl leading-relaxed text-white/90 [text-shadow:0_1px_16px_rgba(0,0,0,.5)] md:text-2xl">
-                Four conferences a year, 80 seats each, and one channel for the city&rsquo;s tech groups. <strong className="font-semibold text-white">Sponsor 2027 and put your tools in their hands.</strong>
+                Four conferences a year and one channel for the city&rsquo;s tech groups. <strong className="font-semibold text-white">Sponsor 2027 and put your tools in their hands.</strong>
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="#levels" className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100 sm:py-3">
@@ -354,88 +359,30 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         </div>
       </Bleed>
 
-      {/* 2 · who you reach: the words on the left, the rooms on the right */}
+      {/* 2 · who you'll meet: the words and the stack on the left, the rooms on the right. This was two sections,
+          three roles with photos and then the stack beside a sticker-covered laptop, both answering "who is in the
+          room" (merged Dec 14). The stack is the answer a developer-relations reader came for, so it carries it. */}
+      {/* "The Builders in the Room" names what every level sells: presence in the room, face to face. Tried and dropped
+          on Dec 14: "Meet Them by Stack" ("stack" is a buyer's word, not how DEVSA talks) and "Where They Meet". The photos are the
+          people doing the work: a room listening, then builders at their laptops. Not a group under a company's banner,
+          which would read as that company's credit on a sponsorship page (Dec 14).
+          "Most sponsorships put you in front of executives…" headed this section briefly (Dec 14) and came out: the
+          buyer here is a developer-relations team, whose alternatives (PyTexas, DevOpsDays, hackathons) already reach
+          developers, so the contrast wasn't true for them, and it stood between the hero and the stack they came for. */}
       <section className="py-20 md:py-28" data-bg-type="dark">
-        <div className="page-shell grid gap-14 lg:grid-cols-2 lg:items-center lg:gap-20">
-          <div>
-            <Rise>
-              <H2>The Builders <Mute>in the Room</Mute>.</H2>
-            </Rise>
-            {/* Simpler since Dec 14: the State of Innovation quote and its citation came out (the section read as busy, and
-                the argument is DEVSA's own: the groups existed, nothing connected them). Heading, one paragraph, the three people. */}
-            <Rise delay={0.1}>
-              <p className="mt-8 text-lg leading-relaxed text-white/75 md:text-xl">
-                San Antonio never lacked builders. It lacked anything connecting them. <strong className="font-semibold text-white">DEVSA is that connection</strong>: one channel for the city&rsquo;s tech groups, free to every one of them. You already know the executives. <strong className="font-semibold text-white">This is the people doing the work.</strong>
-              </p>
-            </Rise>
-            <dl className="mt-12 grid gap-6 sm:grid-cols-3">
-              {[
-                { c: TEAL, t: "Learners", d: "Students and people new to the city, finding their way in" },
-                { c: PINK, t: "Organizers", d: `The people who run ${groupCount} tech groups` },
-                { c: ORANGE, t: "Builders", d: "The engineers, analysts and designers who fill the rooms" },
-              ].map((l, i) => (
-                <Rise key={l.t} delay={0.1 + i * 0.08}>
-                  <dt className="border-t-2 pt-3 text-xl font-semibold" style={{ borderColor: l.c }}>{l.t}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-white/70">{l.d}</dd>
-                </Rise>
-              ))}
-            </dl>
-          </div>
-          <div className="grid grid-cols-2 content-start gap-4">
-            <Rise className="relative col-span-2 aspect-16/10 overflow-hidden rounded-2xl">
-              <Image src="/hero/sastw-listening.webp" alt="" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
-            </Rise>
-            <Rise delay={0.1} className="relative aspect-4/5 overflow-hidden rounded-2xl">
-              <Image src="/hero/techday5.webp" alt="" fill sizes="(min-width:1024px) 22vw, 50vw" className="object-cover" />
-            </Rise>
-            <Rise delay={0.18} className="relative aspect-4/5 overflow-hidden rounded-2xl">
-              <Image src="/hero/replay7.webp" alt="" fill sizes="(min-width:1024px) 22vw, 50vw" className="object-cover" />
-            </Rise>
-          </div>
-        </div>
-      </section>
-
-      {/* 3 · the record, over a room */}
-      <Bleed
-        src="/photos/access-granted-keynote.webp"
-        scrim="linear-gradient(180deg,#0a0a0a 0%,rgba(10,10,10,.72) 30%,rgba(10,10,10,.8) 70%,#0a0a0a 100%)"
-      >
-        <div className="page-shell py-24 md:py-36">
+        <div className="page-shell">
           <Rise>
-            <H2>Two and a Half Years <Mute>of Rooms</Mute>.</H2>
-            <p className="mt-6 max-w-2xl text-lg text-white/80 md:text-xl">The first time DEVSA has measured its own work. Each year&rsquo;s packet tracks it from here.</p>
-          </Rise>
-          <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-4">
-            {/* by year: the hero already carries the totals (tech groups, events since 2024, followers across channels) */}
-            {[
-              { n: 214, l: "events on the shared calendar in 2024" },
-              { n: 204, l: "in 2025" },
-              { n: thisYear ?? 190, s: "+", l: "so far in 2026, on devsa.community" },
-              { n: ownEvents, l: "DEVSA’s own events since April 2024" },
-            ].map((x, i) => (
-              <Rise key={x.l} delay={i * 0.08}>
-                <p className="text-6xl font-black tracking-[-0.04em] md:text-8xl"><Count to={x.n} suffix={x.s} /></p>
-                <p className="mt-3 max-w-[14rem] text-base text-white/80 md:text-lg">{x.l}</p>
-              </Rise>
-            ))}
-          </div>
-          <Rise delay={0.1}>
-            <p className="mt-16 max-w-4xl text-lg leading-relaxed text-white/80">
-              From about ten tech groups on the calendar in April 2024 to {groupCount} today. <b className="font-black text-white">{discord.toLocaleString("en-US")}</b> on Discord, <b className="font-black text-white">{INSTAGRAM.toLocaleString("en-US")}</b> on Instagram, <b className="font-black text-white">{LINKEDIN.toLocaleString("en-US")}</b> on LinkedIn, <b className="font-semibold text-white">DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b className="font-semibold text-white">DEVSA FM</b> on YouTube.
-            </p>
-            <p className="mt-4 text-sm text-white/60">How we counted: Luma 2024&ndash;25, devsa.community 2026. Discord live; Instagram and LinkedIn as of Dec 9, 2026.</p>
+            <H2>The Builders <Mute>in the Room</Mute>.</H2>
           </Rise>
         </div>
-      </Bleed>
-
-      {/* 4 · the stack: the list, and a laptop covered in community stickers beside it */}
-      <section className="py-20 md:py-28" data-bg-type="dark">
-        <div className="page-shell grid gap-14 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
+        <div className="page-shell mt-14 grid gap-14 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <div>
             <Rise>
-              <H2>Builders Who Ship <Mute>With Your Tools</Mute>.</H2>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75 md:text-xl">
-                {groupCount} tech groups on one calendar, including <strong className="font-semibold text-white">Alamo Agents</strong>, San Antonio&rsquo;s agent builders, meeting monthly. San Antonio is the seventh-largest city in the US and one of its largest cybersecurity and military hubs. <strong className="font-semibold text-white">DEVSA is how you reach its developers.</strong>
+              <p className="max-w-2xl text-lg leading-relaxed text-white/75 md:text-xl">
+                San Antonio never lacked builders. It lacked anything connecting them. <strong className="font-semibold text-white">DEVSA is that connection</strong>, free to every tech group in the city: learners finding their way in, the organizers who run the groups, and the engineers, analysts and designers who fill the rooms.
+              </p>
+              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/75 md:text-xl">
+                San Antonio is the seventh-largest city in the US and one of its largest cybersecurity and military hubs.
               </p>
             </Rise>
             <ul className="mt-12 divide-y divide-white/10 border-y border-white/10">
@@ -447,19 +394,29 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
               ))}
             </ul>
           </div>
-          <div className="relative hidden lg:block">
-            <div className="sticky top-24 aspect-4/5 w-full overflow-hidden rounded-2xl">
-              <Image src="/hero/sastw-stickers.webp" alt="" fill sizes="40vw" className="object-cover" />
+          <div className="relative">
+            <div className="grid grid-cols-2 gap-4 lg:sticky lg:top-24">
+              <Rise className="relative col-span-2 aspect-16/10 overflow-hidden rounded-2xl">
+                <Image src="/hero/sastw-listening.webp" alt="" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
+              </Rise>
+              <Rise delay={0.1} className="relative aspect-4/5 overflow-hidden rounded-2xl">
+                <Image src="/hero/sastw-stickers.webp" alt="" fill sizes="(min-width:1024px) 20vw, 50vw" className="object-cover" />
+              </Rise>
+              <Rise delay={0.18} className="relative aspect-4/5 overflow-hidden rounded-2xl">
+                <Image src="/hero/replay7.webp" alt="" fill sizes="(min-width:1024px) 20vw, 50vw" className="object-cover" />
+              </Rise>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* what sponsors already built with DEVSA, as two photographs with the story under each */}
-        <div className="page-shell mt-24">
+      {/* 3 · the proof: what sponsors already built with DEVSA, then Startup Week, then the record by year under it */}
+      <section className="pb-20 pt-4 md:pb-28" data-bg-type="dark">
+        <div className="page-shell">
           <Rise>
-            <h3 className="text-3xl font-semibold tracking-[-0.02em] md:text-4xl">Already Built <span className="font-serif font-normal text-white/70">With DEVSA</span>.</h3>
+            <H2>Already Built <Mute>With DEVSA</Mute>.</H2>
           </Rise>
-          <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-8">
+          <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">
             {[
               { img: "/photos/shebuilds-8o8a0032.webp", when: "Mar 8, 2026 · with Lovable", t: "SheBuilds", d: "Lovable started it worldwide. Anthropic and Stripe put credits in builders’ hands. DEVSA brought San Antonio’s builders, and they shipped." },
               { img: "/sponsor/zero-to-agent-room.webp", when: "Apr 25, 2026 · Vercel Global Build Week", t: "Zero to Agent", d: "DEVSA was the official San Antonio community partner: builders shipped AI agents with the Vercel AI SDK, v0 and AI Gateway." },
@@ -479,7 +436,8 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         </div>
       </section>
 
-      {/* 5 · SA Startup + Tech Week, over its own stage */}
+      {/* 4 · SA Startup + Tech Week, over its own stage, with the record by year closing it. The record had its own
+          section over the Access Granted keynote; the hero carries the totals, so the years are a line here (Dec 14). */}
       <Bleed
         src="/photos/sastw-2026-the-model-r00.webp"
         scrim="linear-gradient(90deg,#0a0a0a 0%,rgba(10,10,10,.9) 40%,rgba(10,10,10,.4) 100%),linear-gradient(0deg,#0a0a0a 0%,transparent 30%,transparent 80%,#0a0a0a 100%)"
@@ -487,7 +445,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         <div className="page-shell py-24 md:py-36">
           <Rise className="max-w-5xl">
             <H2>DEVSA Ran the Tech Track <Mute>at SA Startup&nbsp;+ Tech&nbsp;Week</Mute>.</H2>
-            <p className="mt-6 text-lg leading-relaxed text-white/80 md:text-xl">SA Startup + Tech Week 2026, the week&rsquo;s eleventh year. Most of the tech track&rsquo;s registrants were new to it: the newcomers the region&rsquo;s own report says struggle to find their way in.</p>
+            <p className="mt-6 text-lg leading-relaxed text-white/80 md:text-xl">SA Startup + Tech Week 2026, the week&rsquo;s eleventh year. Most of the tech track&rsquo;s registrants had never been to it before.</p>
           </Rise>
           <Rise delay={0.1}>
             <p className="mt-14 font-black leading-none tracking-[-0.05em]" style={{ color: AMBER }}>
@@ -509,10 +467,19 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
               </Rise>
             ))}
           </div>
+          <Rise delay={0.1}>
+            <div className="mt-24 max-w-4xl border-t border-white/25 pt-8">
+              <p className="text-sm font-medium uppercase tracking-[0.15em] text-white/70">The record, by year</p>
+              <p className="mt-4 text-lg leading-relaxed text-white/80 md:text-xl">
+                <b className="font-black text-white">214</b> events on the shared calendar in 2024, <b className="font-black text-white">204</b> in 2025 and <b className="font-black text-white">{(thisYear ?? 190).toLocaleString("en-US")}+</b> so far in 2026, with <b className="font-black text-white">{ownEvents}</b> of DEVSA&rsquo;s own since April 2024. The calendar grew from about ten tech groups to {groupCount}. <b className="font-black text-white">{discord.toLocaleString("en-US")}</b> on Discord, <b className="font-black text-white">{INSTAGRAM.toLocaleString("en-US")}</b> on Instagram, <b className="font-black text-white">{LINKEDIN.toLocaleString("en-US")}</b> on LinkedIn, <b className="font-semibold text-white">DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b className="font-semibold text-white">DEVSA FM</b> on YouTube.
+              </p>
+              <p className="mt-4 text-sm text-white/60">How we counted: Luma 2024&ndash;25, devsa.community 2026. Discord live; Instagram and LinkedIn as of Dec 9, 2026.</p>
+            </div>
+          </Rise>
         </div>
       </Bleed>
 
-      {/* 6 · the four conferences as posters, each card its own loop, top to bottom */}
+      {/* 5 · the four conferences as posters, each card its own loop, top to bottom */}
       <section className="py-20 md:py-28" data-bg-type="dark">
         <div className="page-shell">
           <Rise>
@@ -573,11 +540,11 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         </div>
       </section>
 
-      {/* 7 · the levels: every name and price in a column, the chosen one opened over a photo */}
+      {/* 6 · the levels: every name and price in a column, the chosen one opened over a photo */}
       <section id="levels" className="scroll-mt-20 py-20 md:py-28" data-bg-type="dark">
         <div className="page-shell">
           <Rise>
-            <H2>Put Your Name <Mute>on the Bridge</Mute>.</H2>
+            <H2>Six Ways <Mute>to Sponsor 2027</Mute>.</H2>
             <p className="mt-6 max-w-2xl text-lg text-white/75 md:text-xl">Every sponsorship keeps the calendar, the directory and the rooms free for every builder and every tech group. Videos made for sponsors are shared on DEVSA&rsquo;s socials and YouTube.</p>
           </Rise>
           <Levels />
@@ -593,7 +560,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         </div>
       </section>
 
-      {/* 8 · where it goes, and the ask, over the closing room */}
+      {/* 7 · where the money goes, and the ask, over the closing room */}
       <Bleed
         src="/photos/community-close.webp"
         scrim="linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.82) 45%,rgba(10,10,10,.6) 100%),linear-gradient(180deg,#0a0a0a 0%,transparent 25%)"
@@ -601,7 +568,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         <div className="page-shell grid gap-14 py-24 md:py-36 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
             <Rise>
-              <H2>Keeping <Mute>the</Mute> Bridge Open.</H2>
+              <H2>Where <Mute>the Money</Mute> Goes.</H2>
             </Rise>
             <div className="mt-10 grid gap-8 sm:grid-cols-2">
               <Rise delay={0.1}>
@@ -610,7 +577,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
               </Rise>
               <Rise delay={0.18}>
                 <p className="text-xl font-semibold">Bigger rooms for the conferences</p>
-                <p className="mt-2 leading-relaxed text-white/75">Every DEVSA conference has filled Geekdom&rsquo;s 80 seats. Venues like Stable Hall make room for everyone who wants in.</p>
+                <p className="mt-2 leading-relaxed text-white/75">The conferences have outgrown their room. Venues like Stable Hall make room for everyone who wants in.</p>
               </Rise>
             </div>
           </div>
@@ -619,10 +586,27 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
               <p className="text-4xl font-semibold leading-tight tracking-[-0.02em]">Let&rsquo;s Build It <span className="font-serif font-normal text-white/80">Together</span>.</p>
               <p className="mt-6 text-xl font-semibold">Jesse Hernandez</p>
               <p className="text-white/70">Founder, DEVSA</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              {/* What happens after yes, so the last question is answered before it is asked (Dec 14). */}
+              <ol className="mt-8 space-y-3 border-t border-white/15 pt-6 text-white/80">
+                {[
+                  "Name a level by email or the form.",
+                  "DEVSA confirms what is open and sends the invoice.",
+                  "We plan your sessions and videos with your team, and your credits go up.",
+                ].map((t, n) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="font-black tabular-nums" style={{ color: AMBER }}>{n + 1}</span>
+                    {t}
+                  </li>
+                ))}
+              </ol>
+              {/* A mailto does nothing without a mail app set up, so the Get Involved form sits beside it. */}
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a href={MAILTO} className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100">
                   <Mail className="h-4 w-4" /> {MAIL}
                 </a>
+                <Link href={FORM} className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5">
+                  Use the form <ArrowUpRight className="h-4 w-4" />
+                </Link>
                 <a href={PDF} download className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5">
                   <Download className="h-4 w-4" /> The PDF
                 </a>
