@@ -4,8 +4,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react"
-import { ArrowDown, ArrowUpRight, Download, Mail } from "lucide-react"
+import { ArrowDown, ArrowUpRight, Download, Mail, Play } from "lucide-react"
 import { DREAMTECH_PATH } from "@/data/dreamtech/2027"
+import { MORE_HUMAN_RECAP_VIDEO } from "@/data/events"
 
 /**
  * The 2027 sponsor packet as a page (app/sponsor/page.tsx explains why it is link-only).
@@ -32,7 +33,7 @@ import { DREAMTECH_PATH } from "@/data/dreamtech/2027"
 
 type Props = {
   groupCount: number
-  stack: { label: string; groups: string[] }[]
+  stack: { label: string; short: string; groups: string[] }[]
   since2024: string
   thisYear: number | null
   ownEvents: number
@@ -122,6 +123,45 @@ function Bleed({ src, position = "center", scrim, children }: { src: string; pos
   )
 }
 
+/**
+ * The sample of the video work four of the six levels promise: More Human Than Human's first-edition recap, filmed
+ * by 434 MEDIA, which powered that edition in kind. 434 MEDIA is one of the media partners in DEVSA's network, not an
+ * exclusive one, so the copy says "DEVSA's media partners" and names 434 MEDIA only as this video's maker (Jesse,
+ * Dec 14). Credit it as a partner, never a sponsor, and call it a recap: it is not a sponsor's spotlight. The copy
+ * answers the sponsor's one question, "do I get a video", and leaves the arrangement out.
+ * It loads only on play, with the same poster /about uses.
+ */
+function SampleVideo() {
+  const [playing, setPlaying] = useState(false)
+  return (
+    <div className="grid gap-8 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-12">
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/10">
+        {playing ? (
+          <video autoPlay controls playsInline poster="/photos/about-poster.webp" className="absolute inset-0 h-full w-full">
+            <source src={MORE_HUMAN_RECAP_VIDEO} type="video/mp4" />
+          </video>
+        ) : (
+          <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 h-full w-full cursor-pointer" aria-label="Play the More Human Than Human recap">
+            <Image src="/photos/about-poster.webp" alt="" fill sizes="(min-width:768px) 55vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+            <span aria-hidden className="absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/15" />
+            <span aria-hidden className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-gray-900 shadow-xl transition-transform group-hover:scale-110 md:h-20 md:w-20">
+                <Play className="ml-1 h-7 w-7 fill-current md:h-8 md:w-8" />
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+      <div>
+        <p className="text-4xl font-semibold tracking-[-0.02em] md:text-5xl">The Room, <span className="font-serif font-normal text-white/70">on Film</span>.</p>
+        <p className="mt-5 text-lg leading-relaxed text-white/75">
+          Sponsored conferences, build nights and speaker spotlights each get a video, filmed by DEVSA&rsquo;s media partners and <strong className="font-semibold text-white">yours to share</strong>. This one is More Human Than Human&rsquo;s recap, by 434 MEDIA.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 /* ---------- the levels, highest first ---------- */
 
 // Priced against comparable Texas and developer-community sponsorships in December 2026 (PyTexas, DevOpsDays
@@ -137,7 +177,11 @@ function Bleed({ src, position = "center", scrim, children }: { src: string; pos
 // `note` says who a level is for, and only that; `open` says what's left, and only that (they were one line, mixing
 // "Up to 6" with "One pop-up, built around your speaker"). Update `open` the day a level sells: "Q1 taken · 3 open"
 // is the honest way to show scarcity. `ask` finishes "Ask about …" on the panel's button and the email it writes.
-type Level = { name: string; price: string; per: string; note: string; open: string; ask: string; color: string; photo: string; focus?: string; includes: string[]; proof?: string }
+// `right` sets the photo in the panel's right half on wide screens, fading into the panel on its left edge, for a photo
+// whose subject would otherwise sit under the words (the speaker spotlight, Dec 14). A portrait photo fills
+// the wide panel's whole width, so object-position alone can't move a subject sideways.
+// Tried on the conference and build-night panels too (Dec 14) and taken back: their faces sat behind the perks list.
+type Level = { name: string; price: string; per: string; note: string; open: string; ask: string; color: string; photo: string; focus?: string; right?: string; includes: string[]; proof?: string }
 
 // The levels are a selector (December 2026): every name and price in one column, so they compare at a glance, and
 // one level's perks at a time in a panel over a photo of the rooms. Two earlier forms read as a wall: seven rows with
@@ -165,7 +209,7 @@ const LEVELS: Level[] = [
   // A sponsor's speaker at a custom DEVSA pop-up, promoted on every channel, with a media partner's spotlight video
   // for DEVSA's socials and YouTube (Jesse, December 2026). Deliberately not DEVSA TV: TVSA is public access and
   // non-commercial, so no package may promise or imply airtime there.
-  { name: "A speaker spotlight", price: "$5,000", per: "each", note: "For teams with a speaker builders should hear: one pop-up, built around them", open: "Open, scheduled with you", ask: "a speaker spotlight", color: PINK, photo: "/hero/sastw-the-reading.webp", focus: "50% 22%",
+  { name: "A speaker spotlight", price: "$5,000", per: "each", note: "For teams with a speaker builders should hear: one pop-up, built around them", open: "Open, scheduled with you", ask: "a speaker spotlight", color: PINK, photo: "/hero/sastw-speaker-point.webp", focus: "50% 18%", right: "45% 50%",
     // "Promoted on every DEVSA channel" was dropped because it implied DEVSA TV; name the channels instead. The report
     // is counts only (attendance, views), never who came.
     includes: ["“Presented by” your name", "Your speaker at a custom DEVSA pop-up", "A talk that teaches, not a pitch, shaped with DEVSA", "Promoted on the calendar, in Discord and on DEVSA’s socials", "A media partner films a spotlight video on your speaker", "The video is yours to share, too", "A report on attendance and the video’s views"] },
@@ -192,11 +236,21 @@ function LevelPanel({ l, id }: { l: Level; id?: string }) {
   const mail = `mailto:${MAIL}?subject=${encodeURIComponent(`DEVSA 2027 sponsorship: ${l.name}`)}&body=${encodeURIComponent(`Hi Jesse,\n\nWe'd like to talk about ${l.ask} (${l.price} ${l.per}).\n\n`)}`
   return (
     <div id={id} className="relative isolate flex h-full min-h-[30rem] flex-col justify-end overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-900">
-      <Image src={l.photo} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-10 object-cover" style={{ objectPosition: l.focus }} />
-      <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.55) 100%)" }} />
+      {l.right ? (
+        <>
+          <Image src={l.photo} alt="" fill sizes="100vw" className="-z-10 object-cover md:hidden" style={{ objectPosition: l.focus }} />
+          <div aria-hidden className="absolute inset-y-0 right-0 -z-10 hidden w-[46%] md:block">
+            <Image src={l.photo} alt="" fill sizes="30vw" className="object-cover" style={{ objectPosition: l.right }} />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(90deg,#171717 0%,rgba(23,23,23,0) 45%)" }} />
+          </div>
+        </>
+      ) : (
+        <Image src={l.photo} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-10 object-cover" style={{ objectPosition: l.focus }} />
+      )}
+      <div aria-hidden className="absolute inset-0 -z-10" style={{ background: l.right ? "linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.35) 100%)" : "linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.55) 100%)" }} />
       <div className="p-6 md:p-10">
         <p className="text-3xl font-semibold tracking-[-0.02em] md:text-4xl">{l.name}</p>
-        <p className="mt-2 max-w-xl text-base text-white/75">{l.note}</p>
+        <p className={`mt-2 text-base text-white/75 ${l.right ? "max-w-xl md:max-w-md" : "max-w-xl"}`}>{l.note}</p>
         <p className="mt-4 whitespace-nowrap text-6xl font-black tabular-nums tracking-[-0.03em] md:text-7xl" style={{ color: l.color }}>
           {l.price} <span className="text-lg font-medium tracking-normal text-white/70">{l.per}</span>
         </p>
@@ -283,6 +337,16 @@ const CONFERENCES = [
 
 /* ---------- the page ---------- */
 
+/** A topic with this many groups gets a tile in "The Builders in the Room"; smaller ones share one line. */
+const TILE_MIN = 3
+/** Topic labels that stay capitalized mid-sentence ("Plus groups for Linux, data, …"). */
+const PROPER = /^(Linux|Python|\.NET|Ruby|JavaScript|UI\/UX|Bitcoin|AI)$/
+
+/** "a, b and c" */
+function listJoin(xs: string[]): string {
+  return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`
+}
+
 /** Instagram and LinkedIn followers, as counted Dec 9, 2026 ("How we counted" below). Update both when refreshed. */
 const INSTAGRAM = 1010
 const LINKEDIN = 755
@@ -293,6 +357,11 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
   // The hero's third stat is everyone DEVSA reaches, not one platform (Dec 14): Discord (live) + Instagram + LinkedIn.
   // A person on two platforms counts twice, hence "followers", not "people". The breakdown is in the record section.
   const followers = discord + INSTAGRAM + LINKEDIN
+  // Mixed topics never gets a tile (Dec 14): the tiles show subjects, and it isn't one. It closes the line instead.
+  const subjects = stack.filter((t) => t.label !== "Mixed topics")
+  const mixed = stack.some((t) => t.label === "Mixed topics")
+  const tiles = subjects.filter((t) => t.groups.length >= TILE_MIN)
+  const rest = subjects.filter((t) => t.groups.length < TILE_MIN)
 
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white">
@@ -385,14 +454,26 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
                 San Antonio is the seventh-largest city in the US and one of its largest cybersecurity and military hubs.
               </p>
             </Rise>
-            <ul className="mt-12 divide-y divide-white/10 border-y border-white/10">
-              {stack.map((t) => (
-                <li key={t.label} className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
-                  <span className="text-lg font-semibold">{t.label}</span>
-                  <span className="text-sm leading-relaxed text-white/60 sm:pt-1">{t.groups.join(" · ")}</span>
-                </li>
+            {/* Tiles, not the full list (Dec 14): twelve topics ran two screens, and the six with one or two groups made
+                a 31-group community read thin. A topic gets a tile at TILE_MIN groups, from the live directory, so one
+                grows into a tile with no edit here; the rest are one line, and the full list is the directory's. */}
+            <div className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+              {tiles.map((t, i) => (
+                <Rise key={t.label} delay={i * 0.05} className="border-t border-white/15 pt-4">
+                  <p className="flex items-baseline justify-between gap-4">
+                    <span className="text-lg font-semibold">{t.label}</span>
+                    <span className="font-black tabular-nums text-2xl" style={{ color: [TEAL, PINK, ORANGE][i % 3] }}>{t.groups.length}</span>
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-white/60">{t.groups.join(" · ")}</p>
+                </Rise>
               ))}
-            </ul>
+            </div>
+            <p className="mt-10 max-w-2xl border-t border-white/15 pt-6 text-base leading-relaxed text-white/75">
+              {rest.length > 0 && <>Plus groups for {listJoin(rest.map((t) => (PROPER.test(t.short) ? t.short : t.short.toLowerCase())))}{mixed ? ", and community groups that cover a mix of topics" : ""}. </>}
+              <Link href="/buildingtogether/topics" className="inline-flex items-center gap-1 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                See all {groupCount} tech groups by topic <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </p>
           </div>
           <div className="relative">
             <div className="grid grid-cols-2 gap-4 lg:sticky lg:top-24">
@@ -540,7 +621,18 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         </div>
       </section>
 
-      {/* 6 · the levels: every name and price in a column, the chosen one opened over a photo */}
+      {/* 6 · what a sponsor takes home, before the prices: evidence belongs ahead of the choice, and the recap is the
+          first conference card's, just above. It sat after the levels' fine print until Dec 14, splitting the prices
+          from "Attendee Lists: Never", the objection they raise. */}
+      <section data-bg-type="dark">
+        <div className="page-shell">
+          <Rise>
+            <SampleVideo />
+          </Rise>
+        </div>
+      </section>
+
+      {/* 7 · the levels: every name and price in a column, the chosen one opened over a photo */}
       <section id="levels" className="scroll-mt-20 py-20 md:py-28" data-bg-type="dark">
         <div className="page-shell">
           <Rise>
@@ -560,7 +652,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         </div>
       </section>
 
-      {/* 7 · where the money goes, and the ask, over the closing room */}
+      {/* 8 · where the money goes, and the ask, over the closing room */}
       <Bleed
         src="/photos/community-close.webp"
         scrim="linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.82) 45%,rgba(10,10,10,.6) 100%),linear-gradient(180deg,#0a0a0a 0%,transparent 25%)"
@@ -611,7 +703,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
                   <Download className="h-4 w-4" /> The PDF
                 </a>
               </div>
-              <p className="mt-8 font-semibold" style={{ color: AMBER }}>Commit by January 15, 2027 for a full year of recognition.</p>
+              <p className="mt-8 font-semibold" style={{ color: AMBER }}>Commit by January 31, 2027 for a full year of recognition.</p>
               <p className="mt-2 text-sm leading-relaxed text-white/65">Invoiced by DEVSA, a 501(c)(3) nonprofit. Written acknowledgment provided for your records. EIN 99-2066455.</p>
             </div>
           </Rise>

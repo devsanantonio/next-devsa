@@ -8,27 +8,70 @@
  *
  * Patterns match whole words where a short word hides inside a longer one: "unity" is inside "community" and
  * "game" inside "engage", and before that was fixed fifteen groups were filed under game development. A group
- * can sit under more than one topic; a topic with no groups is left out. Add a topic here when a group appears
+ * sits under one topic only, the first that matches (see groupsByTopic); a topic with no groups is left out. Add a topic here when a group appears
  * that none of these describe.
  */
+// The order is the order every surface lists them in (Jesse, Dec 14): AI, Linux, cybersecurity, students, game
+// design, UI/UX and cloud first, then the languages and data, and the mixed-topic groups last.
 export const TOPICS: [string, RegExp][] = [
+  ["AI, models and agents", /\bai\b|artificial intelligence|machine learning|\bllm|agent|genai/i],
   ["Linux and open source", /linux|red hat|open source|foss/i],
+  // GRC (governance, risk and compliance) is security work; the GRC Engineering Club's description never says "security".
+  ["Cybersecurity", /cyber|security|owasp|def ?con|locksport|hacking|\bhackers?\b|ctf|\bgrc\b|governance, risk/i],
+  // Campus chapters, wherever their subject would otherwise file them (Dec 14): students are half of who DEVSA serves,
+  // and spread across the subjects the pipeline was invisible. Matched before every subject; see MATCH_FIRST.
+  ["Students", /\bstudents?\b|universit|\butsa\b|tamusa|trinity|\bwgu\b/i],
+  ["Game design", /\bgam(e|es|ing)\b|\bunreal\b|\bunity\b/i],
+  // UI and UX only, not "design" at large (Dec 14): the word matched game design (Unreal Engine SA) and an idiom
+  // ("audit-ready by design", the GRC Engineering Club). UXSA is the one group here for now.
+  ["UI/UX", /\bux\b|\bui\b|user experience|user interface/i],
+  ["Cloud", /\baws\b|amazon web services|google cloud|azure|cloud/i],
   ["Python", /python|pysa|\bdjango\b/i],
   [".NET and C#", /\.net|dotnet|c#/i],
   ["Ruby", /ruby|rails/i],
   ["JavaScript and the web", /javascript|typescript|react|node\.?js|web dev/i],
-  ["AI, models and agents", /\bai\b|artificial intelligence|machine learning|\bllm|agent|genai/i],
-  ["Cybersecurity", /cyber|security|owasp|def ?con|locksport|hacking|ctf/i],
-  ["Cloud", /\baws\b|amazon web services|google cloud|azure|cloud/i],
   ["Data", /\bdata\b|analytics|datanauts/i],
-  ["Game development", /\bgam(e|es|ing)\b|\bunreal\b|\bunity\b/i],
-  ["Design and UX", /\bux\b|user experience|design/i],
+  ["Bitcoin", /bitcoin/i],
+  // Community groups that host a mix of topics rather than one specialty. Their descriptions name no subject, so
+  // word-matching can't find them: they are filed by id in FILED_UNDER, and this pattern matches nothing.
+  ["Mixed topics", /(?!)/],
 ]
 
-export function groupsByTopic<T extends { name: string; description: string }>(groups: T[]): (readonly [string, T[]])[] {
-  return TOPICS.map(([topic, re]) => [topic, groups.filter((g) => re.test(`${g.name} ${g.description}`))] as const).filter(
-    ([, gs]) => gs.length > 0
-  )
+/** Topics matched before the rest, whatever their place in the list: a campus security club is a student group first. */
+const MATCH_FIRST = ["Students"]
+
+/**
+ * Groups filed by id, for groups whose words can't place them (Jesse, Dec 14): general community groups that host
+ * a mix of events. Google Developer Group covers all of Google's platforms, not cloud alone; ACM San Antonio is
+ * the professional chapter (ACM UTSA, TAMUSA and Trinity are the campus ones, under Students).
+ */
+const FILED_UNDER: Record<string, string[]> = {
+  "Mixed topics": ["acm-sa", "gdg", "geeks-and-drinks", "atc", "latinas-in-tech"],
+}
+
+/**
+ * Groups kept out of a topic their own words match, by group id. Only for a group whose description lists a topic
+ * among many it touches rather than one it is about: the .NET User Group covers "development, cloud, testing, game dev,
+ * CI/CD, and more", which filed a .NET group under Cloud and game design, where a reader expects cloud and
+ * game groups (Jesse, Dec 14). Everything else is still matched from the group's own words.
+ */
+const NOT_FILED_UNDER: Record<string, string[]> = {
+  Cloud: ["dotnet-user-group"],
+  "Game design": ["dotnet-user-group"],
+}
+
+export function groupsByTopic<T extends { name: string; description: string; id?: string }>(groups: T[]): (readonly [string, T[]])[] {
+  // Each group sits under one topic (Jesse, Dec 14): a list where the same group appears twice reads as padding.
+  // Filed by id first, then the MATCH_FIRST topics, then the first topic in TOPICS whose pattern its words match.
+  const order = [...TOPICS.filter(([t]) => MATCH_FIRST.includes(t)), ...TOPICS.filter(([t]) => !MATCH_FIRST.includes(t))]
+  const topicOf = (g: T): string | undefined => {
+    const byId = g.id ? Object.keys(FILED_UNDER).find((t) => FILED_UNDER[t].includes(g.id!)) : undefined
+    if (byId) return byId
+    const text = `${g.name} ${g.description}`
+    return order.find(([t, re]) => re.test(text) && !(g.id && NOT_FILED_UNDER[t]?.includes(g.id)))?.[0]
+  }
+  const filed = groups.map((g) => [g, topicOf(g)] as const)
+  return TOPICS.map(([topic]) => [topic, filed.filter(([, t]) => t === topic).map(([g]) => g)] as const).filter(([, gs]) => gs.length > 0)
 }
 
 /** A short label and a URL slug per topic, for the wall's topic filter and the hero's quick links
@@ -43,8 +86,12 @@ export const TOPIC_SHORT: Record<string, { label: string; slug: string }> = {
   Cybersecurity: { label: "Cybersecurity", slug: "cybersecurity" },
   Cloud: { label: "Cloud", slug: "cloud" },
   Data: { label: "Data", slug: "data" },
-  "Game development": { label: "Game dev", slug: "games" },
-  "Design and UX": { label: "Design", slug: "design" },
+  // Slugs stay as they were, so /buildingtogether/topics/games and /design keep working.
+  "Game design": { label: "Game design", slug: "games" },
+  "UI/UX": { label: "UI/UX", slug: "design" },
+  Students: { label: "Students", slug: "students" },
+  Bitcoin: { label: "Bitcoin", slug: "bitcoin" },
+  "Mixed topics": { label: "Mixed topics", slug: "mixed" },
 }
 
 export type TopicFilter = { name: string; label: string; slug: string; ids: string[] }

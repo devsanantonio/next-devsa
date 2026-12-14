@@ -46,6 +46,7 @@ export default async function Page() {
   ])
   const stack = topicFilters(profiles).map((t) => ({
     label: t.name,
+    short: t.label,
     groups: t.ids.map((id) => profiles.find((p) => p.id === id)?.name.trim() ?? "").filter(Boolean),
   }))
   return (
