@@ -278,20 +278,33 @@ const CONFERENCES = [
 
 /* ---------- the page ---------- */
 
+/** Instagram and LinkedIn followers, as counted Dec 9, 2026 ("How we counted" below). Update both when refreshed. */
+const INSTAGRAM = 1010
+const LINKEDIN = 755
+
 export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents, discord }: Props) {
   const reduce = useReducedMotion()
   const since = parseInt(since2024.replace(/\D/g, ""), 10) || 600
+  // The hero's third stat is everyone DEVSA reaches, not one platform (Dec 14): Discord (live) + Instagram + LinkedIn.
+  // A person on two platforms counts twice, hence "followers", not "people". The breakdown is in the record section.
+  const followers = discord + INSTAGRAM + LINKEDIN
 
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white">
       {/* 1 · the cover: a full room, and the headline over it */}
       <Bleed
         src="/hero/sastw-room-tables.webp"
-        position="center 55%"
-        scrim="linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 40%,rgba(10,10,10,.45) 72%,rgba(10,10,10,.6) 100%)"
+        position="center 48%"
+        scrim="linear-gradient(90deg,rgba(10,10,10,.55) 0%,rgba(10,10,10,.3) 50%,rgba(10,10,10,0) 80%),linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.8) 18%,rgba(10,10,10,.5) 48%,rgba(10,10,10,.3) 78%,rgba(10,10,10,.55) 100%)"
       >
-        <div className="page-shell flex min-h-dvh flex-col justify-end pb-16 pt-32 md:pb-20">
-          <h1 className="max-w-5xl font-sans text-6xl font-semibold leading-[0.92] tracking-[-0.03em] sm:text-7xl md:text-8xl xl:text-[7.5rem]">
+        {/* The photo is portrait, so a wide screen sees a band of it: 48% keeps the back row's heads below the nav and the
+            front row clear of the gradient across MacBook Air window heights (830–956px). The scrim goes solid only in the last sixth and the bottom padding is
+            tighter, so the photo carries down past the buttons instead of a black band (Dec 14). A second layer darkens the left, where
+            the words sit, and leaves the right of the room bright; a phone, where the words cross the whole photo, gets one more
+            shade. Measured: the headline's brightest spots stay above 4.5:1 at every size, so it reads as body text would (Dec 14). */}
+        <div aria-hidden className="absolute inset-0 bg-[#0a0a0a]/40 md:hidden" />
+        <div className="page-shell relative flex min-h-dvh flex-col justify-end pb-10 pt-32 md:pb-12">
+          <h1 className="max-w-5xl font-sans text-6xl font-semibold leading-[0.92] tracking-[-0.03em] [text-shadow:0_2px_30px_rgba(0,0,0,.5)] sm:text-7xl md:text-8xl xl:text-[7.5rem]">
             {[{ w: "Meet" }, { w: "San" }, { w: "Antonio’s" }, { w: "Builders", serif: true }].map(({ w, serif }, i) => (
               <motion.span
                 key={w}
@@ -311,8 +324,8 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
             transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
           >
             <div>
-              <p className="max-w-2xl text-xl leading-relaxed text-white/85 md:text-2xl">
-                Four conferences a year, every one at capacity, and one channel for the city&rsquo;s tech groups. <strong className="font-semibold text-white">Sponsor 2027 and put your tools in their hands.</strong>
+              <p className="max-w-2xl text-xl leading-relaxed text-white/90 [text-shadow:0_1px_16px_rgba(0,0,0,.5)] md:text-2xl">
+                Four conferences a year, 80 seats each, and one channel for the city&rsquo;s tech groups. <strong className="font-semibold text-white">Sponsor 2027 and put your tools in their hands.</strong>
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="#levels" className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100 sm:py-3">
@@ -329,7 +342,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
               {[
                 { n: groupCount, l: "tech groups" },
                 { n: since, l: "events since 2024", s: "+" },
-                { n: discord, l: "on Discord" },
+                { n: followers, l: "followers" },   // one line, so the three numbers sit level; the breakdown is in the record below
               ].map((x) => (
                 <div key={x.l} className="flex flex-col-reverse">
                   <dt className="mt-1 text-sm text-white/70">{x.l}</dt>
@@ -343,18 +356,16 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
 
       {/* 2 · who you reach: the words on the left, the rooms on the right */}
       <section className="py-20 md:py-28" data-bg-type="dark">
-        <div className="page-shell grid gap-14 lg:grid-cols-2 lg:gap-20">
+        <div className="page-shell grid gap-14 lg:grid-cols-2 lg:items-center lg:gap-20">
           <div>
             <Rise>
-              <H2>The Builders <Mute>Outside the Usual Circles</Mute>.</H2>
+              <H2>The Builders <Mute>in the Room</Mute>.</H2>
             </Rise>
+            {/* Simpler since Dec 14: the State of Innovation quote and its citation came out (the section read as busy, and
+                the argument is DEVSA's own: the groups existed, nothing connected them). Heading, one paragraph, the three people. */}
             <Rise delay={0.1}>
-              <blockquote className="mt-10 font-serif text-2xl leading-snug text-white md:text-3xl">
-                &ldquo;People new to the city or working outside established circles may find it harder to identify the right contacts.&rdquo;
-                <footer className="mt-4 font-sans text-sm text-white/60">2026 San Antonio State of Innovation, Innovation SATX Consortium</footer>
-              </blockquote>
-              <p className="mt-10 text-lg leading-relaxed text-white/75">
-                San Antonio never lacked builders. It lacked anything connecting them. <strong className="font-semibold text-white">DEVSA is that connection</strong>: community infrastructure for San Antonio&rsquo;s learners and builders, and the 501(c)(3) bridge between the city&rsquo;s tech groups. One channel, from the shared calendar and the public directory to DEVSA TV and the Discord, free to every group. You already know the directors and executives. <strong className="font-semibold text-white">This is the people doing the work.</strong>
+              <p className="mt-8 text-lg leading-relaxed text-white/75 md:text-xl">
+                San Antonio never lacked builders. It lacked anything connecting them. <strong className="font-semibold text-white">DEVSA is that connection</strong>: one channel for the city&rsquo;s tech groups, free to every one of them. You already know the executives. <strong className="font-semibold text-white">This is the people doing the work.</strong>
               </p>
             </Rise>
             <dl className="mt-12 grid gap-6 sm:grid-cols-3">
@@ -395,7 +406,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
             <p className="mt-6 max-w-2xl text-lg text-white/80 md:text-xl">The first time DEVSA has measured its own work. Each year&rsquo;s packet tracks it from here.</p>
           </Rise>
           <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-12 lg:grid-cols-4">
-            {/* by year: the hero already carries the totals (tech groups, events since 2024, Discord) */}
+            {/* by year: the hero already carries the totals (tech groups, events since 2024, followers across channels) */}
             {[
               { n: 214, l: "events on the shared calendar in 2024" },
               { n: 204, l: "in 2025" },
@@ -410,9 +421,9 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
           </div>
           <Rise delay={0.1}>
             <p className="mt-16 max-w-4xl text-lg leading-relaxed text-white/80">
-              From about ten tech groups on the calendar in April 2024 to {groupCount} today. <b className="font-black text-white">1,010</b> on Instagram, <b className="font-black text-white">755</b> on LinkedIn, <b className="font-semibold text-white">DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b className="font-semibold text-white">DEVSA FM</b> on YouTube.
+              From about ten tech groups on the calendar in April 2024 to {groupCount} today. <b className="font-black text-white">{discord.toLocaleString("en-US")}</b> on Discord, <b className="font-black text-white">{INSTAGRAM.toLocaleString("en-US")}</b> on Instagram, <b className="font-black text-white">{LINKEDIN.toLocaleString("en-US")}</b> on LinkedIn, <b className="font-semibold text-white">DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b className="font-semibold text-white">DEVSA FM</b> on YouTube.
             </p>
-            <p className="mt-4 text-sm text-white/60">How we counted: Luma 2024&ndash;25, devsa.community 2026. Instagram and LinkedIn as of Dec 9, 2026.</p>
+            <p className="mt-4 text-sm text-white/60">How we counted: Luma 2024&ndash;25, devsa.community 2026. Discord live; Instagram and LinkedIn as of Dec 9, 2026.</p>
           </Rise>
         </div>
       </Bleed>
