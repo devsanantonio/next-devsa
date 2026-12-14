@@ -26,9 +26,10 @@ import {
  * then the call is how they take part. It says what is new this year, never what came before: DreamWeek San Antonio
  * is a partner. Then cut to three sections the same day, because it ran long: nothing is said twice.
  *
- *   the poster          the announcement: the two marks as a lockup, "Bringing the builders to DreamTech.", one
- *                       line on what DreamTech is, the two asks with their deadline (after it, the story and DWSA's
- *                       schedule), and three bands: the dates, Geekdom and the deadline
+ *   the poster          the announcement, in the day banners' look (Dec 14): DWSA's template bars on the sides,
+ *                       "Bringing the builders to DreamTech." (no eyebrow), who powers it, the dates and
+ *                       Geekdom, the two asks with their deadline (after it, the story and DWSA's schedule), and
+ *                       DWSA, DEVSA and Geekdom's marks in a row
  *   Technology for      the story: what DreamWeek San Antonio and DreamTech are, why DEVSA, one row of figures (theirs
  *   people.             and ours), Geekdom and the Official Event badge (#days)
  *   Take part.          both calls behind one switch, each with its form (#talk, #host)
@@ -52,10 +53,10 @@ const montserrat = Montserrat({ subsets: ["latin"], weight: ["700", "800", "900"
 const display = "font-(family-name:--font-montserrat) font-black uppercase tracking-[-0.045em]"
 const label = "font-(family-name:--font-montserrat) text-sm font-extrabold uppercase tracking-[0.2em]"
 const h2 = `${display} text-[clamp(2.8rem,7vw,6.5rem)] leading-[0.88]`
-const RED = "#ee3e2e"
-const BLUE = "#0076c6"
 const GOLD = "#fbb731"
 const DWSA_SCHEDULE = "https://dreamweek.org/schedule"
+/** The layout where the full template bars fit beside the column; the hero's corner crops show everywhere else. */
+const BAR_HIDE = "[@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:hidden"
 
 /*
  * Search and share, matched to the page (2026-12-07). The title keeps what people search for (DreamTech, DreamWeek
@@ -105,22 +106,6 @@ function Closed({ what }: { what: string }) {
   )
 }
 
-/**
- * The hero's three bands, in DreamWeek San Antonio's colours with the text colour each one passes AA in. The date band
- * says "DreamTech", not "Week one/two" (2026-12-07): beside DWSA's mark a bare range or "week one" read as the
- * summit's own dates, which run January 15–31. Its two ranges are all of DreamTech (DEVSA's days and its partners'
- * events, one programme; Jesse, 2026-12-07), in one band since 2026-12-08, when Geekdom confirmed the dates and took
- * the second band, as the social posters credit it. The third is the one fact with a clock on it while the call is
- * open, its deadline; after it, that DreamTech is part of the summit.
- */
-const heroBands = (open: boolean) => [
-  { label: "DreamTech", value: "Jan 19–23 · Jan 26–29", bg: RED, ink: "#14141e" },
-  { label: "Geekdom", value: DREAMTECH_ADDRESS, bg: BLUE, ink: "#ffffff" },
-  open
-    ? { label: "Apply by", value: "Sun · Dec 20", bg: GOLD, ink: "#14141e" }
-    : { label: "DreamWeek San Antonio", value: "Jan 15–31", bg: GOLD, ink: "#14141e" },
-]
-
 export default async function DreamTechPage() {
   const open = callOpenNow()
   // the directory's live count, as /events and /about read it, so the number is never stale
@@ -169,30 +154,57 @@ export default async function DreamTechPage() {
     <main className={`${montserrat.variable} overflow-x-hidden bg-[#14141e] text-white [--gutter:1.5rem] md:[--gutter:3rem] xl:[--gutter:5rem]`} data-bg-type="dark">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
 
-      {/* The announcement (rebuilt from scratch, 2026-12-07). The headline is the news, not the category's name: DEVSA
-          brings San Antonio's builders to DreamTech ("builders", DEVSA's word for its audience, over "the tech": people, not technology; Jesse, 2026-12-07). Centred, a poster rather than a page header, with the two marks above
-          it as the signature of the partnership. The base of the hero is three full-bleed bands in DreamWeek San
-          Antonio's red, blue and gold that carry the facts (the dates, Geekdom, the deadline), so the stripes do a job
-          instead of decorating. Bands are straight; never a chevron, which would read as a redraw of their mark. Text
-          colour per band is measured: ink on red (4.7:1) and gold (10.4:1), white on blue (4.8:1). */}
-      <section className="relative flex min-h-svh flex-col bg-[#14141e]">
-        <style>{`@keyframes band-in { from { clip-path: inset(0 0 0 100%) } to { clip-path: inset(0) } }`}</style>
-        <div className="flex flex-1 flex-col items-center justify-center px-(--gutter) pb-12 pt-24 text-center md:pb-14 [@media(max-height:820px)]:pb-8 [@media(max-height:820px)]:pt-20">
-          <div className="flex items-center gap-5 md:gap-7">
-            <Image src="/dreamtech/dwsa27-logo-15th-reverse.png" alt="DreamWeek San Antonio 2027, 15 years" width={1200} height={239} priority className="h-auto w-[min(46vw,300px)]" />
-            <span aria-hidden className="h-11 w-px bg-white/40 md:h-14" />
-            <Image src="/branding/devsa-alt-logo.svg" alt="DEVSA" width={736} height={552} priority className="h-11 w-auto md:h-14" />
-          </div>
+      {/* The announcement, in the look of DEVSA's DreamTech day banners on dreamweek.org (Dec 14): DreamWeek San
+          Antonio's own template bars down both sides, cropped from their partner kit's base and never redrawn; centred,
+          the headline (no eyebrow: the banners' "Empower → DreamTech" line came off the page, Jesse, Dec 14), one blue line and one line of facts; then the asks;
+          and the three marks in a row as the signature, DreamWeek San Antonio's primary logo first. It replaces three
+          full-bleed bands of red, blue and gold that carried the dates, Geekdom and the deadline: the banners dropped
+          their bands (Dec 13), and the facts now sit in the line under the headline and the deadline under the buttons.
+          The bars' ground (#14141a) is the page's, so their edges don't show.
+          Text colours on #14141e: #5ab0ea 7.4:1, #c7ccdb 11:1, gold 10.4:1. */}
+      {/* Bars: each template image whole, at the hero's full height, as the banners show it (zoomed out, Dec 14), so a
+          bar is 41.9% of the hero's height wide. They show only where both fit beside the column (a landscape screen at
+          least 3:2 and 1024px wide: MacBooks and external monitors); the section pads by that same width, so the
+          column is centred in the space between them. Narrower or taller screens get the column alone. */}
+      <section className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#14141e] [@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:px-[41.9svh]">
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 hidden aspect-[480/1146] [@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:block">
+          <Image src="/dreamtech/dwsa-bars-left.png" alt="" fill priority sizes="42svh" className="object-cover" />
+        </div>
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden aspect-[480/1146] [@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:block">
+          <Image src="/dreamtech/dwsa-bars-right.png" alt="" fill priority sizes="42svh" className="object-cover" />
+        </div>
 
-          <h1 className={`${display} mt-10 text-balance text-[clamp(2.9rem,min(6.6vw,12svh),9rem)] leading-[0.86] md:mt-12 [@media(max-height:820px)]:mt-6`}>
-            Bringing the builders<br className="hidden sm:block" />{" "}
-            <span style={{ color: "#5ab0ea" }}>to DreamTech.</span>
+        {/* Where the full bars don't fit (phones, tablets, narrow windows), each bar's top group and bottom group sit in
+            the four corners, so the DreamWeek San Antonio look survives on the screen most people use. Each box is half
+            the image's height (aspect 480/573), so cover shows exactly one group. */}
+        {[
+          { src: "/dreamtech/dwsa-bars-left.png", pos: "top-[3.1rem] left-0", fit: "object-top" },
+          { src: "/dreamtech/dwsa-bars-right.png", pos: "top-[3.1rem] right-0", fit: "object-top" },
+          { src: "/dreamtech/dwsa-bars-left.png", pos: "bottom-0 left-0", fit: "object-bottom" },
+          { src: "/dreamtech/dwsa-bars-right.png", pos: "bottom-0 right-0", fit: "object-bottom" },
+        ].map((c) => (
+          <div key={c.pos + c.src} aria-hidden className={`pointer-events-none absolute ${c.pos} aspect-[480/573] w-[min(24vw,9rem)] ${BAR_HIDE}`}>
+            <Image src={c.src} alt="" fill sizes="9rem" className={`object-cover ${c.fit}`} />
+          </div>
+        ))}
+
+        <div className="relative flex w-full max-w-5xl flex-col items-center px-(--gutter) pb-14 pt-28 text-center [@media(max-height:820px)]:pb-10 [@media(max-height:820px)]:pt-24 [@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:px-8">
+          {/* Three lines, always broken here (a balanced wrap left "THE" alone between the bars). Beside the bars the size
+              follows the room between them: 100vw less both bars (83.8svh) and a margin, over "BRINGING THE"'s width
+              of about 7.3 times the font size. */}
+          <h1 className={`${display} text-[clamp(2.6rem,min(6vw,11svh),7.5rem)] leading-[0.88] [@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:text-[min(7.5rem,11svh,calc((100vw_-_83.8svh_-_4rem)/7.6))]`}>
+            Bringing the<br />builders to<br />DreamTech.
           </h1>
 
-          <p className="mt-7 max-w-3xl text-pretty text-lg leading-relaxed text-[#c7ccdb] md:text-2xl [@media(max-height:820px)]:mt-5 [@media(max-height:820px)]:md:text-xl">
-            DreamTech is DreamWeek San Antonio&apos;s tech category. This January{" "}
-            <span className="text-white">San Antonio&apos;s learners and builders power it</span>: nine days of talks,
-            workshops and demos downtown.
+          {/* Says what DreamTech is, leading with the platform (Dec 14): the eyebrow and the old paragraph had carried it.
+              Not "powered by San Antonio's learners and builders": "builders" twice in three lines. */}
+          <p className="mt-6 text-pretty font-(family-name:--font-montserrat) text-xl font-bold text-[#5ab0ea] md:text-3xl [@media(max-height:820px)]:mt-4">
+            DreamWeek San Antonio&apos;s tech category
+          </p>
+          <p className="mt-2 text-pretty font-(family-name:--font-montserrat) text-base font-semibold text-[#c7ccdb] md:text-xl">
+            <span className="whitespace-nowrap">Jan 19&ndash;23 &amp; 26&ndash;29, 2027</span>
+            <span className="hidden sm:inline"> &middot; </span><br className="sm:hidden" />
+            <span className="whitespace-nowrap">Geekdom, 3rd Floor</span>
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3 md:gap-4 [@media(max-height:820px)]:mt-6">
@@ -208,25 +220,27 @@ export default async function DreamTechPage() {
               </>
             )}
           </div>
-        </div>
+          <p className={`${label} mt-5 text-xs md:text-sm`} style={{ color: GOLD }}>
+            {open ? `Apply by ${DREAMTECH_CLOSES_LABEL}` : "Part of DreamWeek San Antonio · Jan 15–31"}
+          </p>
+          {/* While the call is open both buttons are for speakers and hosts; this is the path for everyone coming to
+              watch, and the registration link DreamWeek San Antonio's kit asks partners to carry. RSVPs happen on
+              dreamweek.org. Once DEVSA's days are approved, point it at their listings. After the call it is the
+              outline button above. No dates or hours here: DreamTech's range includes partners' events with their own. */}
+          {open && (
+            <a href={DWSA_SCHEDULE} target="_blank" rel="noopener noreferrer" className="mt-3 text-sm font-semibold text-[#c7ccdb] underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white md:text-base">
+              Just coming to watch? RSVP on dreamweek.org &#8599;
+            </a>
+          )}
 
-        <ul className="font-(family-name:--font-montserrat) text-base font-extrabold uppercase tracking-[0.08em] md:text-xl">
-          {heroBands(open).map((b, i) => (
-            <li
-              key={b.value}
-              className="flex items-baseline justify-between gap-4 px-(--gutter) py-3.5 motion-safe:animate-[band-in_0.9s_cubic-bezier(0.22,1,0.36,1)_both] md:py-4 [@media(max-height:820px)]:py-2.5 [@media(max-height:820px)]:md:py-2.5"
-              style={{ background: b.bg, color: b.ink, animationDelay: `${250 + i * 140}ms` }}
-            >
-              <span>{b.label}</span>
-              {/* wraps only between its parts, so "110 E Houston St, 3rd Floor" never breaks inside "3rd Floor" on a phone */}
-              <span className="text-right">
-                {b.value.split(", ").map((part, j, all) => (
-                  <span key={part}><span className="whitespace-nowrap">{part}{j < all.length - 1 ? "," : ""}</span>{j < all.length - 1 ? " " : ""}</span>
-                ))}
-              </span>
-            </li>
-          ))}
-        </ul>
+          <div className="mt-12 flex items-center gap-3.5 sm:gap-5 md:mt-14 md:gap-7 [@media(max-height:820px)]:mt-8">
+            <Image src="/dreamtech/dwsa27-logo-reverse.png" alt="DreamWeek San Antonio 2027" width={3000} height={657} priority className="h-7 w-auto sm:h-9 md:h-12" />
+            <span aria-hidden className="h-6 w-px bg-white/35 sm:h-8 md:h-11" />
+            <Image src="/branding/devsa-alt-logo.svg" alt="DEVSA" width={736} height={552} priority className="h-7 w-auto sm:h-8 md:h-10" />
+            <span aria-hidden className="h-6 w-px bg-white/35 sm:h-8 md:h-11" />
+            <Image src="/dreamtech/geekdom-white.svg" alt="Geekdom" width={200} height={60} className="h-6 w-auto sm:h-7 md:h-9" />
+          </div>
+        </div>
       </section>
 
       {/* The story, in one section (Jesse, 2026-12-07: the page ran long; this was three sections saying overlapping

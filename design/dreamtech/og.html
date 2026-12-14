@@ -2,52 +2,57 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- /events/dreamtech's share image, 1200x630, built from the page's own hero (2026-12-07): the two marks as a lockup,
-     BRINGING THE BUILDERS / TO DREAMTECH., and the hero's three bands. Rendered by og.cjs to public/dreamtech/.
+<!-- /events/dreamtech's share image, 1200x630, built from the page's hero (rebuilt Dec 14, 2026, in the look of DEVSA's
+     DreamTech day banners): DreamWeek San Antonio's template bars down both sides, whole, at the card's full height;
+     BRINGING THE / BUILDERS TO / DREAMTECH.; what DreamTech is; the dates; one line that changes with the call; and
+     DWSA, DEVSA and Geekdom's marks. Rendered by og.cjs to public/dreamtech/.
 
-       ?s=open    while the call is open: the gold band is the deadline   -> og-open.png
-       ?s=closed  after December 20: the gold band is the room            -> og-closed.png
+       ?s=open    while the call is open: "Apply by Sunday, December 20"   -> og-open.png
+       ?s=closed  after December 20: "RSVP at dreamweek.org", the registration line DWSA's partner kit asks for on
+                  every graphic                                            -> og-closed.png
 
-     DWSA's mark is their kit's PNG, untouched; DEVSA is its alt logo. Band text colours as on the page: ink on red
-     and gold, white on blue. After the call closes the card carries the registration line DWSA's partner kit asks
-     for on every graphic ("Put your registration link on every graphic"), 2026-12-12. -->
+     Marks are their files, untouched. After DWSA approves DEVSA's days, add the Official Event badge and re-render. -->
 <style>
-  @font-face { font-family: MO; font-weight: 900; src: url(../stickers/fonts/Montserrat-Black.ttf) }
+  @font-face { font-family: MO; src: url(Montserrat-VF.ttf); font-weight: 100 900 }
   * { margin: 0; box-sizing: border-box }
   html, body { width: 1200px; height: 630px; overflow: hidden; background: #14141e }
-  body { font-family: MO; color: #fff; -webkit-font-smoothing: antialiased }
-  .p { width: 1200px; height: 630px; display: flex; flex-direction: column }
-  .top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 30px 60px 22px }
-  .lockup { display: flex; align-items: center; gap: 24px }
-  .lockup span { width: 2px; height: 58px; background: rgba(255,255,255,.4) }
-  h1 { font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .86; text-align: center; font-size: 92px }
-  .rsvp { font-weight: 900; font-size: 24px; letter-spacing: .08em; text-transform: uppercase; color: #c7ccdb }
-  .bands div { display: flex; justify-content: space-between; padding: 13px 60px; font-weight: 900; font-size: 22px; letter-spacing: .08em; text-transform: uppercase }
+  body { font-family: MO; color: #fff; -webkit-font-smoothing: antialiased; position: relative }
+  .bar { position: absolute; top: 0; height: 630px; width: auto }
+  .bar.l { left: 0 } .bar.r { right: 0 }
+  .mid { position: absolute; left: 264px; right: 264px; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
+  h1 { font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .88; font-size: 80px; white-space: nowrap }
+  .sub { margin-top: 20px; font-weight: 700; font-size: 27px; color: #5ab0ea; white-space: nowrap }
+  .when { margin-top: 6px; font-weight: 600; font-size: 21px; color: #c7ccdb; white-space: nowrap }
+  .call { margin-top: 20px; font-weight: 800; font-size: 17px; letter-spacing: .2em; text-transform: uppercase; color: #fbb731 }
+  .call b { color: #fff; font-weight: 800 }
+  .logos { margin-top: 30px; display: flex; align-items: center; gap: 20px }
+  .logos span { width: 1px; height: 34px; background: rgba(255,255,255,.35) }
 </style>
 </head>
 <body>
-<div class="p">
-  <div class="top">
-    <div class="lockup">
-      <img src="../../public/dreamtech/dwsa27-logo-15th-reverse.png" style="width:250px">
-      <span></span>
-      <img src="../../public/branding/devsa-alt-logo.svg" style="height:56px">
-    </div>
-    <h1>Bringing the builders<br><span style="color:#5ab0ea">to DreamTech.</span></h1>
-    <p class="rsvp" id="rsvp" hidden>RSVP at <span style="color:#fff">dreamweek.org</span></p>
+<img class="bar l" src="../../public/dreamtech/dwsa-bars-left.png" alt="">
+<img class="bar r" src="../../public/dreamtech/dwsa-bars-right.png" alt="">
+<div class="mid">
+  <h1 id="h">Bringing the<br>builders to<br>DreamTech.</h1>
+  <p class="sub" id="sub">DreamWeek San Antonio&rsquo;s tech category</p>
+  <p class="when">Jan 19&ndash;23 &amp; 26&ndash;29, 2027 &middot; Geekdom, 3rd Floor</p>
+  <p class="call" id="call"></p>
+  <div class="logos">
+    <img src="../../public/dreamtech/dwsa27-logo-reverse.png" style="height:40px" alt="">
+    <span></span>
+    <img src="../../public/branding/devsa-alt-logo.svg" style="height:34px" alt="">
+    <span></span>
+    <img src="../../public/dreamtech/geekdom-white.svg" style="height:30px" alt="">
   </div>
-  <div class="bands" id="bands"></div>
 </div>
 <script>
 const closed = new URLSearchParams(location.search).get('s') === 'closed'
-const B = [
-  ['DreamTech', 'Tue–Sat · Jan 19–23', '#ee3e2e', '#14141e'],
-  ['DreamTech', 'Tue–Fri · Jan 26–29', '#0076c6', '#fff'],
-  closed ? ['Geekdom', '110 E Houston St, 3rd Floor', '#fbb731', '#14141e'] : ['Apply by', 'Sun · Dec 20', '#fbb731', '#14141e'],
-]
-document.getElementById('rsvp').hidden = !closed
-document.getElementById('bands').innerHTML = B.map(([a, b, bg, ink]) => `<div style="background:${bg};color:${ink}"><span>${a}</span><span>${b}</span></div>`).join('')
-window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])
+document.getElementById('call').innerHTML = closed ? 'RSVP at <b>dreamweek.org</b>' : 'Apply by Sunday, December 20'
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => {
+  // keep every line inside the column between the bars, with a margin
+  for (const id of ['h', 'sub']) { const el = document.getElementById(id), w = el.scrollWidth
+    if (w > 640) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * 640 / w) + 'px' }
+})
 </script>
 </body>
 </html>
