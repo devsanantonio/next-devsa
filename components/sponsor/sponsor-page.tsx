@@ -38,6 +38,8 @@ type Props = {
   thisYear: number | null
   ownEvents: number
   discord: number
+  /** Whether the January 31, 2027 commit-by date is still ahead (app/sponsor/page.tsx works it out). */
+  commitByOpen: boolean
 }
 
 const TEAL = "#00b2a9", PINK = "#ef426f", ORANGE = "#ff8200", AMBER = "#ffcf6a"
@@ -178,21 +180,24 @@ function SampleVideo() {
 // "Up to 6" with "One pop-up, built around your speaker"). Update `open` the day a level sells: "Q1 taken · 3 open"
 // is the honest way to show scarcity. `ask` finishes "Ask about …" on the panel's button and the email it writes.
 // `right` sets the photo in the panel's right half on wide screens, fading into the panel on its left edge, for a photo
-// whose subject would otherwise sit under the words (the speaker spotlight, Dec 14). A portrait photo fills
+// whose subject would otherwise sit under the words. Every level uses it since Dec 14, each with one person mid-action and
+// the face in the photo's top third, so it lands beside the title and price rather than behind the perks. A portrait photo fills
 // the wide panel's whole width, so object-position alone can't move a subject sideways.
-// Tried on the conference and build-night panels too (Dec 14) and taken back: their faces sat behind the perks list.
-type Level = { name: string; price: string; per: string; note: string; open: string; ask: string; color: string; photo: string; focus?: string; right?: string; includes: string[]; proof?: string }
+// (The conference and build-night photos before these were taken back from it: their faces sat behind the perks.)
+// `lift` starts the photo's frame above the panel (a negative top), zooming it from the bottom up so a face that sits
+// mid-photo rises beside the title, and the person reads as close as the speaker spotlight's.
+type Level = { name: string; price: string; per: string; note: string; open: string; ask: string; color: string; photo: string; focus?: string; right?: string; lift?: string; includes: string[]; proof?: string }
 
 // The levels are a selector (December 2026): every name and price in one column, so they compare at a glance, and
 // one level's perks at a time in a panel over a photo of the rooms. Two earlier forms read as a wall: seven rows with
 // their perks run together on one line, then seven cards. Price order, highest first; "/ year" or "each" says which
 // kind of level it is. Photos are backdrops, never captioned (memory: never assert what a photo shows).
 const LEVELS: Level[] = [
-  { name: "Founding sponsor", price: "$25,000", per: "/ year", note: "For companies backing DEVSA’s whole year", open: "6 of 6 open", ask: "founding sponsorship", color: TEAL, photo: "/photos/buildingtogether-hero.webp", focus: "50% 30%",
+  { name: "Founding sponsor", price: "$25,000", per: "/ year", note: "For companies backing DEVSA’s whole year", open: "6 of 6 open", ask: "founding sponsorship", color: TEAL, photo: "/hero/morehuman-9676.webp", focus: "60% 30%", right: "78% 50%", lift: "-48%",
     // Neither the footer credit nor the founding list is built yet. "For good" is a standing promise: the founding list
     // keeps a company after it stops paying, because 2027 is the year DEVSA's sponsorship began and that stays true.
     includes: ["Your name in the footer of every page on devsa.community", "Listed for good as one of DEVSA’s founding sponsors", "A 5-minute talk at the conference you choose", "A table at every conference and 10 reserved seats a year", "Your logo first on the thank-you screen at every conference", "A documentary-style spotlight video on your team, yours to share too", "Your own DEVSA FM edition, 2½ hours live", "Featured on DEVSA’s socials through the year", "A quarterly report on the calendar, the conferences and your video’s views"] },
-  { name: "A conference", price: "$12,000", per: "each", note: "For putting your name on a full day and a full room", open: "4 of 4 open · Feb, May, Aug, Sept–Oct", ask: "a conference", color: PINK, photo: "/hero/sastw-stage-wide.webp", focus: "50% 50%",
+  { name: "A conference", price: "$12,000", per: "each", note: "For putting your name on a full day and a full room", open: "4 of 4 open · Feb, May, Aug, Sept–Oct", ask: "a conference", color: PINK, photo: "/hero/sastw-the-reading.webp", focus: "50% 22%", right: "50% 50%", lift: "-8%",
     // "Venues like Stable Hall" left the note (December 2026): Stable Hall is what sponsorship would make possible,
     // not a booked venue, and the cards above say Geekdom, 80 seats. Each conference gets a themed DEVSA FM edition;
     // the presenting sponsor gets one scene in it (the founding level gets a whole edition), under the same FM rules.
@@ -200,7 +205,7 @@ const LEVELS: Level[] = [
     includes: ["“Presented by” your name, as the only presenting sponsor", "Your name on the conference’s page, posters and share graphics", "A 5-minute opening from the stage", "A table and 6 reserved seats", "Your spotlight in the conference recap video", "The recap is yours to share, too", "Your scene in the conference’s DEVSA FM edition", "Promoted on the calendar, in Discord and on DEVSA’s socials", "A report on attendance, first-timers and the recap’s views"] },
   // A build night is builders at tables with laptops open and demos at the end. DEVSA brings a media team from its
   // local partners to film it, and the spotlight video is built into the price (Jesse, December 2026).
-  { name: "A build night", price: "$7,500", per: "each", note: "For developer-relations teams putting their tools in builders’ hands, in person or on Discord", open: "Open, scheduled with you · or co-host, up to 3 companies at $3,500 each", ask: "a build night", color: ORANGE, photo: "/hero/sastw-workshop.webp", focus: "50% 55%",
+  { name: "A build night", price: "$7,500", per: "each", note: "For developer-relations teams putting their tools in builders’ hands, in person or on Discord", open: "Open, scheduled with you · or co-host, up to 3 companies at $3,500 each", ask: "a build night", color: ORANGE, photo: "/hero/ltai-talk.webp", focus: "60% 30%", right: "70% 50%", lift: "-30%",
     // the level a devrel team buys, so it points back at the two rooms above where sponsors' tools were in builders' hands
     proof: "Like SheBuilds and Zero to Agent, above",
     // The perks describe the full $7,500 night; co-hosting is the note's cheaper option. "What builders made", not
@@ -217,14 +222,14 @@ const LEVELS: Level[] = [
   // visitors; the share graphics the site makes, which travel with every shared event link; and the Monday
   // calendar post in DEVSA's Discord. On another group's event card the credit is a small footer line, never a
   // logo on their event, and a group can opt out; none of these slots is built yet, so build them before selling it.
-  { name: "Calendar sponsor", price: "$5,000", per: "/ year", note: "For being seen wherever people look for the next event", open: "1 of 1 open · one sponsor a year", ask: "the calendar", color: TEAL, photo: "/conferences/pysanantonio/4w1a6910.webp", focus: "50% 50%",
+  { name: "Calendar sponsor", price: "$5,000", per: "/ year", note: "For being seen wherever people look for the next event", open: "1 of 1 open · one sponsor a year", ask: "the calendar", color: TEAL, photo: "/hero/techday2.webp", focus: "75% 30%", right: "80% 50%", lift: "-30%",
     // Refresh each quarter from Vercel Web Analytics (unique visitors on /events and /events/[slug], production,
     // bots excluded): `vercel metrics vercel.analytics.page_view.count --aggregation unique/visitorId`.
     proof: "About 600 people a month on the calendar pages, November 2026",
     includes: ["“Supported by” your name on the calendar and every event page", "The only sponsor on the calendar, all year", "Your name on every event’s share graphic", "Your name on the Monday “This week” graphic in DEVSA’s Discord", "Your logo on the thank-you screen at every conference", "A table at one conference", "4 reserved seats a year", "A quarterly report on the calendar’s visitors"] },
   // The floor (Jesse, December 2026). A $1,000 Local level existed briefly, then was folded into Supporter, then
   // dropped: anything under $2,500 is a gift through Donate, linked under the list, not a sponsorship.
-  { name: "Supporter", price: "$2,500", per: "/ year", note: "For companies that want to keep the rooms going", open: "Open to any number", ask: "supporting DEVSA", color: PINK, photo: "/conferences/more-human/0p3a9782.webp", focus: "50% 50%",
+  { name: "Supporter", price: "$2,500", per: "/ year", note: "For companies that want to keep the rooms going", open: "Open to any number", ask: "supporting DEVSA", color: PINK, photo: "/hero/morehuman-9715.webp", focus: "50% 30%", right: "55% 50%", lift: "-48%",
     // The supporters list on devsa.community isn't built yet (a short section on /buildingtogether would do); build
     // it before selling this level. The thank-you screen is a slide in each conference's opening deck: founding
     // sponsors first and largest, then the calendar sponsor, then supporters, so the screen shows the levels.
@@ -239,7 +244,7 @@ function LevelPanel({ l, id }: { l: Level; id?: string }) {
       {l.right ? (
         <>
           <Image src={l.photo} alt="" fill sizes="100vw" className="-z-10 object-cover md:hidden" style={{ objectPosition: l.focus }} />
-          <div aria-hidden className="absolute inset-y-0 right-0 -z-10 hidden w-[46%] md:block">
+          <div aria-hidden className="absolute bottom-0 right-0 -z-10 hidden w-[46%] md:block" style={{ top: l.lift ?? 0 }}>
             <Image src={l.photo} alt="" fill sizes="30vw" className="object-cover" style={{ objectPosition: l.right }} />
             <div className="absolute inset-0" style={{ background: "linear-gradient(90deg,#171717 0%,rgba(23,23,23,0) 45%)" }} />
           </div>
@@ -247,7 +252,10 @@ function LevelPanel({ l, id }: { l: Level; id?: string }) {
       ) : (
         <Image src={l.photo} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-10 object-cover" style={{ objectPosition: l.focus }} />
       )}
-      <div aria-hidden className="absolute inset-0 -z-10" style={{ background: l.right ? "linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.35) 100%)" : "linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.55) 100%)" }} />
+      {/* The lighter top is for the wide layout, where the photo sits beside the words. On a phone the photo is behind
+          them, and a bright one (the conference stage's white wall) needs the darker scrim to keep the price legible. */}
+      <div aria-hidden className={`absolute inset-0 -z-10 ${l.right ? "md:hidden" : ""}`} style={{ background: `linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,${l.right ? ".72" : ".55"}) 100%)` }} />
+      {l.right && <div aria-hidden className="absolute inset-0 -z-10 hidden md:block" style={{ background: "linear-gradient(0deg,#0a0a0a 0%,rgba(10,10,10,.9) 45%,rgba(10,10,10,.35) 100%)" }} />}
       <div className="p-6 md:p-10">
         <p className="text-3xl font-semibold tracking-[-0.02em] md:text-4xl">{l.name}</p>
         <p className={`mt-2 text-base text-white/75 ${l.right ? "max-w-xl md:max-w-md" : "max-w-xl"}`}>{l.note}</p>
@@ -351,7 +359,7 @@ function listJoin(xs: string[]): string {
 const INSTAGRAM = 1010
 const LINKEDIN = 755
 
-export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents, discord }: Props) {
+export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents, discord, commitByOpen }: Props) {
   const reduce = useReducedMotion()
   const since = parseInt(since2024.replace(/\D/g, ""), 10) || 600
   // The hero's third stat is everyone DEVSA reaches, not one platform (Dec 14): Discord (live) + Instagram + LinkedIn.
@@ -526,7 +534,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         <div className="page-shell py-24 md:py-36">
           <Rise className="max-w-5xl">
             <H2>DEVSA Ran the Tech Track <Mute>at SA Startup&nbsp;+ Tech&nbsp;Week</Mute>.</H2>
-            <p className="mt-6 text-lg leading-relaxed text-white/80 md:text-xl">SA Startup + Tech Week 2026, the week&rsquo;s eleventh year. Most of the tech track&rsquo;s registrants had never been to it before.</p>
+            <p className="mt-6 text-lg leading-relaxed text-white/80 md:text-xl">SA Startup + Tech Week 2026, the week&rsquo;s eleventh year.</p>
           </Rise>
           <Rise delay={0.1}>
             <p className="mt-14 font-black leading-none tracking-[-0.05em]" style={{ color: AMBER }}>
@@ -637,7 +645,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
         <div className="page-shell">
           <Rise>
             <H2>Six Ways <Mute>to Sponsor 2027</Mute>.</H2>
-            <p className="mt-6 max-w-2xl text-lg text-white/75 md:text-xl">Every sponsorship keeps the calendar, the directory and the rooms free for every builder and every tech group. Videos made for sponsors are shared on DEVSA&rsquo;s socials and YouTube.</p>
+            <p className="mt-6 max-w-2xl text-lg text-white/75 md:text-xl">Every sponsorship keeps the calendar, the directory and the rooms free for every builder and every tech group.</p>
           </Rise>
           <Levels />
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-white/60">
@@ -703,7 +711,11 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
                   <Download className="h-4 w-4" /> The PDF
                 </a>
               </div>
-              <p className="mt-8 font-semibold" style={{ color: AMBER }}>Commit by January 31, 2027 for a full year of recognition.</p>
+              {/* The date line switches itself off on Feb 1, 2027 (San Antonio time); the line after it needs no date. The PDF
+                  can't switch: re-render design/sponsor-packet with its own line changed that day. */}
+              <p className="mt-8 font-semibold" style={{ color: AMBER }}>
+                {commitByOpen ? "Commit by January 31, 2027 for a full year of recognition." : "Annual levels run twelve months from the day you commit."}
+              </p>
               <p className="mt-2 text-sm leading-relaxed text-white/65">Invoiced by DEVSA, a 501(c)(3) nonprofit. Written acknowledgment provided for your records. EIN 99-2066455.</p>
             </div>
           </Rise>

@@ -36,6 +36,13 @@ export const metadata: Metadata = {
   },
 }
 
+/** The commit-by date on the closing card, January 31, 2027, ends at midnight San Antonio time (CST, UTC-6). */
+const COMMIT_BY_ENDS = Date.parse("2027-02-01T00:00:00-06:00")
+
+function commitByOpen(): boolean {
+  return Date.now() < COMMIT_BY_ENDS
+}
+
 export default async function Page() {
   const [communities, profiles, record, own, discord] = await Promise.all([
     listCommunities(),
@@ -57,6 +64,7 @@ export default async function Page() {
       thisYear={record?.thisYear ?? null}
       ownEvents={own ?? 40}
       discord={discord}
+      commitByOpen={commitByOpen()}
     />
   )
 }
