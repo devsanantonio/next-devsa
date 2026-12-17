@@ -13,11 +13,14 @@ import { DREAMTECH_ADDRESS, DREAMTECH_CLOSES_LABEL, DREAMTECH_LABEL, DREAMTECH_P
 
 // the two marks, as the page's lockup: DreamWeek San Antonio's from its partner kit, untouched, then DEVSA's alt
 // logo (its one-colour cut, as on partner pieces), as a PNG because mail clients don't reliably show SVG
-const HEADER = `<table role="presentation" style="border-collapse: collapse;"><tr>
+export const DREAMTECH_EMAIL_HEADER = `<table role="presentation" style="border-collapse: collapse;"><tr>
   <td style="padding: 0 18px 0 0; vertical-align: middle;"><img src="${SITE}/dreamtech/dwsa27-logo-15th-reverse.png" alt="DreamWeek San Antonio 2027" width="190" style="display: block; width: 190px; height: auto; border: 0;" /></td>
   <td style="padding: 0 18px 0 0; vertical-align: middle;"><div style="width: 1px; height: 40px; background-color: rgba(255,255,255,0.35);"></div></td>
   <td style="vertical-align: middle;"><img src="${SITE}/dreamtech/devsa-alt-logo.png" alt="DEVSA" width="56" style="display: block; width: 56px; height: auto; border: 0;" /></td>
 </tr></table>`
+
+/** DreamWeek San Antonio's red, blue and gold, as the card's top rule. */
+export const DREAMTECH_EMAIL_BAR: [string, string, string] = ["#ee3e2e", "#0076c6", "#fbb731"]
 
 /** The week a speaker picked rides in `considerFor` as "DreamTech 2027: Jan 19–21" (components/dreamtech/dreamtech-forms.tsx). */
 function weekLine(considerFor: string | null | undefined): string | null {
@@ -43,8 +46,8 @@ export function DreamtechTalkThankYouEmail({
   return emailShell({
     title: "Your DreamTech talk is in",
     preheader: `We have "${esc(sessionTitle)}" for DreamTech at DreamWeek San Antonio 2027.`,
-    header: HEADER,
-    bar: ["#ee3e2e", "#0076c6", "#fbb731"],
+    header: DREAMTECH_EMAIL_HEADER,
+    bar: DREAMTECH_EMAIL_BAR,
     body: `
       ${eyebrow("DreamTech &middot; DreamWeek San Antonio 2027", "#5ab0ea")}
       ${heading(`Thanks, ${firstNameOf(name)}. Your talk is in.`)}

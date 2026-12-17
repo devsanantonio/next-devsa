@@ -68,7 +68,7 @@ export function SpeakerDeclinedEmail({ name, sessionTitle, eventName, group }: {
       ${eyebrow("About your submission")}
       ${heading(`Thank you for submitting, ${firstNameOf(name)}.`)}
       ${paragraph(`We had more strong talks than slots for ${esc(eventName)}, and couldn&rsquo;t fit &ldquo;${esc(sessionTitle)}&rdquo; into this program.`)}
-      ${paragraph("Please don&rsquo;t let that stop you: San Antonio&rsquo;s meetups are always looking for speakers, and a talk that didn&rsquo;t fit here is often a great fit there. Reply if you&rsquo;d like an introduction.", { last: true })}
+      ${paragraph("Please don&rsquo;t let that stop you: San Antonio&rsquo;s tech groups are always looking for speakers, and a talk that didn&rsquo;t fit here is often a great fit there. Reply if you&rsquo;d like an introduction.", { last: true })}
     `,
   })
 }

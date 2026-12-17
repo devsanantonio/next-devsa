@@ -103,7 +103,7 @@ export async function attendeesOf(eventId: string): Promise<Attendee[]> {
 export async function sendToAttendees(
   attendees: Attendee[],
   build: (a: Attendee) => { subject: string; html: string },
-  replyTo: string = EMAIL_REPLY_TO
+  replyTo: string | string[] = EMAIL_REPLY_TO
 ): Promise<{ sent: Attendee[]; configured: boolean }> {
   if (!isResendConfigured() || !resend) return { sent: [], configured: false };
   const sent: Attendee[] = [];

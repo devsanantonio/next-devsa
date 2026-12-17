@@ -234,6 +234,24 @@ export interface NewsletterSubscription {
   status: 'active' | 'unsubscribed';
 }
 
+/**
+ * When and where an accepted talk runs, set in the admin's speaker panel. DreamTech's acceptance email is built from
+ * it (lib/emails/dreamtech-talk-accepted.ts). Date and times are San Antonio's wall clock, as typed.
+ */
+export interface SpeakerSchedule {
+  /** "2027-01-21" */
+  date: string;
+  /** "12:15", 24-hour */
+  start: string;
+  end: string;
+  /** The talk's title as listed, when it differs from the one submitted. */
+  title?: string | null;
+  /** Its listing, e.g. on dreamweek.org. */
+  listingUrl?: string | null;
+  /** Its session banner, a public image URL. */
+  bannerUrl?: string | null;
+}
+
 export interface SpeakerSubmission {
   name: string;
   email: string;
@@ -276,6 +294,8 @@ export interface SpeakerSubmission {
   /** Who last set the status in the admin, and when. */
   reviewedBy?: string;
   reviewedAt?: Date;
+  /** Set once the talk is scheduled. */
+  schedule?: SpeakerSchedule | null;
 }
 
 /**

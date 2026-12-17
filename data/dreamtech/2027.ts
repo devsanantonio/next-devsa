@@ -30,6 +30,11 @@ export const DREAMTECH_ADDRESS = `${DREAMTECH_VENUE.street}, ${DREAMTECH_VENUE.f
 export const DREAMTECH_EVENT_ID = "dreamtech-2027"
 export const DREAMTECH_LABEL = "DreamTech 2027"
 
+/** DreamTech's inbox (Jesse, 2026-12-16): where a speaker's reply goes (the thank-you, the acceptance, the decline),
+ *  and where DEVSA's alerts about DreamTech talks and host requests are sent. Everything else uses EMAIL_REPLY_TO
+ *  in lib/resend.ts and ALERT_EMAIL in lib/contact.ts. */
+export const DREAMTECH_REPLY_TO = "jesse@dreamvoice.org"
+
 /** DEVSA's six days, as weeks, for the page and for the forms' "which week" choice. */
 export const DREAMTECH_WEEKS = [
   { key: "week-1", label: "Jan 19–21", long: "Tuesday to Thursday, January 19–21" },

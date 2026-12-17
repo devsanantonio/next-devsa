@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkBotId } from 'botid/server';
-import { DREAMTECH_LABEL, dreamtechCallOpen } from '@/data/dreamtech/2027';
+import { DREAMTECH_LABEL, DREAMTECH_REPLY_TO, dreamtechCallOpen } from '@/data/dreamtech/2027';
 import { getDb, COLLECTIONS, type GetInvolvedInquiry } from '@/lib/firebase-admin';
 import { rateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit';
 import { sanitizeInput } from '@/lib/sanitize';
@@ -87,7 +87,8 @@ export async function POST(request: NextRequest) {
       try {
         await resend.emails.send({
           from: EMAIL_FROM,
-          to: ALERT_EMAIL,
+          // A DreamTech host request goes to DreamTech's inbox; everything else to the alert inbox.
+          to: event.startsWith(DREAMTECH_LABEL) ? DREAMTECH_REPLY_TO : ALERT_EMAIL,
           replyTo: email,
           subject: getGetInvolvedSubject(inquiry),
           html: GetInvolvedInquiryEmail(inquiry),

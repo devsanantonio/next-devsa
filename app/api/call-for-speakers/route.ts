@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifiedEmail } from '@/lib/admin-auth';
 import { hostedEventIdsFor } from '@/lib/hosted-events';
 import { checkBotId } from 'botid/server';
-import { getDb, COLLECTIONS, type SpeakerSubmission } from '@/lib/firebase-admin';
+import { getDb, COLLECTIONS, type SpeakerSubmission, type SpeakerSchedule } from '@/lib/firebase-admin';
 import { resend, EMAIL_FROM, EMAIL_REPLY_TO, isResendConfigured } from '@/lib/resend';
 import { SpeakerThankYouEmail, getSpeakerThankYouSubject } from '@/lib/emails/speaker-thank-you';
 import { PysaThankYouEmail, getPysaThankYouSubject } from '@/lib/emails/pysa-thank-you';
@@ -20,10 +20,10 @@ import { GroupTalkNotifyEmail, getGroupTalkNotifySubject, TalkSharedEmail } from
 import { rateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit';
 import { groupCallEventId, plainText, OPEN_POOL_ID, isPoolTalk, SPEAKER_CALL_LIMITS as L } from '@/lib/speaker-calls';
 import { logActivity } from '@/lib/activity-log';
-import { DREAMTECH_EVENT_ID, dreamtechCallOpen } from '@/data/dreamtech/2027';
+import { DREAMTECH_EVENT_ID, DREAMTECH_REPLY_TO, dreamtechCallOpen } from '@/data/dreamtech/2027';
 import { DreamtechTalkInternalEmail, getDreamtechTalkSubject } from '@/lib/emails/dreamtech-talk-internal';
+import { DreamtechTalkAcceptedEmail, getDreamtechTalkAcceptedSubject } from '@/lib/emails/dreamtech-talk-accepted';
 import { DreamtechTalkThankYouEmail, getDreamtechTalkThankYouSubject } from '@/lib/emails/dreamtech-talk-thank-you';
-import { ALERT_EMAIL } from '@/lib/contact';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { Community } from '@/lib/firebase-admin';
 import { emailLogoUrl } from '@/lib/email-logo';
@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
         await resend.emails.send({
           from: EMAIL_FROM,
           to: email.toLowerCase(),
-          replyTo: EMAIL_REPLY_TO,
+          replyTo: resolvedEventId === DREAMTECH_EVENT_ID ? DREAMTECH_REPLY_TO : EMAIL_REPLY_TO,
           subject,
           html,
         });
@@ -198,7 +198,7 @@ export async function POST(request: NextRequest) {
       try {
         await resend.emails.send({
           from: EMAIL_FROM,
-          to: ALERT_EMAIL,
+          to: DREAMTECH_REPLY_TO,
           replyTo: email.toLowerCase(),
           subject: getDreamtechTalkSubject(name, sessionTitle),
           html: DreamtechTalkInternalEmail({
@@ -578,12 +578,60 @@ export async function DELETE(request: NextRequest) {
   }
 }
 
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const httpsUrl = (v: unknown) => {
+  const t = typeof v === 'string' ? v.trim().slice(0, 500) : '';
+  return /^https:\/\/\S+$/.test(t) ? t : null;
+};
+
+/** A schedule from the admin, checked: a real date, start before end, optional title and https links. */
+function cleanSchedule(raw: unknown): SpeakerSchedule | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const date = typeof r.date === 'string' ? r.date.trim() : '';
+  const start = typeof r.start === 'string' ? r.start.trim() : '';
+  const end = typeof r.end === 'string' ? r.end.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || !HHMM.test(start) || !HHMM.test(end) || end <= start) return null;
+  const title = typeof r.title === 'string' ? r.title.replace(/[<>]/g, '').trim().slice(0, 200) : '';
+  return { date, start, end, title: title || null, listingUrl: httpsUrl(r.listingUrl), bannerUrl: httpsUrl(r.bannerUrl) };
+}
+
+/**
+ * The decision email for a submission, shared by the send and the admin's preview so the two cannot differ.
+ * A DreamTech acceptance carries the talk's schedule, and is refused without one.
+ */
+async function decisionEmail(sub: SpeakerSubmission, accepted: boolean): Promise<{ subject: string; html: string } | { error: string }> {
+  if (accepted && sub.eventId === DREAMTECH_EVENT_ID) {
+    if (!sub.schedule) return { error: 'Set the talk\'s date and time before emailing a DreamTech acceptance' };
+    const title = sub.schedule.title || sub.sessionTitle;
+    return {
+      subject: getDreamtechTalkAcceptedSubject(title, sub.schedule),
+      html: DreamtechTalkAcceptedEmail({ name: sub.name, sessionTitle: sub.sessionTitle, schedule: sub.schedule, bio: sub.bio, linkedin: sub.linkedin }),
+    };
+  }
+  // A group call's talk is "at" the group, by the name it had when the talk came in.
+  const eventName = sub.groupName || speakerEventName(sub.eventId);
+  // A group's talk gets the group wording and the group's logo, not a conference's.
+  let group: { name: string; logo: string | null } | null = null;
+  if (sub.communityId && sub.groupName) {
+    const groupDoc = await getDb().collection(COLLECTIONS.COMMUNITIES).doc(sub.communityId).get();
+    group = { name: sub.groupName, logo: emailLogoUrl({ id: sub.communityId, logo: groupDoc.data()?.logo }) };
+  }
+  return {
+    subject: getSpeakerDecisionSubject(accepted, eventName),
+    html: (accepted ? SpeakerAcceptedEmail : SpeakerDeclinedEmail)({ name: sub.name, sessionTitle: sub.sessionTitle, eventName, group }),
+  };
+}
+
 const REVIEW_STATUSES: SpeakerSubmission['status'][] = ['pending', 'approved', 'rejected'];
 
 /**
  * Set a submission's review status. Admins can review any event; an organizer
  * only the events their community hosts — the same scope /api/admin/data uses
  * to decide what they can read, from the same helper.
+ *
+ * The same PATCH also saves a talk's schedule (`schedule`, or null to clear it) and returns the decision email a
+ * reviewer would send (`preview: 'approved' | 'rejected'`), changing nothing.
  *
  * Changing a status sends nothing to the speaker unless the reviewer ticks
  * "Email the speaker" (`notify: true`), and then only for Accept or Decline.
@@ -596,13 +644,15 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Sign in required' }, { status: 401 });
     }
 
-    const { submissionId, status, notify, shareWith } = await request.json();
+    const { submissionId, status, notify, shareWith, schedule, preview } = await request.json();
     if (submissionId && typeof shareWith === 'string' && shareWith) {
       const who = await getDb().collection(COLLECTIONS.APPROVED_ADMINS).where('email', '==', adminEmail.toLowerCase()).limit(1).get();
       if (who.empty) return NextResponse.json({ error: 'Unauthorized - admin access required' }, { status: 403 });
       return shareTalk(adminEmail.toLowerCase(), who.docs[0].data(), submissionId, shareWith);
     }
-    if (!submissionId || !REVIEW_STATUSES.includes(status)) {
+    const isPreview = preview === 'approved' || preview === 'rejected';
+    const isSchedule = schedule !== undefined;
+    if (!submissionId || (!isPreview && !isSchedule && !REVIEW_STATUSES.includes(status))) {
       return NextResponse.json({ error: 'Missing or invalid fields' }, { status: 400 });
     }
 
@@ -631,6 +681,33 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
+    const sub = submissionDoc.data() as SpeakerSubmission;
+
+    // Save (or clear, with null) the talk's schedule. Nothing is sent.
+    if (isSchedule) {
+      const clean = cleanSchedule(schedule);
+      if (schedule !== null && !clean) {
+        return NextResponse.json({ error: 'A schedule needs a date and a start and end time, the end after the start' }, { status: 400 });
+      }
+      await ref.update({ schedule: clean });
+      return NextResponse.json({ success: true, schedule: clean });
+    }
+
+    // The exact email "Email the speaker" would send for this decision, without sending it or changing anything.
+    if (isPreview) {
+      const built = await decisionEmail(sub, preview === 'approved');
+      if ('error' in built) return NextResponse.json({ error: built.error }, { status: 400 });
+      return NextResponse.json({ subject: built.subject, html: built.html, to: sub.email, replyTo: sub.eventId === DREAMTECH_EVENT_ID ? DREAMTECH_REPLY_TO : EMAIL_REPLY_TO });
+    }
+
+    // Build the email before the status changes, so a DreamTech acceptance with no schedule is refused
+    // whole instead of leaving the talk accepted with nothing sent.
+    const wantsEmail = notify === true && (status === 'approved' || status === 'rejected');
+    const built = wantsEmail ? await decisionEmail(sub, status === 'approved') : null;
+    if (built && 'error' in built) {
+      return NextResponse.json({ error: built.error }, { status: 400 });
+    }
+
     await ref.update({
       status,
       reviewedBy: adminEmail.toLowerCase(),
@@ -640,24 +717,14 @@ export async function PATCH(request: NextRequest) {
     // The decision email, only when asked for. A failure is reported, not thrown:
     // the status is already saved.
     let notified = false;
-    if (notify === true && (status === 'approved' || status === 'rejected') && isResendConfigured() && resend) {
-      const sub = submissionDoc.data() as SpeakerSubmission;
-      // A group call's talk is "at" the group, by the name it had when the talk came in.
-      const eventName = sub.groupName || speakerEventName(sub.eventId);
-      const accepted = status === 'approved';
-      // A group's talk gets the meetup wording and the group's logo, not a conference's.
-      let group: { name: string; logo: string | null } | null = null;
-      if (sub.communityId && sub.groupName) {
-        const groupDoc = await db.collection(COLLECTIONS.COMMUNITIES).doc(sub.communityId).get();
-        group = { name: sub.groupName, logo: emailLogoUrl({ id: sub.communityId, logo: groupDoc.data()?.logo }) };
-      }
+    if (built && isResendConfigured() && resend) {
       try {
         await resend.emails.send({
           from: EMAIL_FROM,
           to: sub.email.toLowerCase(),
-          replyTo: EMAIL_REPLY_TO,
-          subject: getSpeakerDecisionSubject(accepted, eventName),
-          html: (accepted ? SpeakerAcceptedEmail : SpeakerDeclinedEmail)({ name: sub.name, sessionTitle: sub.sessionTitle, eventName, group }),
+          replyTo: sub.eventId === DREAMTECH_EVENT_ID ? DREAMTECH_REPLY_TO : EMAIL_REPLY_TO,
+          subject: built.subject,
+          html: built.html,
         });
         await ref.update({ notifiedAt: new Date() });
         notified = true;

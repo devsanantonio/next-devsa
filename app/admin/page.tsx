@@ -26,6 +26,7 @@ import {
   Archive,
   Building2,
   ExternalLink,
+  Eye,
   Upload,
   Link as LinkIcon,
   ChevronDown,
@@ -156,6 +157,17 @@ interface SpeakerSubmission {
   status: string
   /** Set when the reviewer chose to email the decision; a Firestore timestamp as JSON. */
   notifiedAt?: string | { _seconds: number } | null
+  /** When and where an accepted talk runs; DreamTech's acceptance email is built from it. */
+  schedule?: SpeakerScheduleFields | null
+}
+
+interface SpeakerScheduleFields {
+  date: string
+  start: string
+  end: string
+  title?: string | null
+  listingUrl?: string | null
+  bannerUrl?: string | null
 }
 
 type SpeakerStatus = "pending" | "approved" | "rejected"
@@ -441,6 +453,12 @@ export default function AdminPage() {
   const [updatingSpeakerStatus, setUpdatingSpeakerStatus] = useState<string | null>(null)
   // Off by default and reset after every decision: a status change is internal unless the reviewer says otherwise.
   const [notifySpeaker, setNotifySpeaker] = useState(false)
+  // The schedule being edited in the speaker panel, keyed to the submission it belongs to.
+  const [scheduleDraft, setScheduleDraft] = useState<({ id: string } & SpeakerScheduleFields) | null>(null)
+  const [savingSchedule, setSavingSchedule] = useState(false)
+  // The decision email as it would send, shown before anyone ticks "Email the speaker".
+  const [emailPreview, setEmailPreview] = useState<{ subject: string; html: string; to: string; replyTo: string | string[]; label: string } | null>(null)
+  const [loadingPreview, setLoadingPreview] = useState<"approved" | "rejected" | null>(null)
   // Declining an access request: the "request received" email promises an answer either way.
   const [declineTarget, setDeclineTarget] = useState<{ id: string; name: string; communityOrg: string } | null>(null)
   const [declineNotify, setDeclineNotify] = useState(true)
@@ -1841,6 +1859,47 @@ export default function AdminPage() {
       setError(err instanceof Error ? err.message : "Failed to update status")
     } finally {
       setUpdatingSpeakerStatus(null)
+    }
+  }
+
+  const handleSaveSchedule = async (draft: { id: string } & SpeakerScheduleFields, clear = false) => {
+    setSavingSchedule(true)
+    setError(null)
+    try {
+      const { id, ...fields } = draft
+      const response = await adminFetch("/api/call-for-speakers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submissionId: id, schedule: clear ? null : fields }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || "Couldn't save the schedule")
+      setSpeakers((list) => list.map((s) => (s.id === id ? { ...s, schedule: data.schedule ?? null } : s)))
+      setScheduleDraft(null)
+      setSuccessMessage(clear ? "Schedule cleared" : "Schedule saved")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't save the schedule")
+    } finally {
+      setSavingSchedule(false)
+    }
+  }
+
+  const handlePreviewDecision = async (submissionId: string, decision: "approved" | "rejected") => {
+    setLoadingPreview(decision)
+    setError(null)
+    try {
+      const response = await adminFetch("/api/call-for-speakers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submissionId, preview: decision }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || "Couldn't build the preview")
+      setEmailPreview({ subject: data.subject, html: data.html, to: data.to, replyTo: data.replyTo, label: decision === "approved" ? "Acceptance" : "Decline" })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't build the preview")
+    } finally {
+      setLoadingPreview(null)
     }
   }
 
@@ -3390,6 +3449,83 @@ export default function AdminPage() {
                           {fact("Submitted", new Date(selected.submittedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}
                         </dl>
 
+                        {/* DreamTech talks get a schedule: the acceptance email is built from it, and won't send without it. */}
+                        {selected.eventId === DREAMTECH_EVENT_ID && (() => {
+                          const saved = selected.schedule
+                          const draft =
+                            scheduleDraft?.id === selected.id
+                              ? scheduleDraft
+                              : {
+                                  id: selected.id,
+                                  date: saved?.date ?? "",
+                                  start: saved?.start ?? "",
+                                  end: saved?.end ?? "",
+                                  title: saved?.title ?? "",
+                                  listingUrl: saved?.listingUrl ?? "",
+                                  bannerUrl: saved?.bannerUrl ?? "",
+                                }
+                          const set = (patch: Partial<SpeakerScheduleFields>) => setScheduleDraft({ ...draft, ...patch })
+                          const dirty = scheduleDraft?.id === selected.id
+                          const field = "w-full rounded-xl border border-neutral-700 bg-neutral-800 py-2.5 px-3 text-sm text-white focus:border-[#0076c6] focus:outline-none focus:ring-2 focus:ring-[#0076c6]/20"
+                          const label = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-400"
+                          return (
+                            <div className="mt-6 rounded-lg border border-[#0076c6]/40 bg-[#0076c6]/5 p-4">
+                              <p className="text-xs font-semibold uppercase tracking-wider text-[#8cc8f2]">DreamTech schedule</p>
+                              <p className="mt-1 text-sm text-neutral-300">
+                                {saved
+                                  ? "The acceptance email gives the speaker this day, time and title, with parking and the room."
+                                  : "Set the talk's day and time before emailing an acceptance: the email is built from them."}
+                              </p>
+                              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                                <div>
+                                  <label className={label}>Date</label>
+                                  <input type="date" value={draft.date} min="2027-01-19" max="2027-01-29" onChange={(e) => set({ date: e.target.value })} className={field} />
+                                </div>
+                                <div>
+                                  <label className={label}>Starts</label>
+                                  <input type="time" step={300} value={draft.start} onChange={(e) => set({ start: e.target.value })} className={field} />
+                                </div>
+                                <div>
+                                  <label className={label}>Ends</label>
+                                  <input type="time" step={300} value={draft.end} onChange={(e) => set({ end: e.target.value })} className={field} />
+                                </div>
+                                <div className="sm:col-span-3">
+                                  <label className={label}>Title as listed (blank keeps the submitted one)</label>
+                                  <input type="text" maxLength={200} value={draft.title ?? ""} placeholder={selected.sessionTitle} onChange={(e) => set({ title: e.target.value })} className={field} />
+                                </div>
+                                <div className="sm:col-span-3">
+                                  <label className={label}>DreamWeek listing link (optional)</label>
+                                  <input type="url" value={draft.listingUrl ?? ""} placeholder="https://dreamweek.org/event/…" onChange={(e) => set({ listingUrl: e.target.value })} className={field} />
+                                </div>
+                                <div className="sm:col-span-3">
+                                  <label className={label}>Banner image link (optional, a public https image)</label>
+                                  <input type="url" value={draft.bannerUrl ?? ""} placeholder="https://…/session-banner.png" onChange={(e) => set({ bannerUrl: e.target.value })} className={field} />
+                                </div>
+                              </div>
+                              <div className="mt-3 flex flex-wrap items-center gap-2">
+                                <button
+                                  onClick={() => handleSaveSchedule(draft)}
+                                  disabled={savingSchedule || !dirty || !draft.date || !draft.start || !draft.end}
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0076c6]/25 px-4 py-2 text-sm font-semibold text-[#8cc8f2] transition-colors hover:bg-[#0076c6]/35 disabled:opacity-50"
+                                >
+                                  {savingSchedule && <Loader2 className="h-4 w-4 animate-spin" />}
+                                  Save schedule
+                                </button>
+                                {dirty && (
+                                  <button onClick={() => setScheduleDraft(null)} className="rounded-xl px-3 py-2 text-sm text-neutral-400 hover:text-white">
+                                    Cancel
+                                  </button>
+                                )}
+                                {saved && !dirty && (
+                                  <button onClick={() => handleSaveSchedule(draft, true)} disabled={savingSchedule} className="rounded-xl px-3 py-2 text-sm text-neutral-400 hover:text-white">
+                                    Clear
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )
+                        })()}
+
                         {/* A pool talk has no group yet: an admin shares it with the groups it fits.
                             Each share gives that group its own copy to decide on (see shareTalk). */}
                         {isPoolTalk(selected.eventId) && hasAdminAccess(adminRole) && (
@@ -3503,6 +3639,35 @@ export default function AdminPage() {
                             />
                             Email the speaker
                           </label>
+                          {/* See the exact email before sending it: the same builder the send uses. */}
+                          {(["approved", "rejected"] as const)
+                            .filter((d) => d !== "approved" || !isPoolTalk(selected.eventId))
+                            .map((d) => (
+                              <button
+                                key={d}
+                                onClick={() => handlePreviewDecision(selected.id, d)}
+                                disabled={loadingPreview !== null}
+                                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white disabled:opacity-50"
+                              >
+                                {loadingPreview === d ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+                                {d === "approved" ? "Preview acceptance" : "Preview decline"}
+                              </button>
+                            ))}
+                          <SlideDrawer
+                            open={emailPreview !== null}
+                            onClose={() => setEmailPreview(null)}
+                            title={`${emailPreview?.label ?? ""} email preview`}
+                            subtitle={emailPreview ? `To ${emailPreview.to} · Replies go to ${[emailPreview.replyTo].flat().join(" and ")} · Subject: ${emailPreview.subject}` : undefined}
+                          >
+                            {emailPreview && (
+                              <iframe
+                                title="Email preview"
+                                srcDoc={emailPreview.html}
+                                sandbox=""
+                                className="h-[calc(100vh-9rem)] w-full rounded-lg border border-neutral-800 bg-[#0a0a0a]"
+                              />
+                            )}
+                          </SlideDrawer>
                           {selected.notifiedAt && (
                             <span className="text-xs text-neutral-400">
                               Decision emailed{" "}
