@@ -3644,7 +3644,7 @@ export default function AdminPage() {
                           {(() => {
                             const decided = speakerStatus(selected)
                             if (decided === "pending") {
-                              return <span className="ml-1 text-xs text-neutral-400">Accepting or declining doesn&apos;t email anyone.</span>
+                              return <span className="ml-1 text-xs text-neutral-400">Accept or decline, then email the speaker from here.</span>
                             }
                             return (
                               <button
