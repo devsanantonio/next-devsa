@@ -644,7 +644,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Sign in required' }, { status: 401 });
     }
 
-    const { submissionId, status, notify, shareWith, schedule, preview } = await request.json();
+    const { submissionId, status, notify, shareWith, schedule, preview, send } = await request.json();
     if (submissionId && typeof shareWith === 'string' && shareWith) {
       const who = await getDb().collection(COLLECTIONS.APPROVED_ADMINS).where('email', '==', adminEmail.toLowerCase()).limit(1).get();
       if (who.empty) return NextResponse.json({ error: 'Unauthorized - admin access required' }, { status: 403 });
@@ -652,7 +652,8 @@ export async function PATCH(request: NextRequest) {
     }
     const isPreview = preview === 'approved' || preview === 'rejected';
     const isSchedule = schedule !== undefined;
-    if (!submissionId || (!isPreview && !isSchedule && !REVIEW_STATUSES.includes(status))) {
+    const isSend = send === true;
+    if (!submissionId || (!isPreview && !isSchedule && !isSend && !REVIEW_STATUSES.includes(status))) {
       return NextResponse.json({ error: 'Missing or invalid fields' }, { status: 400 });
     }
 
@@ -698,6 +699,30 @@ export async function PATCH(request: NextRequest) {
       const built = await decisionEmail(sub, preview === 'approved');
       if ('error' in built) return NextResponse.json({ error: built.error }, { status: 400 });
       return NextResponse.json({ subject: built.subject, html: built.html, to: sub.email, replyTo: sub.eventId === DREAMTECH_EVENT_ID ? DREAMTECH_REPLY_TO : EMAIL_REPLY_TO });
+    }
+
+    // Email the decision already made: the admin's "Send" in the preview. Deciding and emailing are separate steps,
+    // so a click on Accept never mails anyone by surprise.
+    if (isSend) {
+      const decided = sub.status === 'approved' || sub.status === 'rejected' ? sub.status : null;
+      if (!decided) return NextResponse.json({ error: 'Accept or decline the talk before emailing the speaker' }, { status: 400 });
+      const mail = await decisionEmail(sub, decided === 'approved');
+      if ('error' in mail) return NextResponse.json({ error: mail.error }, { status: 400 });
+      if (!isResendConfigured() || !resend) return NextResponse.json({ error: 'Email is not configured' }, { status: 503 });
+      try {
+        await resend.emails.send({
+          from: EMAIL_FROM,
+          to: sub.email.toLowerCase(),
+          replyTo: sub.eventId === DREAMTECH_EVENT_ID ? DREAMTECH_REPLY_TO : EMAIL_REPLY_TO,
+          subject: mail.subject,
+          html: mail.html,
+        });
+      } catch (emailError) {
+        console.error('Failed to send speaker decision email:', emailError);
+        return NextResponse.json({ error: "The email didn't send. Try again in a minute." }, { status: 502 });
+      }
+      await ref.update({ notifiedAt: new Date() });
+      return NextResponse.json({ success: true, notified: true });
     }
 
     // Build the email before the status changes, so a DreamTech acceptance with no schedule is refused

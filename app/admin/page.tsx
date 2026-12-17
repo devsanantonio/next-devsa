@@ -26,7 +26,6 @@ import {
   Archive,
   Building2,
   ExternalLink,
-  Eye,
   Upload,
   Link as LinkIcon,
   ChevronDown,
@@ -451,13 +450,12 @@ export default function AdminPage() {
   // the other; this says which.
   const [speakerDetailOpen, setSpeakerDetailOpen] = useState(false)
   const [updatingSpeakerStatus, setUpdatingSpeakerStatus] = useState<string | null>(null)
-  // Off by default and reset after every decision: a status change is internal unless the reviewer says otherwise.
-  const [notifySpeaker, setNotifySpeaker] = useState(false)
   // The schedule being edited in the speaker panel, keyed to the submission it belongs to.
   const [scheduleDraft, setScheduleDraft] = useState<({ id: string } & SpeakerScheduleFields) | null>(null)
   const [savingSchedule, setSavingSchedule] = useState(false)
   // The decision email as it would send, shown before anyone ticks "Email the speaker".
-  const [emailPreview, setEmailPreview] = useState<{ subject: string; html: string; to: string; replyTo: string | string[]; label: string } | null>(null)
+  const [emailPreview, setEmailPreview] = useState<{ id: string; subject: string; html: string; to: string; replyTo: string | string[]; label: string } | null>(null)
+  const [sendingDecision, setSendingDecision] = useState(false)
   const [loadingPreview, setLoadingPreview] = useState<"approved" | "rejected" | null>(null)
   // Declining an access request: the "request received" email promises an answer either way.
   const [declineTarget, setDeclineTarget] = useState<{ id: string; name: string; communityOrg: string } | null>(null)
@@ -1828,8 +1826,6 @@ export default function AdminPage() {
   // filter, so working through "To review" moves straight to the next talk.
   const handleSpeakerStatus = async (submissionId: string, status: SpeakerStatus, next: string | null) => {
     const previous = speakers.find((s) => s.id === submissionId)?.status
-    const notify = notifySpeaker && status !== "pending"
-    setNotifySpeaker(false)
     setUpdatingSpeakerStatus(submissionId)
     setSpeakers((list) => list.map((s) => (s.id === submissionId ? { ...s, status } : s)))
     if (speakerStatusFilter !== "all" && speakerStatusFilter !== status) setSelectedSpeakerId(next)
@@ -1837,20 +1833,11 @@ export default function AdminPage() {
       const response = await adminFetch("/api/call-for-speakers", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ submissionId, status, notify }),
+        body: JSON.stringify({ submissionId, status }),
       })
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
         throw new Error(data.error || "Failed to update status")
-      }
-      if (notify) {
-        const data = await response.json().catch(() => ({}))
-        if (data.notified) {
-          setSpeakers((list) => list.map((s) => (s.id === submissionId ? { ...s, notifiedAt: new Date().toISOString() } : s)))
-          setSuccessMessage("Decision saved and emailed to the speaker")
-        } else {
-          setError("Decision saved, but the email to the speaker didn't send")
-        }
       }
     } catch (err) {
       setSpeakers((list) =>
@@ -1895,11 +1882,33 @@ export default function AdminPage() {
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(data.error || "Couldn't build the preview")
-      setEmailPreview({ subject: data.subject, html: data.html, to: data.to, replyTo: data.replyTo, label: decision === "approved" ? "Acceptance" : "Decline" })
+      setEmailPreview({ id: submissionId, subject: data.subject, html: data.html, to: data.to, replyTo: data.replyTo, label: decision === "approved" ? "Acceptance" : "Decline" })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't build the preview")
     } finally {
       setLoadingPreview(null)
+    }
+  }
+
+  // The preview's Send: emails the decision already made. Deciding never sends anything on its own.
+  const handleSendDecision = async (submissionId: string) => {
+    setSendingDecision(true)
+    setError(null)
+    try {
+      const response = await adminFetch("/api/call-for-speakers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submissionId, send: true }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || "The email didn't send")
+      setSpeakers((list) => list.map((s) => (s.id === submissionId ? { ...s, notifiedAt: new Date().toISOString() } : s)))
+      setEmailPreview(null)
+      setSuccessMessage("Emailed to the speaker")
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The email didn't send")
+    } finally {
+      setSendingDecision(false)
     }
   }
 
@@ -3630,42 +3639,57 @@ export default function AdminPage() {
                               </button>
                             )
                           })}
-                          <label className="ml-1 inline-flex cursor-pointer items-center gap-2 text-sm text-neutral-300">
-                            <input
-                              type="checkbox"
-                              checked={notifySpeaker}
-                              onChange={(e) => setNotifySpeaker(e.target.checked)}
-                              className="h-4 w-4 accent-[#ef426f]"
-                            />
-                            Email the speaker
-                          </label>
-                          {/* See the exact email before sending it: the same builder the send uses. */}
-                          {(["approved", "rejected"] as const)
-                            .filter((d) => d !== "approved" || !isPoolTalk(selected.eventId))
-                            .map((d) => (
+                          {/* Two steps: Accept or Decline changes the status only; "Email the speaker" then shows the
+                              exact email, and nothing goes out until Send is pressed in the preview. */}
+                          {(() => {
+                            const decided = speakerStatus(selected)
+                            if (decided === "pending") {
+                              return <span className="ml-1 text-xs text-neutral-400">Accepting or declining doesn&apos;t email anyone.</span>
+                            }
+                            // A DreamTech acceptance is built from the talk's schedule: say so here rather than fail on click.
+                            if (decided === "approved" && selected.eventId === DREAMTECH_EVENT_ID && !selected.schedule) {
+                              return <span className="ml-1 text-xs text-[#8cc8f2]">Save the DreamTech schedule above to email the acceptance.</span>
+                            }
+                            return (
                               <button
-                                key={d}
-                                onClick={() => handlePreviewDecision(selected.id, d)}
-                                disabled={loadingPreview !== null}
-                                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white disabled:opacity-50"
+                                onClick={() => handlePreviewDecision(selected.id, decided)}
+                                disabled={loadingPreview !== null || updatingSpeakerStatus === selected.id}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-neutral-800 px-4 py-2 text-sm font-semibold text-neutral-100 transition-colors hover:bg-neutral-700 disabled:opacity-50"
                               >
-                                {loadingPreview === d ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
-                                {d === "approved" ? "Preview acceptance" : "Preview decline"}
+                                {loadingPreview ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                                {selected.notifiedAt ? "Email the speaker again" : decided === "approved" ? "Email the acceptance" : "Email the decline"}
                               </button>
-                            ))}
+                            )
+                          })()}
                           <SlideDrawer
                             open={emailPreview !== null}
                             onClose={() => setEmailPreview(null)}
-                            title={`${emailPreview?.label ?? ""} email preview`}
+                            title={`${emailPreview?.label ?? ""} email: check it, then send`}
                             subtitle={emailPreview ? `To ${emailPreview.to} · Replies go to ${[emailPreview.replyTo].flat().join(" and ")} · Subject: ${emailPreview.subject}` : undefined}
                           >
                             {emailPreview && (
-                              <iframe
-                                title="Email preview"
-                                srcDoc={emailPreview.html}
-                                sandbox=""
-                                className="h-[calc(100vh-9rem)] w-full rounded-lg border border-neutral-800 bg-[#0a0a0a]"
-                              />
+                              <div className="flex h-full flex-col gap-4">
+                                <iframe
+                                  title="Email preview"
+                                  srcDoc={emailPreview.html}
+                                  sandbox=""
+                                  className="min-h-0 w-full flex-1 rounded-lg border border-neutral-800 bg-[#0a0a0a]"
+                                  style={{ height: "calc(100vh - 13rem)" }}
+                                />
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                  <button onClick={() => setEmailPreview(null)} className="rounded-xl px-4 py-2 text-sm text-neutral-300 hover:text-white">
+                                    Cancel
+                                  </button>
+                                  <button
+                                    onClick={() => handleSendDecision(emailPreview.id)}
+                                    disabled={sendingDecision}
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#ef426f] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#ef426f]/90 disabled:opacity-50"
+                                  >
+                                    {sendingDecision ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                                    Send to {emailPreview.to}
+                                  </button>
+                                </div>
+                              </div>
                             )}
                           </SlideDrawer>
                           {selected.notifiedAt && (
