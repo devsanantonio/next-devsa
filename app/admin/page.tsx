@@ -3483,7 +3483,7 @@ export default function AdminPage() {
                               <p className="mt-1 text-sm text-neutral-300">
                                 {saved
                                   ? "The acceptance email gives the speaker this day, time and title, with parking and the room."
-                                  : "Set the talk's day and time before emailing an acceptance: the email is built from them."}
+                                  : "Optional. Without it, the acceptance email says the schedule will be confirmed by December 30."}
                               </p>
                               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                                 <div>
@@ -3645,10 +3645,6 @@ export default function AdminPage() {
                             const decided = speakerStatus(selected)
                             if (decided === "pending") {
                               return <span className="ml-1 text-xs text-neutral-400">Accepting or declining doesn&apos;t email anyone.</span>
-                            }
-                            // A DreamTech acceptance is built from the talk's schedule: say so here rather than fail on click.
-                            if (decided === "approved" && selected.eventId === DREAMTECH_EVENT_ID && !selected.schedule) {
-                              return <span className="ml-1 text-xs text-[#8cc8f2]">Save the DreamTech schedule above to email the acceptance.</span>
                             }
                             return (
                               <button

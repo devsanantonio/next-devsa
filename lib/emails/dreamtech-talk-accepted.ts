@@ -1,6 +1,6 @@
 import { emailShell, eyebrow, heading, paragraph, panel, rows, list, button, esc, firstNameOf, C } from "./layout"
 import { DREAMTECH_EMAIL_BAR, DREAMTECH_EMAIL_HEADER } from "./dreamtech-talk-thank-you"
-import { DREAMTECH_VENUE } from "@/data/dreamtech/2027"
+import { DREAMTECH_SCHEDULE_LOCKED_LABEL, DREAMTECH_VENUE, dreamtechScheduleTentative } from "@/data/dreamtech/2027"
 import type { SpeakerSchedule } from "@/lib/firebase-admin"
 
 /**
@@ -53,10 +53,13 @@ function calendarLink(title: string, s: SpeakerSchedule): string {
   )
 }
 
-/** Parking as DEVSA gives it for every DreamTech session; Downtown Thursday only when the talk runs past 5 PM on a Thursday. */
-function parking(s: SpeakerSchedule): string {
-  const [y, mo, d] = s.date.split("-").map(Number)
-  const thursdayEvening = new Date(Date.UTC(y, mo - 1, d)).getUTCDay() === 4 && minutesOf(s.end) > 17 * 60
+/** Parking as DEVSA gives it for every DreamTech session; Downtown Thursday only when a scheduled talk runs past 5 PM on a Thursday. */
+function parking(s?: SpeakerSchedule | null): string {
+  let thursdayEvening = false
+  if (s) {
+    const [y, mo, d] = s.date.split("-").map(Number)
+    thursdayEvening = new Date(Date.UTC(y, mo - 1, d)).getUTCDay() === 4 && minutesOf(s.end) > 17 * 60
+  }
   return [
     "Park at the City Tower Garage (60 N Flores St, entrances on Flores and Main), right next door to the Rand building, $10 all day. If it&rsquo;s full, St. Mary&rsquo;s Garage (205 E Travis St) is next closest, then the Houston Street Garage (240 E Houston St).",
     thursdayEvening
@@ -69,7 +72,13 @@ function parking(s: SpeakerSchedule): string {
 }
 
 const SMALL = `margin: 0; font-size: 14px; color: ${C.body}; line-height: 1.65;`
+const NOTE = `margin: 0 0 16px 0; font-size: 14px; color: ${C.text}; line-height: 1.6;`
 
+/**
+ * With no schedule saved, the email leads with when the schedule will be confirmed and leaves out the day, time,
+ * length and calendar link (Jesse, 2026-12-16: accept now, send the slots once the schedule is locked). With one, it
+ * gives the slot, and says it may still move until the schedule is locked.
+ */
 export function DreamtechTalkAcceptedEmail({
   name,
   sessionTitle,
@@ -79,14 +88,16 @@ export function DreamtechTalkAcceptedEmail({
 }: {
   name: string
   sessionTitle: string
-  schedule: SpeakerSchedule
+  schedule?: SpeakerSchedule | null
   bio?: string | null
   linkedin?: string | null
 }): string {
-  const title = schedule.title?.trim() || sessionTitle
-  const day = scheduleDay(schedule.date)
-  const times = scheduleTimes(schedule.start, schedule.end)
-  const length = minutesOf(schedule.end) - minutesOf(schedule.start)
+  const title = schedule?.title?.trim() || sessionTitle
+  const slot = schedule
+    ? { day: scheduleDay(schedule.date), times: scheduleTimes(schedule.start, schedule.end), length: minutesOf(schedule.end) - minutesOf(schedule.start) }
+    : null
+  const tentative = dreamtechScheduleTentative()
+  const lockLabel = esc(DREAMTECH_SCHEDULE_LOCKED_LABEL)
 
   const missing = [
     !bio?.trim() ? "A short bio, two or three sentences, for your listing" : null,
@@ -94,32 +105,49 @@ export function DreamtechTalkAcceptedEmail({
     "A headshot, if you&rsquo;d like one used when we promote your talk",
   ].filter((x): x is string => Boolean(x))
 
-  const banner = schedule.bannerUrl
-    ? `<img src="${esc(schedule.bannerUrl)}" alt="${esc(`DreamTech session banner for ${title}, ${day}, ${times}`)}" width="536" style="display: block; width: 100%; max-width: 536px; height: auto; margin: 0 0 14px 0; border: 0; border-radius: 10px;" />`
+  const banner = schedule?.bannerUrl
+    ? `<img src="${esc(schedule.bannerUrl)}" alt="${esc(`DreamTech session banner for ${title}${slot ? `, ${slot.day}, ${slot.times}` : ""}`)}" width="536" style="display: block; width: 100%; max-width: 536px; height: auto; margin: 0 0 14px 0; border: 0; border-radius: 10px;" />`
     : ""
+  const listingUrl = schedule?.listingUrl
+
+  const where: [string, string] = ["Where", `${esc(DREAMTECH_VENUE.name)}, ${esc(DREAMTECH_VENUE.floor)}<br />${esc(DREAMTECH_VENUE.street)}, downtown`]
 
   return emailShell({
     title: "Your DreamTech talk is accepted",
-    preheader: `You're speaking at DreamTech on ${day}, ${times}. Your time, the room and parking are inside.`,
+    preheader: slot
+      ? `You're speaking at DreamTech on ${slot.day}, ${slot.times}. Your time, the room and parking are inside.`
+      : `You're speaking at DreamTech. We'll confirm your date and time by ${DREAMTECH_SCHEDULE_LOCKED_LABEL}.`,
     header: DREAMTECH_EMAIL_HEADER,
     bar: DREAMTECH_EMAIL_BAR,
     body: `
       ${eyebrow("Talk accepted &middot; DreamWeek San Antonio 2027", "#5ab0ea")}
       ${heading(`You&rsquo;re in, ${firstNameOf(name)}.`)}
       ${paragraph(
-        `We&rsquo;d love to have you speak at DreamTech, DreamWeek San Antonio&rsquo;s tech category, powered this year by DEVSA. Here&rsquo;s everything you need for the day.`
+        `We&rsquo;d love to have you speak at DreamTech, DreamWeek San Antonio&rsquo;s tech category, powered this year by DEVSA.`
       )}
+      ${
+        slot
+          ? ""
+          : paragraph(
+              `We&rsquo;re finalizing the schedule now and expect to lock it by <strong style="color: #ffffff;">${lockLabel}</strong>. We&rsquo;ll email you your date and time as soon as it&rsquo;s set. Everything else you need is below.`
+            )
+      }
       ${panel(
         `<p style="margin: 0 0 14px 0; font-size: 18px; font-weight: 700; color: #ffffff; line-height: 1.35;">${esc(title)}</p>
-        ${rows([
-          ["When", `${esc(day)}<br />${esc(times)}`],
-          ["Length", `${length} minutes, questions included`],
-          ["Where", `${esc(DREAMTECH_VENUE.name)}, ${esc(DREAMTECH_VENUE.floor)}<br />${esc(DREAMTECH_VENUE.street)}, downtown`],
-        ])}`,
+        ${rows(
+          slot
+            ? [["When", `${esc(slot.day)}<br />${esc(slot.times)}`], ["Length", `${slot.length} minutes, questions included`], where]
+            : [["When", `Confirmed by ${lockLabel}`], ["Days", "January 19&ndash;21 and 26&ndash;28"], where]
+        )}`,
         { label: "Your talk" }
       )}
+      ${
+        slot && schedule
+          ? `${tentative ? `<p style="${NOTE}">Your date and time are subject to change until the schedule is locked. We expect to confirm the full DreamTech schedule by ${lockLabel}, and we&rsquo;ll tell you if anything about your talk moves.</p>` : ""}
       ${button(calendarLink(title, schedule), "Add it to your calendar", "#0076c6")}
-      <div style="height: 22px; line-height: 22px; font-size: 0;">&nbsp;</div>
+      <div style="height: 22px; line-height: 22px; font-size: 0;">&nbsp;</div>`
+          : ""
+      }
       ${panel(
         list([
           "Arrive 15 minutes early so you can set up and test your screen",
@@ -133,10 +161,10 @@ export function DreamtechTalkAcceptedEmail({
         label: "Parking",
       })}
       ${
-        banner || schedule.listingUrl
+        banner || listingUrl
           ? panel(
-              `${banner}<p style="${SMALL}">Your talk${schedule.listingUrl ? " is listed on dreamweek.org" : " has its own banner"}. Share it with your network: speakers who post their talk fill the room.</p>
-              ${schedule.listingUrl ? button(esc(schedule.listingUrl), "See your listing", "#0076c6") : ""}`,
+              `${banner}<p style="${SMALL}">Your talk${listingUrl ? " is listed on dreamweek.org" : " has its own banner"}. Share it with your network: speakers who post their talk fill the room.</p>
+              ${listingUrl ? button(esc(listingUrl), "See your listing", "#0076c6") : ""}`,
               { label: "Share your talk" }
             )
           : ""
@@ -148,6 +176,8 @@ export function DreamtechTalkAcceptedEmail({
   })
 }
 
-export function getDreamtechTalkAcceptedSubject(title: string, schedule: SpeakerSchedule): string {
-  return `You're speaking at DreamTech, ${scheduleDay(schedule.date)}: "${title}"`
+export function getDreamtechTalkAcceptedSubject(title: string, schedule?: SpeakerSchedule | null): string {
+  return schedule
+    ? `You're speaking at DreamTech, ${scheduleDay(schedule.date)}: "${title}"`
+    : `You're speaking at DreamTech: "${title}"`
 }

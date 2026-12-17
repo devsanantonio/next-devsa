@@ -598,12 +598,12 @@ function cleanSchedule(raw: unknown): SpeakerSchedule | null {
 
 /**
  * The decision email for a submission, shared by the send and the admin's preview so the two cannot differ.
- * A DreamTech acceptance carries the talk's schedule, and is refused without one.
+ * A DreamTech acceptance carries the talk's schedule when one is saved, and says when it will be confirmed when not.
  */
 async function decisionEmail(sub: SpeakerSubmission, accepted: boolean): Promise<{ subject: string; html: string } | { error: string }> {
   if (accepted && sub.eventId === DREAMTECH_EVENT_ID) {
-    if (!sub.schedule) return { error: 'Set the talk\'s date and time before emailing a DreamTech acceptance' };
-    const title = sub.schedule.title || sub.sessionTitle;
+    // No schedule yet: the email says when it will be confirmed instead of giving a slot.
+    const title = sub.schedule?.title || sub.sessionTitle;
     return {
       subject: getDreamtechTalkAcceptedSubject(title, sub.schedule),
       html: DreamtechTalkAcceptedEmail({ name: sub.name, sessionTitle: sub.sessionTitle, schedule: sub.schedule, bio: sub.bio, linkedin: sub.linkedin }),
@@ -725,8 +725,8 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ success: true, notified: true });
     }
 
-    // Build the email before the status changes, so a DreamTech acceptance with no schedule is refused
-    // whole instead of leaving the talk accepted with nothing sent.
+    // Build the email before the status changes, so an email that can't be built refuses the whole change
+    // instead of leaving the talk decided with nothing sent.
     const wantsEmail = notify === true && (status === 'approved' || status === 'rejected');
     const built = wantsEmail ? await decisionEmail(sub, status === 'approved') : null;
     if (built && 'error' in built) {
