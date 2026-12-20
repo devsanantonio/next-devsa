@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { ArrowUpRight } from "lucide-react"
 import { listCommunities, listCommunityProfiles } from "@/lib/communities"
 import { groupsByTopic, topicBySlug, topicFilters, TOPIC_CONFERENCES } from "@/lib/community-topics"
-import { listPublishedEvents, hostedBy } from "@/lib/group-events"
+import { listPublishedEvents, hostedBy, eventItemList } from "@/lib/group-events"
 import { logoOnLight, logoSrcOnLight } from "@/lib/logo-invert"
 import { jsonLdScript } from "@/lib/json-ld"
 
@@ -51,10 +51,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Topic not found", robots: { index: false, follow: false } }
   const { topic, groups } = data
   const names = groups.map((g) => g.name.trim())
-  const title = `${topic.label} in San Antonio: Groups and Meetups`
+  // Named for what people search: "AI events San Antonio", "agent events San Antonio", "Python events San Antonio"
+  const title = topic.slug === "ai" ? "AI and Agent Events in San Antonio: Groups and Upcoming Events" : `${topic.label} Events in San Antonio: Groups and Upcoming Events`
   const description = `${names.slice(0, 4).join(", ")}${names.length > 4 ? " and more" : ""}: San Antonio's ${topic.name} ${
     groups.length === 1 ? "group" : "groups"
-  }, and their upcoming meetups on DEVSA's community calendar.`
+  }, and their upcoming events on DEVSA's community calendar.`
   const url = `${SITE}/buildingtogether/topics/${topic.slug}`
   return {
     title,
@@ -110,6 +111,9 @@ export default async function TopicPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
+      {upcoming.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(eventItemList(upcoming, SITE, `Upcoming ${topic.label} events in San Antonio`)) }} />
+      )}
 
       <section className="bg-black" data-bg-type="dark">
         <div className="page-shell pb-14 pt-28 md:pb-20 md:pt-36">

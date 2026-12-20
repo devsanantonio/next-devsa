@@ -4,6 +4,7 @@ import { CommunityEventsSection } from "@/components/events/community-events-sec
 import { FeaturedDreamtech } from "@/components/events/featured-dreamtech"
 import { listCommunities } from "@/lib/communities"
 import { jsonLdScript } from "@/lib/json-ld"
+import { listPublishedEvents, upcoming, eventItemList } from "@/lib/group-events"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
@@ -85,7 +86,9 @@ export const metadata: Metadata = {
  * real number too.
  */
 export default async function EventsPage() {
-  const communityCount = (await listCommunities()).length
+  const [communityCount, events] = await Promise.all([listCommunities().then((c) => c.length), listPublishedEvents()])
+  // every upcoming event, as links in the HTML (see eventItemList): the list below is drawn in the browser
+  const coming = upcoming(events)
 
   return (
     <>
@@ -115,6 +118,12 @@ export default async function EventsPage() {
           }),
         }}
       />
+      {coming.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(eventItemList(coming, siteUrl, "Upcoming tech events in San Antonio")) }}
+        />
+      )}
       {/* The featured band goes INSIDE the calendar section, between its
           headline and its list — not above it.
 

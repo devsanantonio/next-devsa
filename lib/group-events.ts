@@ -44,6 +44,31 @@ export async function listPublishedEvents(): Promise<GroupEvent[]> {
   }
 }
 
+/** Events that haven't finished yet (start within the last few hours counts as "on now"), soonest first. */
+export function upcoming(events: GroupEvent[], now = Date.now()): GroupEvent[] {
+  return events
+    .filter((e) => e.slug && Number.isFinite(new Date(e.date).getTime()) && new Date(e.date).getTime() >= now - 4 * 3_600_000)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+}
+
+/**
+ * Upcoming events as a schema.org ItemList of links to their pages, for a page that lists them.
+ *
+ * Each event page carries its own full Event markup; this tells a crawler which events this page is the index of,
+ * in the HTML itself, so one that doesn't run JavaScript (most AI assistants' fetchers) still gets the calendar
+ * (December 2026: Google's AI Overview for "tech events san antonio" cited Eventbrite, not DEVSA).
+ */
+export function eventItemList(events: GroupEvent[], siteUrl: string, name: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: events.length,
+    itemListElement: events.map((e, i) => ({ "@type": "ListItem", position: i + 1, url: `${siteUrl}/events/${e.slug}`, name: e.title })),
+  }
+}
+
 /** A collaboration lists its hosts comma-separated in communityId. */
 export function hostedBy(event: GroupEvent, groupId: string): boolean {
   return event.communityId.split(",").map((id) => id.trim()).includes(groupId)
