@@ -13,12 +13,12 @@
 export const DREAMTECH_PATH = "/events/dreamtech"
 
 /**
- * The call for speakers and hosts closes at the end of Sunday, December 20, 2026, San Antonio time (Jesse,
- * 2026-12-06). After it the page says so and hides its forms, the /events band comes down, and both routes refuse
+ * The call for speakers and hosts closes at the end of Monday, December 21, 2026, San Antonio time (Jesse,
+ * 2026-12-06; extended a day on 2026-12-20 for last-minute submissions). After it the page says so and hides its forms, the /events band comes down, and both routes refuse
  * DreamTech submissions.
  */
-export const DREAMTECH_CLOSES_AT = "2026-12-21T00:00:00-06:00"
-export const DREAMTECH_CLOSES_LABEL = "Sunday, December 20"
+export const DREAMTECH_CLOSES_AT = "2026-12-22T00:00:00-06:00"
+export const DREAMTECH_CLOSES_LABEL = "Monday, December 21"
 export const dreamtechCallOpen = (now = Date.now()) => now < Date.parse(DREAMTECH_CLOSES_AT)
 
 /**

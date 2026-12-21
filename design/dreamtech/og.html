@@ -7,8 +7,8 @@
      BRINGING THE / BUILDERS TO / DREAMTECH.; what DreamTech is; the dates; one line that changes with the call; and
      DWSA, DEVSA and Geekdom's marks. Rendered by og.cjs to public/dreamtech/.
 
-       ?s=open    while the call is open: "Apply by Sunday, December 20"   -> og-open.png
-       ?s=closed  after December 20: "RSVP at dreamweek.org", the registration line DWSA's partner kit asks for on
+       ?s=open    while the call is open: "Apply by Monday, December 21"   -> og-open.png
+       ?s=closed  after December 21: "RSVP at dreamweek.org", the registration line DWSA's partner kit asks for on
                   every graphic                                            -> og-closed.png
 
      Marks are their files, untouched. After DWSA approves DEVSA's days, add the Official Event badge and re-render. -->
@@ -47,7 +47,7 @@
 </div>
 <script>
 const closed = new URLSearchParams(location.search).get('s') === 'closed'
-document.getElementById('call').innerHTML = closed ? 'RSVP at <b>dreamweek.org</b>' : 'Apply by Sunday, December 20'
+document.getElementById('call').innerHTML = closed ? 'RSVP at <b>dreamweek.org</b>' : 'Apply by Monday, December 21'
 window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => {
   // keep every line inside the column between the bars, with a margin
   for (const id of ['h', 'sub']) { const el = document.getElementById(id), w = el.scrollWidth
