@@ -80,6 +80,12 @@ const BAR_HIDE = "[@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:hidden"
  */
 const TITLE = "DreamTech at DreamWeek San Antonio 2027: Speak or Host"
 const TITLE_CLOSED = "DreamTech at DreamWeek San Antonio 2027"
+
+/**
+ * "Also on DreamTech" (the events other hosts booked, DREAMTECH_ALSO) is hidden while the full schedule is being
+ * finalized (Jesse, 2026-12-20). Set this back to true to show the section and its subEvents in the JSON-LD.
+ */
+const SHOW_ALSO = false
 const SHARE_TITLE = "Bringing the builders to DreamTech | DreamWeek San Antonio 2027"
 const DESCRIPTION = `DreamWeek San Antonio's tech category, powered this year by San Antonio's learners and builders: nine days of talks, workshops and demos downtown, January 19–29. Give a talk or bring your org by ${DREAMTECH_CLOSES_LABEL}.`
 const DESCRIPTION_CLOSED = "DreamWeek San Antonio's tech category, powered this year by San Antonio's learners and builders: nine days of talks, workshops and demos downtown, January 19–29, 2027, with Geekdom as its home."
@@ -146,8 +152,9 @@ export default async function DreamTechPage() {
     image: `${SITE}/dreamtech/og-${open ? "open" : "closed"}.png`,
     location: geekdom,
     organizer: { "@type": "Organization", name: "DEVSA", url: SITE },
-    // the rest of DreamTech, by its own hosts, as the page lists it ("Also on DreamTech")
-    subEvent: DREAMTECH_ALSO.map((e) => ({
+    // the rest of DreamTech, by its own hosts, as the page lists it ("Also on DreamTech"); off while that section is
+    // hidden, so search results never list what the page doesn't
+    subEvent: (SHOW_ALSO ? DREAMTECH_ALSO : []).map((e) => ({
       "@type": "Event",
       name: e.title,
       startDate: e.startDate,
@@ -306,8 +313,9 @@ export default async function DreamTechPage() {
         </div>
 
         {/* The rest of DreamTech, booked by its own hosts. One programme, not two: no "not DEVSA's" framing, just each
-            event with its host, as any listing credits a host, and its RSVP on dreamweek.org, where it happens. */}
-        <div className={`${container} mt-20 md:mt-24`}>
+            event with its host, as any listing credits a host, and its RSVP on dreamweek.org, where it happens.
+            Hidden until the full schedule is final (SHOW_ALSO). */}
+        {SHOW_ALSO && <div className={`${container} mt-20 md:mt-24`}>
           <h3 className={`${display} text-center text-[clamp(1.8rem,3vw,2.6rem)] leading-none tracking-[-0.03em]`}>Also on DreamTech.</h3>
           <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
             {DREAMTECH_ALSO.map((e) => (
@@ -326,7 +334,7 @@ export default async function DreamTechPage() {
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
       </section>
 
       {/* Both calls in one section, as a switch (components/dreamtech/take-part.tsx). The hero links to #talk and #host;
