@@ -19,6 +19,8 @@ export const DREAMTECH_PATH = "/events/dreamtech"
  */
 export const DREAMTECH_CLOSES_AT = "2026-12-22T00:00:00-06:00"
 export const DREAMTECH_CLOSES_LABEL = "Monday, December 21"
+/** The same date without the weekday, for tight spaces. Derived, so it can never disagree with the label. */
+export const DREAMTECH_CLOSES_SHORT = DREAMTECH_CLOSES_LABEL.replace(/^[A-Za-z]+, /, "")
 export const dreamtechCallOpen = (now = Date.now()) => now < Date.parse(DREAMTECH_CLOSES_AT)
 
 /**

@@ -4,9 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowUpRight } from "lucide-react"
-import { DREAMTECH_PATH, dreamtechCallOpen } from "@/data/dreamtech/2027"
-
-const DREAMTECH_CLOSES_SHORT = "December 20"
+import { DREAMTECH_CLOSES_SHORT, DREAMTECH_PATH, dreamtechCallOpen } from "@/data/dreamtech/2027"
 
 /**
  * DreamTech's open call as a strip in the community calendar itself (2026-12-07): under the search box, above the
@@ -16,7 +14,8 @@ const DREAMTECH_CLOSES_SHORT = "December 20"
  *
  * It takes itself down when the call closes. The calendar page may be served from a build made before the deadline,
  * so the check runs in the browser, after load: the strip simply disappears once the date has passed. (Take it out of
- * app/events/page.tsx after December 20 to drop that last flash.)
+ * app/events/page.tsx after the call closes to drop that last flash. The date comes from data/dreamtech/2027.ts: it
+ * was typed here once, and stayed on "December 20" when the call was extended a day.)
  */
 
 export function FeaturedDreamtech() {

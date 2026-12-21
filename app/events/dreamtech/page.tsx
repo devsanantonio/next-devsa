@@ -41,7 +41,7 @@ import {
  * kit: "DreamWeek San Antonio" in full or "DWSA", never "DreamWeek" alone.
  *
  * The two calls carry no "what you get" lists (taken off, 2026-12-07): each is a paragraph, a sticker and its form. If
- * one comes back, list only what Jesse confirms is true: no time of day, no recording, no food. The call closes at the end of Sunday, December 20; after that the hero points to the
+ * one comes back, list only what Jesse confirms is true: no time of day, no recording, no food. The call closes at the end of Monday, December 21 (extended from the 20th); after that the hero points to the
  * days instead, the forms are gone, and both routes refuse late submissions.
  */
 
@@ -74,7 +74,7 @@ const BAR_HIDE = "[@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:hidden"
 /*
  * Search and share, matched to the page (2026-12-07). The title keeps what people search for (DreamTech, DreamWeek
  * San Antonio 2027, the call); the share title is the hero's headline. Description and image follow the call: while
- * it's open they ask (speak or host, the deadline); after December 20 they inform (the days, the room). The images are
+ * it's open they ask (speak or host, the deadline); after the call closes they inform (the days, the room). The images are
  * the hero itself, rendered from design/dreamtech/og.html: public/dreamtech/og-open.png and og-closed.png. The
  * titles carry no "| DEVSA": app/layout.tsx's template adds it (both had it once, and the tab read "| DEVSA | DEVSA").
  */

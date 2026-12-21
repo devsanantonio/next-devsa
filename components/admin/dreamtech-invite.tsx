@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Image from "next/image"
 import { X } from "lucide-react"
-import { DREAMTECH_EITHER_WEEK, DREAMTECH_LABEL, DREAMTECH_PATH, DREAMTECH_WEEKS, dreamtechCallOpen } from "@/data/dreamtech/2027"
+import { DREAMTECH_CLOSES_SHORT, DREAMTECH_EITHER_WEEK, DREAMTECH_LABEL, DREAMTECH_PATH, DREAMTECH_WEEKS, dreamtechCallOpen } from "@/data/dreamtech/2027"
 
 /**
  * DreamTech's call, raised to existing organizers in their portal (December 2026). Organizers had no way to put
@@ -13,7 +13,7 @@ import { DREAMTECH_EITHER_WEEK, DREAMTECH_LABEL, DREAMTECH_PATH, DREAMTECH_WEEKS
  * partner "host" inquiry naming DreamTech, so it lands in the Get Involved inbox beside the public ones, with the
  * same alert to DEVSA. It backs up Jesse's direct messages to organizers rather than replacing them.
  *
- * Gone after December 20 (the route refuses DreamTech requests then too). Dismissing it, or sending, is remembered
+ * Gone once the call closes (data/dreamtech/2027.ts; the route refuses DreamTech requests then too). Dismissing it, or sending, is remembered
  * in this browser per address, so it doesn't nag.
  */
 
@@ -84,7 +84,7 @@ export function DreamtechInvite({ name, email, groupName }: { name: string; emai
             <p className="text-base font-semibold text-white">DreamTech is open: host {groupName}&apos;s event at DreamWeek San Antonio.</p>
             <p className="mt-1 text-sm leading-relaxed text-neutral-300">
               Nine days of talks, workshops and demos downtown, January 19–29, and DEVSA has rooms at Geekdom for groups
-              like yours. Raise your hand by December 20.{" "}
+              like yours. Raise your hand by {DREAMTECH_CLOSES_SHORT}.{" "}
               <a href={DREAMTECH_PATH} target="_blank" rel="noopener noreferrer" className="font-medium text-white underline decoration-neutral-500 underline-offset-2 hover:decoration-white">About DreamTech</a>
             </p>
 

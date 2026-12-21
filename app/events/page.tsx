@@ -148,7 +148,7 @@ export default async function EventsPage() {
       <EventsVisitMarker />
       <main className="min-h-screen bg-white text-gray-900">
         {/* DreamTech's call lives in the calendar itself, as a strip above the first date (2026-12-07); it hides itself
-            when the call closes on December 20, and can come out then. */}
+            when the call closes (data/dreamtech/2027.ts), and can come out then. */}
         <CommunityEventsSection communityCount={communityCount} inList={<FeaturedDreamtech />} />
         {/* "Have a Talk in You?" was its own section here, with the community network. Both moved into the
             calendar's hero in November 2026: the network beside the h1, the call for speakers as its second ask. */}
