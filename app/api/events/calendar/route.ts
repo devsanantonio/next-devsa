@@ -3,6 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getDb, COLLECTIONS, type CalendarSubscription } from '@/lib/firebase-admin';
 import { SUBSCRIBE_CODE } from '@/lib/calendar-subscribe';
 import { isListed } from '@/lib/event-visibility';
+import { communityDocs, publishedEventDocs } from '@/lib/public-data';
 import { eventDescriptionToPlainText } from '@/lib/event-markdown';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.devsa.community';
@@ -89,29 +90,27 @@ export async function GET(request: NextRequest) {
       await recordSubscription(db, code, request.headers.get('user-agent') ?? '');
     }
 
-    // Build community lookup for display names
+    // Events and communities come from the shared public cache (lib/public-data.ts), cleared on every admin write.
+    // Every poll used to read all published events and all communities, about 233 document reads, and each coded
+    // subscription is its own URL, so the CDN never shared one poll between subscribers (December 2026).
     const communityLookup = new Map<string, string>();
     try {
-      const communitiesSnapshot = await db.collection(COLLECTIONS.COMMUNITIES).get();
-      communitiesSnapshot.docs.forEach(doc => {
-        const data = doc.data();
-        communityLookup.set(doc.id, data.name || doc.id);
-      });
+      for (const doc of await communityDocs()) {
+        communityLookup.set(doc.id, (doc.data.name as string) || doc.id);
+      }
     } catch {
       // Firestore unavailable for communities — proceed with IDs
     }
 
-    const snapshot = await db
-      .collection(COLLECTIONS.EVENTS)
-      .where('status', '==', 'published')
-      .get();
+    const docs = await publishedEventDocs();
 
     const now = new Date();
     // Link-only events never reach a subscriber's calendar.
-    const events = snapshot.docs
-      .filter(doc => isListed(doc.data()))
+    const events = docs
+      .filter(doc => isListed(doc.data))
       .map(doc => {
-        const data = doc.data();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const data = doc.data as Record<string, any>;
         const communityIds = (data.communityId || '').split(',').map((id: string) => id.trim()).filter(Boolean);
         const communityName = communityIds
           .map((id: string) => communityLookup.get(id) || data.communityName || id)

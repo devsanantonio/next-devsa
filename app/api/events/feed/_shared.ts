@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb, COLLECTIONS } from '@/lib/firebase-admin';
+import { communityDocs, publishedEventDocs } from '@/lib/public-data';
 import { isListed } from '@/lib/event-visibility';
 import { eventDescriptionToPlainText } from '@/lib/event-markdown';
 
@@ -97,16 +97,17 @@ function formatIsoInTimeZone(dateInput: string, timeZone: string): string {
   return `${lookup.year}-${lookup.month}-${lookup.day}T${lookup.hour}:${lookup.minute}:${lookup.second}${offset}`;
 }
 
+// Both reads come from the shared public cache (lib/public-data.ts), cleared on every admin write. Each feed request
+// used to read every published event and every community straight from Firestore, about 233 document reads, and
+// calendar apps and feed readers poll these all day (December 2026: the reads kept the month over its $5 budget
+// after the homepage was cached).
 async function buildCommunityLookup() {
-  const db = getDb();
   const communityLookup = new Map<string, string>();
 
   try {
-    const communitiesSnapshot = await db.collection(COLLECTIONS.COMMUNITIES).get();
-    communitiesSnapshot.docs.forEach(doc => {
-      const data = doc.data();
-      communityLookup.set(doc.id, data.name || doc.id);
-    });
+    for (const doc of await communityDocs()) {
+      communityLookup.set(doc.id, (doc.data.name as string) || doc.id);
+    }
   } catch {
     // Firestore unavailable for communities — proceed with IDs
   }
@@ -115,19 +116,16 @@ async function buildCommunityLookup() {
 }
 
 async function fetchFeedEvents(requestedCommunityIds: string[]): Promise<FeedEvent[]> {
-  const db = getDb();
   const communityLookup = await buildCommunityLookup();
-  const snapshot = await db
-    .collection(COLLECTIONS.EVENTS)
-    .where('status', '==', 'published')
-    .get();
+  const docs = await publishedEventDocs();
 
   // Link-only events stay out of both feeds, and so out of every site and bot
   // that consumes them.
-  return snapshot.docs
-    .filter((doc) => isListed(doc.data()))
+  return docs
+    .filter((doc) => isListed(doc.data))
     .map((doc): FeedEvent => {
-      const data = doc.data();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const data = doc.data as Record<string, any>;
       const communityIds = (data.communityId || '').split(',').map((id: string) => id.trim()).filter(Boolean);
       const hosts: FeedHost[] = communityIds.map((id: string) => ({
         id,
