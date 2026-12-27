@@ -10,8 +10,10 @@
  * - Each episode's spotlight, talk and chapters: its run of show and its YouTube description
  *   (~/Downloads/DEVSA-TV/, ~/Downloads/devsa-tv-ep1-youtube-title-description.txt).
  *
- * The page never says "tonight" or "this Friday": a dated line is wrong the next day. Times are weekly, and an
- * episode's month is its own field.
+ * The page changes episodes by itself (2026-12-27): each episode has the moment it first airs (`airs`) and the
+ * moment its video is public (`onYoutube`), and tvEpisodes() sorts them into on air, coming and earlier. So a
+ * dated line ("from Wednesday, December 30") shows only while it is still ahead. Add an episode as soon as its
+ * dates are set; nothing has to be edited on the day.
  */
 
 /**
@@ -38,17 +40,19 @@ export type TvEpisode = {
   /** The month it airs on TVSA. */
   when: string
   edition: string
-  /** On TVSA now, or still to come. */
-  status: "airing" | "upcoming"
-  /** The episode's video on DEVSA's YouTube, once it is published; until then the card shows its desk loop. */
+  /** Its first airing on TVSA. It is the episode on air from then until the next one's. */
+  airs: string
+  /** The episode's video on DEVSA's YouTube; a scheduled premiere has its id before it can be watched. */
   youtubeId: string | null
+  /** When the video can be watched: the YouTube premiere. */
+  onYoutube: string | null
   /** public/tv/first-session/<desk>.mp4 and -poster.webp: the graphic on the TV in the front of the desk. */
   desk: string
   /** A frame from the episode itself, for its card until the video is published (preferred over the desk loop). */
   still?: string
   /** A silent loop of the episode's people, for its card until the video is published (preferred over the still). */
   loop?: { src: string; poster: string }
-  /** False keeps an episode off the page while its details are still in the file (episode 2 until January). */
+  /** False keeps an episode off the page while its details are still in the file. */
   listed?: boolean
   /** `about`: one plain sentence, from the episode's YouTube description, shown under the hero. */
   spotlight: { what: string; who: string; about?: string }
@@ -63,9 +67,10 @@ export const TV_EPISODES: TvEpisode[] = [
     n: "01",
     when: "December 2026",
     edition: "Holiday edition",
-    status: "airing",
+    airs: "2026-12-03T19:30:00-06:00",
     // The YouTube premiere, Friday 2026-12-04 at 10 AM CT (Jesse, 2026-12-03).
     youtubeId: "wIlKIybbDVQ",
+    onYoutube: "2026-12-04T10:00:00-06:00",
     desk: "desk-christmas",
     still: "/tv/hero/episode-1-still.webp",
     loop: { src: "/tv/hero/episode-1-loop.mp4", poster: "/tv/hero/episode-1-loop-poster.webp" },
@@ -99,18 +104,66 @@ export const TV_EPISODES: TvEpisode[] = [
     n: "02",
     when: "January 2027",
     edition: "New Year edition",
-    status: "upcoming",
-    // Off the page for now (Jesse, 2026-12-03); set true when it's time to announce January.
-    listed: false,
-    youtubeId: null,
+    airs: "2026-12-30T11:30:00-06:00",
+    // The YouTube premiere, Friday 2027-01-01 at 10:15 AM CT, as scheduled on YouTube.
+    youtubeId: "GRq1YlPBnUs",
+    onYoutube: "2027-01-01T10:15:00-06:00",
     desk: "desk-new-year",
-    spotlight: { what: "DreamWeek San Antonio", who: "Francisco Trejo" },
-    talk: { title: "Making AI adoption stick", who: "Daniel Ward", role: "Software Consultant, Lean TECHniques" },
+    loop: { src: "/tv/hero/episode-2-loop.mp4", poster: "/tv/hero/episode-2-loop-poster.webp" },
+    spotlight: {
+      what: "DreamWeek San Antonio",
+      who: "Francisco Trejo",
+      about: "January 15–31, 2027: fifteen categories of events across the city, and this year's theme, Connections.",
+    },
+    talk: {
+      title: "Making AI adoption stick",
+      who: "Daniel Ward",
+      role: "Software Consultant, Lean TECHniques",
+      about: "AI amplifies whatever your team already does. Four ways to make it help: permission, practices, patterns and performance.",
+    },
+    hosts: "Jesse Hernandez and Zaquariah Holland",
+    chapters: [
+      [0, "Welcome to DEVSA TV"],
+      [32, "What DEVSA does"],
+      [75, "Every group, one directory and one calendar"],
+      [109, "Community spotlight: DreamWeek San Antonio"],
+      [230, "Featured talk: Making AI adoption stick, with Daniel Ward"],
+      [348, "What DORA measures, and why it matters for AI"],
+      [460, "Permission: a clear AI policy, budget and time"],
+      [578, "Practices: AI is an amplifier"],
+      [663, "Patterns: how to use AI well"],
+      [851, "Performance: is AI actually helping?"],
+      [915, "Recap, and what to try today"],
+      [988, "Thanks, and January on the calendar"],
+    ],
   },
 ]
 
 /** The episodes the page shows. */
 export const TV_LISTED = TV_EPISODES.filter((e) => e.listed !== false)
+
+/** The episodes by where they are right now: the one on air, the ones coming (soonest first), and earlier ones (newest first). */
+export function tvEpisodes(now = new Date()) {
+  const byDate = [...TV_LISTED].sort((a, b) => Date.parse(a.airs) - Date.parse(b.airs))
+  const aired = byDate.filter((e) => Date.parse(e.airs) <= now.getTime())
+  return {
+    onAir: aired.at(-1),
+    coming: byDate.slice(aired.length),
+    earlier: aired.slice(0, -1).reverse(),
+    /** Whether the episode's video can be watched yet. */
+    watchable: (e: TvEpisode) => Boolean(e.youtubeId && e.onYoutube && Date.parse(e.onYoutube) <= now.getTime()),
+  }
+}
+
+/** "Friday, January 1 at 10:15 AM", in San Antonio. */
+export const tvDate = (iso: string) => {
+  const part = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", ...o }).format(new Date(iso))
+  return `${part({ weekday: "long", month: "long", day: "numeric" })} at ${part({ hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ")}`
+}
+
+/** "Fri, 10:15 AM", for the hero's schedule bar. */
+export const tvDateShort = (iso: string) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date(iso)).replace(/\s+/g, " ").replace(/^(\w+),? /, "$1, ")
 
 export const tvWatchUrl = (id: string, at = 0) => `https://www.youtube.com/watch?v=${id}${at ? `&t=${at}s` : ""}`
 

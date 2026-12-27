@@ -2,19 +2,23 @@ import type { Metadata } from "next"
 import { TvCrtHero } from "@/components/tv/tv-crt-hero"
 import { TvThisEpisode } from "@/components/tv/tv-this-episode"
 import { TvUpNext } from "@/components/tv/tv-up-next"
-import { TV_LISTED, tvWatchUrl } from "@/lib/devsa-tv"
+import { TV_LISTED, tvEpisodes, tvWatchUrl } from "@/lib/devsa-tv"
 import { jsonLdScript } from "@/lib/json-ld"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
 // The title and description say what the page's hero says (2026-12-03): its title, its hook, and the two ways to
 // watch. The description leads with the hook and the channels, so the part search results show (about 155
-// characters) is the whole pitch; the episode on air follows, from lib/devsa-tv.ts, so it changes with the show.
+// characters) is the whole pitch; the episode on air follows, from lib/devsa-tv.ts, so it changes with the show. A function, not a
+// constant: the page renders per request, and moves to a new episode when it airs without a deploy.
 const TITLE = "DEVSA TV — Watch San Antonio Build, Twice a Week on TVSA"
-const ON_AIR = TV_LISTED.filter((e) => e.status === "airing").at(-1)
-const SHORT =
-  `DEVSA TV puts San Antonio's tech community on TV: twice a week on TVSA (Spectrum 20, Grande 19, AT&T 99) and on demand on YouTube.` +
-  (ON_AIR ? ` Now on air: ${ON_AIR.spotlight.what}, and ${ON_AIR.talk.who} on “${ON_AIR.talk.title}”` : "")
+const short = () => {
+  const { onAir } = tvEpisodes()
+  return (
+    `DEVSA TV puts San Antonio's tech community on TV: twice a week on TVSA (Spectrum 20, Grande 19, AT&T 99) and on demand on YouTube.` +
+    (onAir ? ` Now on air: ${onAir.spotlight.what}, and ${onAir.talk.who} on “${onAir.talk.title}”` : "")
+  )
+}
 
 /**
  * DEVSA TV: one page on its own route (not under /events). TVSA approved DEVSA
@@ -23,34 +27,37 @@ const SHORT =
  * episodes, this metadata and the JSON-LD all read; lib/llms.ts and the share
  * card (app/api/og/tv) say the times in words, so update them with it.
  */
-export const metadata: Metadata = {
-  title: TITLE,
-  description: SHORT,
-  alternates: { canonical: "/tv" },
-  openGraph: {
+export function generateMetadata(): Metadata {
+  const description = short()
+  return {
     title: TITLE,
-    description: SHORT,
-    url: `${siteUrl}/tv`,
-    siteName: "DEVSA",
-    type: "website",
-    images: [
-      {
-        url: `${siteUrl}/api/og/tv`,
-        width: 1200,
-        height: 630,
-        alt: "DEVSA TV: watch San Antonio build, on TVSA every Wednesday and Thursday",
-        type: "image/png",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: SHORT,
-    images: [`${siteUrl}/api/og/tv`],
-    creator: "@devsatx",
-    site: "@devsatx",
-  },
+    description,
+    alternates: { canonical: "/tv" },
+    openGraph: {
+      title: TITLE,
+      description,
+      url: `${siteUrl}/tv`,
+      siteName: "DEVSA",
+      type: "website",
+      images: [
+        {
+          url: `${siteUrl}/api/og/tv`,
+          width: 1200,
+          height: 630,
+          alt: "DEVSA TV: watch San Antonio build, on TVSA every Wednesday and Thursday",
+          type: "image/png",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description,
+      images: [`${siteUrl}/api/og/tv`],
+      creator: "@devsatx",
+      site: "@devsatx",
+    },
+  }
 }
 
 export default function TvPage() {
@@ -66,7 +73,7 @@ export default function TvPage() {
             "@type": "WebPage",
             name: TITLE,
             url: `${siteUrl}/tv`,
-            description: SHORT,
+            description: short(),
             mainEntity: {
               "@type": "TVSeries",
               name: "DEVSA TV",
@@ -79,6 +86,7 @@ export default function TvPage() {
                 episodeNumber: Number(e.n),
                 name: `${e.edition}: ${e.spotlight.what}, and ${e.talk.title}`,
                 description: `A community spotlight on ${e.spotlight.what} with ${e.spotlight.who}, and a featured talk, "${e.talk.title}", by ${e.talk.who}, ${e.talk.role}.`,
+                datePublished: e.airs.slice(0, 10),
                 ...(e.youtubeId ? { url: tvWatchUrl(e.youtubeId) } : {}),
               })),
               inLanguage: "en-US",

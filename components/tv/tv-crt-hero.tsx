@@ -1,10 +1,10 @@
 import Image from "next/image"
 import { EpisodeLoop } from "@/components/tv/episode-loop"
-import { TV_CHANNELS, TV_LISTED, TV_SLOTS, TV_YOUTUBE, tvWatchUrl } from "@/lib/devsa-tv"
+import { TV_CHANNELS, TV_SLOTS, TV_YOUTUBE, tvDateShort, tvEpisodes, tvWatchUrl } from "@/lib/devsa-tv"
 
 /**
  * /tv's hero (2026-12-03; tried at /tv/preview first): the hero as a television. The window is the set: a dark bezel
- * around a screen playing episode 1, with the soft scanlines and vignette of a CRT, and every word on it set as
+ * around a screen playing the episode on air, with the soft scanlines and vignette of a CRT, and every word on it set as
  * broadcast graphics, real text a search engine and a screen reader read like any other: the channel bug and
  * "On air" in the top corners, the page's title as a lower third, and a schedule bar along the bottom edge.
  *
@@ -19,8 +19,6 @@ import { TV_CHANNELS, TV_LISTED, TV_SLOTS, TV_YOUTUBE, tvWatchUrl } from "@/lib/
  * On a phone the screen is a 16:9 television at the top and the graphics sit under it as ordinary blocks: a
  * tall screen would crop the picture to the hosts' shoulders.
  */
-
-const onAir = TV_LISTED.filter((e) => e.status === "airing").at(-1)
 
 /** YouTube's play button, in its own red with the white triangle. */
 function YouTubeIcon({ className = "h-4 w-auto" }: { className?: string }) {
@@ -38,6 +36,8 @@ function YouTubeIcon({ className = "h-4 w-auto" }: { className?: string }) {
 const SCREEN_RADIUS = "rounded-[22px] md:rounded-[32px]"
 
 export function TvCrtHero() {
+  const { onAir, watchable } = tvEpisodes()
+  const canWatch = onAir && watchable(onAir)
   return (
     <section className="bg-[#0e0e0e]" data-bg-type="dark">
       {/* The bezel: the window less the navbar, from md. */}
@@ -153,7 +153,11 @@ export function TvCrtHero() {
                 className="inline-flex items-center gap-2 text-base font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white lg:shrink-0 lg:text-sm xl:text-base 2xl:text-lg"
               >
                 <YouTubeIcon />
-                {onAir?.youtubeId ? `Watch Episode ${Number(onAir.n)} on YouTube` : "Anytime on YouTube"}
+                {canWatch
+                  ? `Watch Episode ${Number(onAir.n)} on YouTube`
+                  : onAir?.onYoutube
+                    ? `On YouTube ${tvDateShort(onAir.onYoutube)}`
+                    : "Anytime on YouTube"}
               </a>
             </div>
           </div>
