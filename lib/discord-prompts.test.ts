@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ADVENT, BUILD_PROMPTS, POLLS, QUESTIONS, SEASONS, promptForDay, seasonFor } from './discord-prompts';
+import { ADVENT, BUILD_PROMPTS, JANUARY_2027, POLLS, QUESTIONS, SEASONS, promptForDay, seasonFor } from './discord-prompts';
 
 const adventPolls = ADVENT.flatMap((d) => (d.prompt.kind === 'poll' ? [d.prompt.poll] : []));
-const allPolls = [...POLLS, ...SEASONS.flatMap((s) => s.polls), ...adventPolls];
+const dated = Object.values(JANUARY_2027);
+const datedPolls = dated.flatMap((d) => (d.kind === 'poll' ? [d.poll] : []));
+const allPolls = [...POLLS, ...SEASONS.flatMap((s) => s.polls), ...adventPolls, ...datedPolls];
 
 describe('Discord prompts', () => {
   it("fits every poll inside Discord's limits", () => {
@@ -72,6 +74,32 @@ describe('Discord prompts', () => {
     expect(seasonFor('2027-11-22')?.season.name).toBe('Thanksgiving');
   });
 
+  it('starts each season list at its top, whatever weekday the season opens on', () => {
+    const newYear = SEASONS.find((s) => s.name === 'New Year')!;
+    // January 1, 2027 is a Friday
+    expect(promptForDay('2027-01-01')).toMatchObject({ text: newYear.build[0] });
+    expect(promptForDay('2027-01-04')).toMatchObject({ text: newYear.questions[0] });
+    expect(promptForDay('2027-01-05')).toMatchObject({ poll: newYear.polls[0] });
+    expect(promptForDay('2027-01-06')).toMatchObject({ text: newYear.questions[1] });
+    expect(promptForDay('2027-01-08')).toMatchObject({ text: newYear.build[1] });
+    expect(promptForDay('2026-12-30')).toMatchObject({ text: 'What’s the best thing you built or learned this year?' });
+    // Día de los Muertos keeps its days
+    for (const day of ['2026-11-02', '2027-11-01', '2028-11-01']) {
+      expect(promptForDay(day), day).toMatchObject({ text: expect.stringContaining('ofrenda') });
+    }
+  });
+
+  it('gives January 11 to 29, 2027 its own prompts, the right kind each weekday, none back in the general banks', () => {
+    const kinds = ['question', 'poll', 'question', 'poll', 'build'];
+    const banked = [...QUESTIONS, ...BUILD_PROMPTS, ...POLLS.map((p) => p.question)];
+    for (const [key, d] of Object.entries(JANUARY_2027)) {
+      expect(d.kind, key).toBe(kinds[new Date(`${key}T00:00:00Z`).getUTCDay() - 1]);
+      expect(promptForDay(key), key).toEqual(d);
+      expect(banked, key).not.toContain(d.kind === 'poll' ? d.poll.question : d.text);
+    }
+    expect(dated.length).toBe(15);
+  });
+
   it('never repeats a prompt inside a season', () => {
     for (const [from, to] of [
       ['2026-10-20', '2026-11-02'],
@@ -109,10 +137,10 @@ describe('Discord prompts', () => {
   });
 
   it('pauses the general banks through the countdown rather than skipping them', () => {
-    // Nov 30 is a general question; the next general question after the countdown and the holidays
-    // is the one that followed it.
+    // Nov 30 is a general question; the next general question after the countdown, the holidays
+    // and January's dated prompts is the one that followed it.
     const before = promptForDay('2026-11-30');
-    const after = promptForDay('2027-01-11');
+    const after = promptForDay('2027-02-01');
     expect(before?.kind).toBe('question');
     expect(after?.kind).toBe('question');
     if (before?.kind === 'question' && after?.kind === 'question') {

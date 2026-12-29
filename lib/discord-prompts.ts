@@ -98,7 +98,6 @@ const BUILDER_THEMES: readonly (readonly string[])[] = [
   ],
   // San Antonio's open data (devsa.community/localhost)
   [
-    'If you could ask San Antonio’s open data one question in plain English, what would it be?',
     'Which public dataset would you trust an AI agent to answer from, and which would you double-check yourself?',
   ],
 ];
@@ -139,9 +138,8 @@ const GENERAL_QUESTIONS: readonly string[] = [
   'What’s the best piece of advice a more experienced developer ever gave you?',
   'What’s something you learned this month that you wish you’d known a year ago?',
   'Which error message has haunted you the most?',
-  'What’s the most useful thing you’ve built just for yourself?',
   'What got you into tech in the first place?',
-  'What’s the best talk or meetup session you’ve been to, and what stuck with you?',
+  'What’s the best talk or workshop you’ve been to, and what stuck with you?',
   'Describe what you’re working on right now in five words.',
   'If you had a free weekend, what’s one thing in your life you’d automate?',
   'What’s the oldest code of yours that’s still running somewhere?',
@@ -161,22 +159,22 @@ const GENERAL_QUESTIONS: readonly string[] = [
   'What’s the last thing you looked up that you’ve already looked up a hundred times?',
   'If your codebase were a San Antonio landmark, which one would it be?',
   'What’s a hobby project that taught you more than a class or course did?',
-  'What’s the best question someone asked you at a meetup?',
+  'What’s the best question someone asked you at an event?',
   'Which game got you curious about how software works?',
   'What are you trying to learn next? Someone here might be able to help.',
   // San Antonio, the groups and the partners
   'Where in San Antonio do you get your best work done, outside of home?',
-  'Best breakfast taco spot to fuel up before a meetup? Defend your pick.',
-  'Which meetup on the DEVSA calendar have you been meaning to try?',
+  'Best breakfast taco spot to fuel up before an event? Defend your pick.',
+  'Which event on the DEVSA calendar have you been meaning to try?',
   'If you could start a new tech group in San Antonio, what would it be about?',
   'Student org folks: what does your group do that every group should copy?',
-  'What would make it easier to show up to your first meetup?',
+  'What would make it easier to show up to your first event?',
   'What’s a San Antonio problem you’d love to see someone build a fix for?',
   'Who in the San Antonio tech community helped you along the way? Give them a shoutout.',
   'What’s one thing San Antonio’s tech scene does better than anywhere else?',
-  'Which campus, company or space would you love to see a meetup in?',
+  'Which campus, company or space would you love to see an event in?',
   'Group organizers: what’s coming up that people here should know about?',
-  'What talk would you give at a San Antonio meetup if someone asked you tomorrow?',
+  'What talk would you give at a San Antonio tech event if someone asked you tomorrow?',
   // San Antonio's open data (devsa.community/localhost)
   'There are over 1,500 public map layers about San Antonio. What would you search for first?',
   'If you could put any two San Antonio datasets on one map, which two, and what would you look for?',
@@ -250,21 +248,9 @@ export const BUILDER_POLLS: readonly DiscordPoll[] = [
 /**
  * The general polls after the two that already posted. Trimmed in November 2026 of polls with
  * nothing to talk about after voting (dark mode, browser tabs, where you work) and of three
- * food polls down to the meetup one.
+ * food polls down to the one about events.
  */
 const GENERAL_POLLS: readonly DiscordPoll[] = [
-  {
-    question: 'What’s your editor?',
-    answers: ['VS Code', 'Cursor', 'A JetBrains IDE', 'Vim or Neovim', 'Emacs', 'Something else'],
-  },
-  {
-    question: 'When do you do your best work?',
-    answers: ['Early morning', 'Afternoon', 'Late night', 'Whenever the deadline is'],
-  },
-  {
-    question: 'How do you learn a new language or framework?',
-    answers: ['Official docs', 'Video courses', 'Building something right away', 'Asking an AI', 'Asking a person'],
-  },
   {
     question: 'Where’s your code right now?',
     answers: ['Committed and pushed', 'Committed, not pushed', 'Uncommitted changes', 'Don’t ask'],
@@ -275,7 +261,7 @@ const GENERAL_POLLS: readonly DiscordPoll[] = [
   },
   {
     question: 'Best way to spend a Saturday?',
-    answers: ['Side project', 'Hackathon', 'Meetup or workshop', 'Touching grass'],
+    answers: ['Side project', 'Hackathon', 'An event or workshop', 'Touching grass'],
   },
   { question: 'What do you name your main branch?', answers: ['main', 'master', 'trunk', 'I’ve never checked'] },
   {
@@ -293,7 +279,7 @@ const GENERAL_POLLS: readonly DiscordPoll[] = [
   },
   {
     question: 'What’s the best way to land a job in tech?',
-    answers: ['Referrals', 'Applying online', 'Meetups and events', 'Building in public', 'Internships'],
+    answers: ['Referrals', 'Applying online', 'Going to events', 'Building in public', 'Internships'],
   },
   {
     question: 'Which event format do you like most?',
@@ -321,11 +307,11 @@ const GENERAL_POLLS: readonly DiscordPoll[] = [
     answers: ['Downtown', 'North side', 'South side', 'East side', 'West side', 'Online'],
   },
   {
-    question: 'How do you usually get to meetups?',
+    question: 'How do you usually get to events?',
     answers: ['Drive', 'Bus or VIA', 'Bike or scooter', 'Rideshare', 'I join online'],
   },
   {
-    question: 'What brings you to a meetup?',
+    question: 'What brings you to an event?',
     answers: ['The talk', 'The people', 'Job leads', 'The food, honestly'],
   },
 ];
@@ -373,7 +359,6 @@ export const BUILDER_BUILD: readonly string[] = [
 const GENERAL_BUILD: readonly string[] = [
   'What did you ship this week? A feature, a fix, a first commit. Small counts.',
   'Show us something you built this week. Half-finished counts.',
-  'What’s working now that wasn’t working on Monday?',
   'Post a screenshot of what you’re building. No context required.',
   'Learned something new this week? Show us what you made while learning it.',
   'What are you building this weekend? Tell us now, show us Monday.',
@@ -396,9 +381,12 @@ export const BUILD_PROMPTS: readonly string[] = weave(GENERAL_BUILD, BUILDER_BUI
  * November. Fiesta moves too, but around San Jacinto Day (April 21) every year,
  * and its copy says "Fiesta" rather than naming a day, so a fixed window holds.
  *
- * Inside a season the same Mon/Wed, Tue/Thu, Fri split applies, counted in
- * weeks from the Monday on or before the season starts. Each list is long
- * enough that nothing repeats within one season.
+ * Inside a season the same Mon/Wed, Tue/Thu, Fri split applies, and each list
+ * posts from its top: the first question goes out on the season's first question
+ * day, whatever weekday the season opens on. (It counted weeks from the Monday
+ * before the season until December 2026, so one that opened on a Friday never
+ * posted its best prompts.) Each list is long enough that nothing repeats
+ * within one season.
  */
 export interface Season {
   name: string;
@@ -420,26 +408,31 @@ export const SEASONS: readonly Season[] = [
     from: '01-01',
     to: '01-10',
     questions: [
-      'What’s one thing you want to learn this year?',
+      'What’s one thing you want to learn or build this year?',
+      'What would you tell someone who wants to start coding this month?',
       'What’s your tech resolution this year, and how should we hold you to it?',
       'What’s one habit from last year you’re leaving behind?',
       'Which San Antonio tech event are you hoping to make it to this year?',
     ],
     polls: [
       {
-        question: 'Your tech resolution this year?',
-        answers: ['Learn a new language', 'Ship a side project', 'Speak at a meetup', 'Contribute to open source', 'Go to more events'],
+        question: 'What would help you stick with it this year?',
+        answers: ['Someone to build with', 'A deadline', 'A place to show it', 'More free time'],
       },
-      { question: 'How long do your resolutions usually last?', answers: ['All year', 'A few months', 'Until February', 'Resolutions?'] },
       {
         question: 'Which would you most like to try this year?',
         answers: ['Giving a talk', 'A hackathon', 'Mentoring someone', 'Volunteering at an event'],
       },
+      {
+        question: 'Your tech resolution this year?',
+        answers: ['Learn a new language', 'Ship a side project', 'Speak at an event', 'Contribute to open source', 'Go to more events'],
+      },
+      { question: 'How long do your resolutions usually last?', answers: ['All year', 'A few months', 'Until February', 'Resolutions?'] },
       { question: 'Back at it this week?', answers: ['Fully back', 'Easing in', 'Still on break', 'Never left'] },
     ],
     build: [
       'First build-and-tell of the year: show us what you made over the break.',
-      'New year, new build: what are you starting this year?',
+      'New year, new build: what are you starting? A name and one sentence is enough.',
     ],
   },
   {
@@ -480,8 +473,9 @@ export const SEASONS: readonly Season[] = [
       'What’s the scariest thing you’ve ever found in a codebase?',
       'What bug still haunts you? Tell it like a ghost story.',
       'If your tech stack dressed up for Halloween, what would it go as?',
-      'What’s the most cursed code you’ve ever written on purpose?',
+      // Fourth, so it lands on November 1 or 2.
       'For Día de los Muertos: which retired technology deserves a spot on the ofrenda?',
+      'What’s the most cursed code you’ve ever written on purpose?',
       'What’s your best horror story from a deploy that went wrong?',
     ],
     polls: [
@@ -532,21 +526,21 @@ export const SEASONS: readonly Season[] = [
     from: '12-26',
     to: '12-31',
     questions: [
-      'What’s on your tech wish list this year?',
-      'What’s the best thing you built or learned this year?',
       'Which San Antonio tech event was your favorite this year?',
+      'What’s the best thing you built or learned this year?',
+      'What’s on your tech wish list this year?',
       'What gift would you give your younger developer self?',
       'Tamales, the lights on the River Walk, or code freeze: what are you looking forward to most this month?',
       'Who helped you grow the most this year? Give them a shoutout.',
     ],
     polls: [
+      { question: 'Tamales: which kind?', answers: ['Pork', 'Chicken', 'Bean and cheese', 'Sweet', 'All of them'] },
+      { question: 'How was your year in tech?', answers: ['Best one yet', 'Steady', 'Rough, but I learned a lot', 'Ask me in January'] },
       { question: 'Code freeze over the holidays?', answers: ['Strict freeze', 'Small fixes only', 'Shipping on Christmas Eve', 'What freeze?'] },
       {
         question: 'Best holiday break project?',
         answers: ['Learning something new', 'Finishing a side project', 'Cleaning up old repos', 'No code, just rest'],
       },
-      { question: 'Tamales: which kind?', answers: ['Pork', 'Chicken', 'Bean and cheese', 'Sweet', 'All of them'] },
-      { question: 'How was your year in tech?', answers: ['Best one yet', 'Steady', 'Rough, but I learned a lot', 'Ask me in January'] },
       {
         question: 'How many unread notifications are you taking into the new year?',
         answers: ['Under 10', '10 to 100', '100 to 1,000', 'I declared bankruptcy'],
@@ -645,6 +639,66 @@ export const ADVENT: readonly AdventDay[] = [
   { date: '12-23', emoji: '🌟', topic: 'Last question', prompt: { kind: 'question', text: "Last question before Christmas: who in San Antonio helped you learn or build something this year? Give them a shoutout, and tag them if they’re here." } },
 ];
 
+/**
+ * January 11 to 29, 2027, written for their dates: the regular rotation repeated a subject within days and leaned on
+ * people who already run agents and cloud accounts. These can be answered by someone still learning, and the last two
+ * weeks are about meeting people, for DreamWeek's Connections theme (never named). Five came out of the general banks,
+ * which pause for these three weeks and resume on February 1.
+ */
+export const JANUARY_2027: Readonly<Record<string, DatedPrompt>> = {
+  '2027-01-11': { kind: 'question', text: 'How do you know AI is actually helping you? What would you look at?' },
+  '2027-01-12': {
+    kind: 'poll',
+    poll: { question: 'What’s your editor?', answers: ['VS Code', 'Cursor', 'A JetBrains IDE', 'Vim or Neovim', 'Emacs', 'Something else'] },
+  },
+  '2027-01-13': { kind: 'question', text: 'What’s a small tool or script you made just for yourself?' },
+  '2027-01-14': {
+    kind: 'poll',
+    poll: {
+      question: 'Where do you get stuck most?',
+      answers: ['Getting started', 'Knowing what to build', 'Debugging', 'Finishing', 'Showing it to people'],
+    },
+  },
+  '2027-01-15': { kind: 'build', text: 'Show us something you made this week. If AI helped, what did you have to fix yourself?' },
+  '2027-01-18': { kind: 'question', text: 'What would you build to help someone in your neighborhood?' },
+  '2027-01-19': {
+    kind: 'poll',
+    poll: {
+      question: 'What do you want most from an event?',
+      answers: ['Learn something', 'Build something', 'Meet people', 'Show my project'],
+    },
+  },
+  '2027-01-20': { kind: 'question', text: 'Who did you meet at an event that changed what you’re working on?' },
+  '2027-01-21': {
+    kind: 'poll',
+    poll: {
+      question: 'How do you learn a new language or framework?',
+      answers: ['Official docs', 'Video courses', 'Building something right away', 'Asking an AI', 'Asking a person'],
+    },
+  },
+  '2027-01-22': { kind: 'build', text: 'What’s working now that wasn’t working on Monday?' },
+  '2027-01-25': {
+    kind: 'question',
+    text: 'If you could ask San Antonio’s open data one question in plain English, what would it be?',
+  },
+  '2027-01-26': {
+    kind: 'poll',
+    poll: { question: 'When do you do your best work?', answers: ['Early morning', 'Afternoon', 'Late night', 'Whenever the deadline is'] },
+  },
+  '2027-01-27': { kind: 'question', text: 'What’s something another person taught you this month?' },
+  '2027-01-28': {
+    kind: 'poll',
+    poll: { question: 'How many events did you make it to this month?', answers: ['None yet', 'One', 'Two or three', 'I lost count'] },
+  },
+  '2027-01-29': {
+    kind: 'build',
+    text: 'Show us something you tried because of a talk, an event or a person you met this month.',
+  },
+};
+
+/** A prompt written for one date. Posts with the everyday label. */
+export type DatedPrompt = { kind: 'question' | 'build'; text: string } | { kind: 'poll'; poll: DiscordPoll };
+
 /** The countdown day for a San Antonio date, if it's December 1 to 23. */
 export function adventFor(dayKey: string): AdventDay | null {
   return ADVENT.find((d) => d.date === dayKey.slice(5)) ?? null;
@@ -693,25 +747,30 @@ export function seasonFor(dayKey: string): { season: Season; start: number } | n
 
 /**
  * How many general-bank posts of this kind went out before `day`. Season days
- * are not counted, so a season pauses the bank and it resumes where it left
- * off. A loop over the days since EPOCH: a few hundred a year, nothing to keep.
+ * and dated prompts are not counted, so they pause the bank and it resumes where
+ * it left off. A loop over the days since EPOCH: a few hundred a year, nothing to keep.
  */
 function generalIndex(day: number, kind: PromptKind): number {
   let n = 0;
   for (let d = 0; d < day; d++) {
     const key = dayKeyOf(d);
-    if (KIND_BY_WEEKDAY[weekdayOf(d)] === kind && !seasonFor(key) && !adventFor(key) && !isQuietDay(key)) n++;
+    if (KIND_BY_WEEKDAY[weekdayOf(d)] === kind && !seasonFor(key) && !adventFor(key) && !isQuietDay(key) && !JANUARY_2027[key]) n++;
   }
+  return n;
+}
+
+/** How many posts of this kind a season has had before `day`. */
+function seasonIndex(start: number, day: number, kind: PromptKind): number {
+  let n = 0;
+  for (let d = start; d < day; d++) if (KIND_BY_WEEKDAY[weekdayOf(d)] === kind) n++;
   return n;
 }
 
 /**
  * What to post on a San Antonio date (`YYYY-MM-DD`), or null on a weekend outside the Christmas countdown.
  *
- * Outside a season, each bank posts in list order from EPOCH. In a season the
- * week counts from the season's own first Monday, so its list starts at the
- * top whatever weekday it opens on: Monday and Wednesday take consecutive
- * questions, Tuesday and Thursday consecutive polls.
+ * Outside a season, each bank posts in list order from EPOCH. In a season its
+ * own lists do the same from the day it starts.
  */
 export type DayPrompt =
   | { kind: 'question'; text: string; season?: Season; topic?: (typeof TOPICS)[number]; advent?: AdventDay }
@@ -723,6 +782,8 @@ export function promptForDay(dayKey: string): DayPrompt | null {
   const advent = adventFor(dayKey);
   if (advent) return { ...advent.prompt, advent } as DayPrompt;
   if (isQuietDay(dayKey)) return null;
+  const dated = JANUARY_2027[dayKey];
+  if (dated) return dated as DayPrompt;
 
   const day = dayNumber(dayKey);
   const weekday = weekdayOf(day);
@@ -732,11 +793,11 @@ export function promptForDay(dayKey: string): DayPrompt | null {
 
   const found = seasonFor(dayKey);
   if (found) {
-    const { season } = found;
-    const week = Math.floor((day - (found.start - weekdayOf(found.start))) / 7);
-    if (kind === 'question') return { kind, text: at(season.questions, week * 2 + weekday / 2), season };
-    if (kind === 'poll') return { kind, poll: at(season.polls, week * 2 + (weekday - 1) / 2), season };
-    return { kind, text: at(season.build, week), season };
+    const { season, start } = found;
+    const i = seasonIndex(start, day, kind);
+    if (kind === 'question') return { kind, text: at(season.questions, i), season };
+    if (kind === 'poll') return { kind, poll: at(season.polls, i), season };
+    return { kind, text: at(season.build, i), season };
   }
 
   const n = generalIndex(day, kind);
