@@ -710,13 +710,15 @@ export async function PATCH(request: NextRequest) {
       if ('error' in mail) return NextResponse.json({ error: mail.error }, { status: 400 });
       if (!isResendConfigured() || !resend) return NextResponse.json({ error: 'Email is not configured' }, { status: 503 });
       try {
-        await resend.emails.send({
+        const { error: refused } = await resend.emails.send({
           from: EMAIL_FROM,
           to: sub.email.toLowerCase(),
           replyTo: sub.eventId === DREAMTECH_EVENT_ID ? DREAMTECH_REPLY_TO : EMAIL_REPLY_TO,
           subject: mail.subject,
           html: mail.html,
         });
+        // Resend reports a refusal (the daily cap, a bad address) in its answer instead of throwing it.
+        if (refused) throw new Error(refused.message);
       } catch (emailError) {
         console.error('Failed to send speaker decision email:', emailError);
         return NextResponse.json({ error: "The email didn't send. Try again in a minute." }, { status: 502 });
@@ -744,13 +746,15 @@ export async function PATCH(request: NextRequest) {
     let notified = false;
     if (built && isResendConfigured() && resend) {
       try {
-        await resend.emails.send({
+        const { error: refused } = await resend.emails.send({
           from: EMAIL_FROM,
           to: sub.email.toLowerCase(),
           replyTo: sub.eventId === DREAMTECH_EVENT_ID ? DREAMTECH_REPLY_TO : EMAIL_REPLY_TO,
           subject: built.subject,
           html: built.html,
         });
+        // Resend reports a refusal (the daily cap, a bad address) in its answer instead of throwing it.
+        if (refused) throw new Error(refused.message);
         await ref.update({ notifiedAt: new Date() });
         notified = true;
       } catch (emailError) {

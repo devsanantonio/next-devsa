@@ -3482,7 +3482,7 @@ export default function AdminPage() {
                               <p className="text-xs font-semibold uppercase tracking-wider text-[#8cc8f2]">DreamTech schedule</p>
                               <p className="mt-1 text-sm text-neutral-300">
                                 {saved
-                                  ? "The acceptance email gives the speaker this day, time and title, with parking and the room."
+                                  ? "The email to the speaker confirms this day and time as final, with their RSVP page, parking and the room."
                                   : "Optional. Without it, the acceptance email says the schedule will be confirmed by December 30."}
                               </p>
                               <div className="mt-3 grid gap-3 sm:grid-cols-3">

@@ -23,13 +23,9 @@ export const DREAMTECH_CLOSES_LABEL = "Monday, December 21"
 export const DREAMTECH_CLOSES_SHORT = DREAMTECH_CLOSES_LABEL.replace(/^[A-Za-z]+, /, "")
 export const dreamtechCallOpen = (now = Date.now()) => now < Date.parse(DREAMTECH_CLOSES_AT)
 
-/**
- * Speakers' days and times may still move until the schedule is locked, expected by Wednesday, December 30, 2026
- * (Jesse, 2026-12-16). Until then the acceptance email says so; from the 31st it stops saying it.
- */
-export const DREAMTECH_SCHEDULE_LOCKED_AT = "2026-12-31T00:00:00-06:00"
+/** The day speakers were told they'd have their time by, for an acceptance sent before a talk has a slot
+ *  (Jesse, 2026-12-16). The schedule was locked that day, so an email with a slot calls it final. */
 export const DREAMTECH_SCHEDULE_LOCKED_LABEL = "Wednesday, December 30"
-export const dreamtechScheduleTentative = (now = Date.now()) => now < Date.parse(DREAMTECH_SCHEDULE_LOCKED_AT)
 
 /** Geekdom, DreamTech's home (in kind; Jesse, 2026-12-04): the Rand Building, downtown, on the 3rd floor (always
  *  given with the street, 2026-12-07, written "3rd Floor" as data/conferences.ts writes it). */

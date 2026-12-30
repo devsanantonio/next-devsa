@@ -1,6 +1,6 @@
 import { emailShell, eyebrow, heading, paragraph, panel, rows, list, button, esc, firstNameOf, C } from "./layout"
 import { DREAMTECH_EMAIL_BAR, DREAMTECH_EMAIL_HEADER } from "./dreamtech-talk-thank-you"
-import { DREAMTECH_SCHEDULE_LOCKED_LABEL, DREAMTECH_VENUE, dreamtechScheduleTentative } from "@/data/dreamtech/2027"
+import { DREAMTECH_SCHEDULE_LOCKED_LABEL, DREAMTECH_VENUE } from "@/data/dreamtech/2027"
 import type { SpeakerSchedule } from "@/lib/firebase-admin"
 
 /**
@@ -77,7 +77,8 @@ const NOTE = `margin: 0 0 16px 0; font-size: 14px; color: ${C.text}; line-height
 /**
  * With no schedule saved, the email leads with when the schedule will be confirmed and leaves out the day, time,
  * length and calendar link (Jesse, 2026-12-16: accept now, send the slots once the schedule is locked). With one, it
- * gives the slot, and says it may still move until the schedule is locked.
+ * is the second email, "your time is confirmed": the slot, the listing to share for RSVPs, and a reply to confirm
+ * (2026-12-30), with no list of things to send us (Jesse, same day). By then the speaker has the acceptance, so this one doesn't accept them again.
  */
 export function DreamtechTalkAcceptedEmail({
   name,
@@ -96,8 +97,11 @@ export function DreamtechTalkAcceptedEmail({
   const slot = schedule
     ? { day: scheduleDay(schedule.date), times: scheduleTimes(schedule.start, schedule.end), length: minutesOf(schedule.end) - minutesOf(schedule.start) }
     : null
-  const tentative = dreamtechScheduleTentative()
   const lockLabel = esc(DREAMTECH_SCHEDULE_LOCKED_LABEL)
+
+  // The listing's title is sometimes ours, not the speaker's: when it reads differently, say so and let them fix it.
+  const plain = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
+  const retitled = slot && plain(title) !== plain(sessionTitle)
 
   const missing = [
     !bio?.trim() ? "A short bio, two or three sentences, for your listing" : null,
@@ -113,17 +117,19 @@ export function DreamtechTalkAcceptedEmail({
   const where: [string, string] = ["Where", `${esc(DREAMTECH_VENUE.name)}, ${esc(DREAMTECH_VENUE.floor)}<br />${esc(DREAMTECH_VENUE.street)}, downtown`]
 
   return emailShell({
-    title: "Your DreamTech talk is accepted",
+    title: slot ? "Your DreamTech time is confirmed" : "Your DreamTech talk is accepted",
     preheader: slot
-      ? `You're speaking at DreamTech on ${slot.day}, ${slot.times}. Your time, the room and parking are inside.`
+      ? `${slot.day}, ${slot.times}, at Geekdom. Please reply to confirm. Your RSVP link and parking are inside.`
       : `You're speaking at DreamTech. We'll confirm your date and time by ${DREAMTECH_SCHEDULE_LOCKED_LABEL}.`,
     header: DREAMTECH_EMAIL_HEADER,
     bar: DREAMTECH_EMAIL_BAR,
     body: `
-      ${eyebrow("Talk accepted &middot; DreamWeek San Antonio 2027", "#5ab0ea")}
-      ${heading(`You&rsquo;re in, ${firstNameOf(name)}.`)}
+      ${eyebrow(`${slot ? "Time confirmed" : "Talk accepted"} &middot; DreamWeek San Antonio 2027`, "#5ab0ea")}
+      ${heading(slot ? `${firstNameOf(name)}, your time is set.` : `You&rsquo;re in, ${firstNameOf(name)}.`)}
       ${paragraph(
-        `We&rsquo;d love to have you speak at DreamTech, DreamWeek San Antonio&rsquo;s tech category, powered this year by DEVSA.`
+        slot
+          ? `The DreamTech schedule is final. You&rsquo;re speaking on <strong style="color: #ffffff;">${esc(slot.day)}, ${esc(slot.times)}</strong>. <strong style="color: #ffffff;">Please reply to this email to confirm that works for you.</strong>`
+          : `We&rsquo;d love to have you speak at DreamTech, DreamWeek San Antonio&rsquo;s tech category, powered this year by DEVSA.`
       )}
       ${
         slot
@@ -143,7 +149,7 @@ export function DreamtechTalkAcceptedEmail({
       )}
       ${
         slot && schedule
-          ? `${tentative ? `<p style="${NOTE}">Your date and time are subject to change until the schedule is locked. We expect to confirm the full DreamTech schedule by ${lockLabel}, and we&rsquo;ll tell you if anything about your talk moves.</p>` : ""}
+          ? `${retitled ? `<p style="${NOTE}">This is your title as it&rsquo;s listed on dreamweek.org. If you&rsquo;d like it changed, tell us when you reply.</p>` : ""}
       ${button(calendarLink(title, schedule), "Add it to your calendar", "#0076c6")}
       <div style="height: 22px; line-height: 22px; font-size: 0;">&nbsp;</div>`
           : ""
@@ -153,7 +159,6 @@ export function DreamtechTalkAcceptedEmail({
           "Arrive 15 minutes early so you can set up and test your screen",
           "There&rsquo;s a TV to show your laptop on. Bring your adapter if your laptop has no HDMI port",
           "The room seats about 80, and every DreamTech session is free and open to everyone",
-          "The Give-a-LOT computer drive runs all day: bring a working laptop or desktop to donate if you have one",
         ]),
         { label: "On the day" }
       )}
@@ -163,14 +168,14 @@ export function DreamtechTalkAcceptedEmail({
       ${
         banner || listingUrl
           ? panel(
-              `${banner}<p style="${SMALL}">Your talk${listingUrl ? " is listed on dreamweek.org" : " has its own banner"}. Share it with your network: speakers who post their talk fill the room.</p>
-              ${listingUrl ? button(esc(listingUrl), "See your listing", "#0076c6") : ""}`,
+              `${banner}<p style="${SMALL}">${listingUrl ? "This is your talk&rsquo;s page on dreamweek.org, where people RSVP. Post the link and tag DEVSA and DreamWeek San Antonio" : "Your talk has its own banner. Share it with your network"}: speakers who post their talk fill the room.</p>
+              ${listingUrl ? button(esc(listingUrl), "Open your RSVP page", "#0076c6") : ""}`,
               { label: "Share your talk" }
             )
           : ""
       }
-      ${panel(list(missing), { label: "Send us, when you can" })}
-      ${paragraph(`<strong style="color: #ffffff;">One thing to do now:</strong> reply to this email to confirm you&rsquo;re still in, and send anything from the list above.`)}
+      ${slot ? "" : panel(list(missing), { label: "Send us, when you can" })}
+      ${slot ? "" : paragraph(`<strong style="color: #ffffff;">One thing to do now:</strong> reply to this email to confirm you&rsquo;re still in, and send anything from the list above.`)}
       ${paragraph("Questions, or need something for the room? Reply here too. #DWSA2027", { last: true })}
     `,
   })
@@ -178,6 +183,6 @@ export function DreamtechTalkAcceptedEmail({
 
 export function getDreamtechTalkAcceptedSubject(title: string, schedule?: SpeakerSchedule | null): string {
   return schedule
-    ? `You're speaking at DreamTech, ${scheduleDay(schedule.date)}: "${title}"`
+    ? `Your DreamTech time: ${scheduleDay(schedule.date)}, ${scheduleTimes(schedule.start, schedule.end)}. Please confirm`
     : `You're speaking at DreamTech: "${title}"`
 }
