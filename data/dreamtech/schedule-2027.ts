@@ -107,7 +107,7 @@ export const DREAMTECH_DAYS: DreamTechDay[] = [
     key: "jan-20", date: "2027-01-20", weekday: "Wednesday", day: 20, hook: "Build it to hold.", theme: "Security, cloud and trust",
     sessions: [
       openHouse("connections-jan-20"),
-      { start: "12:50", end: "13:35", title: "Buy Me Dinner, First: A Look at the ILOVEYOU Malware", people: [p("Dante Moreno", "dante-moreno")], org: "DEF CON Group San Antonio", line: "The love letter that hit over 10 percent of the internet in 2000, and what it still teaches.", topics: ["security"],
+      { start: "12:50", end: "13:35", title: "Buy Me Dinner, First: A Look at the ILOVEYOU Malware", people: [p("Dante Moreno", "dante-moreno")], line: "The love letter that hit over 10 percent of the internet in 2000, and what it still teaches.", topics: ["security"],
         slug: "buy-me-dinner-first-a-look-at-the-iloveyou-malware", hook: ["Buy me dinner,", "first."], sub: "Dante Moreno on the ILOVEYOU malware" },
       { start: "13:45", end: "14:20", title: "Agentic AI Governance: Is It Possible to Govern Agents That Don’t Want to Be Governed?", people: [p("Dirce E. Hernandez", "dirce-hernandez")], line: "Can our rules and oversight hold up when AI agents stop doing what we expect?", topics: ["work", "security"],
         slug: "agentic-ai-governance-is-it-possible-to-govern-agents-that-dont-want-to-be-governed", hook: ["Agentic AI", "governance."], sub: "Dirce E. Hernandez on agents that don’t want to be governed" },
