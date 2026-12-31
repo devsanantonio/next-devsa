@@ -1,11 +1,12 @@
 import { DREAMTECH_DAYS, clock, dreamtechSession, meridiem, sessionUrl } from "@/data/dreamtech/schedule-2027"
 import { dreamtechImage } from "@/lib/og-dreamtech"
+import { dayHours, dayPlace } from "@/lib/dreamtech-event"
 
 export const runtime = "nodejs"
 
 /**
  * DreamTech posters (1080x1350) that don't come from a calendar event: /api/og/dreamtech/series is the whole program's,
- * on the homepage; any other name is a session's, by its dreamweek.org address, from data/dreamtech/schedule-2027.ts.
+ * on the homepage; a day's key (jan-20) is that day's, which the homepage shows once DreamTech begins; any other name is a session's, by its dreamweek.org address, from data/dreamtech/schedule-2027.ts.
  * An event on the calendar draws its own at /api/og/event/[slug]/social, from its own record.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ session: string }> }) {
@@ -15,6 +16,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ses
       { hook: ["Technology", "for people."], sub: "Ten free days of talks, workshops and build nights", date: "January 16–29", time: "", place: "Downtown San Antonio", devsa: true, geekdom: true, hosts: [] },
       "poster",
       "dreamtech-2027",
+    )
+  }
+  const whole = DREAMTECH_DAYS.find((d) => d.key === session)
+  if (whole) {
+    // Keep a headline of two sentences on two lines; otherwise setHook finds the best break.
+    const words = whole.hook.split(" ")
+    const split = Math.max(1, words.slice(0, -1).findIndex((w) => w.endsWith(".")) + 1)
+    return dreamtechImage(
+      { hook: [words.slice(0, split).join(" "), words.slice(split).join(" ")], sub: whole.theme, date: `${whole.weekday}, January ${whole.day}`, time: dayHours(whole).replaceAll(":00", ""), place: dayPlace(whole), devsa: whole.sessions.some((x) => !x.host), geekdom: whole.sessions.some((x) => !x.at), hosts: [] },
+      "poster",
+      `dreamtech-2027-${session}`,
     )
   }
   const s = dreamtechSession(sessionUrl({ slug: session }))

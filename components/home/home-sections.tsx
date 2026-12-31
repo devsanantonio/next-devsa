@@ -8,9 +8,11 @@ import { ShareImageMenu } from "@/components/events/share-image-menu"
 import { topicFilters, type TopicFilter } from "@/lib/community-topics"
 import { CommunityNetwork } from "@/components/community-network"
 import { getEventStatus } from "@/lib/event-display"
-import { dreamtechSession } from "@/data/dreamtech/schedule-2027"
+import { DREAMTECH_DAYS, dreamtechSession } from "@/data/dreamtech/schedule-2027"
 import { DREAMTECH_PATH } from "@/data/dreamtech/2027"
-import { DREAMTECH_BEGINS, DREAMTECH_COUNT, DREAMTECH_OVER } from "@/lib/dreamtech-event"
+import { DREAMTECH_COUNT, DREAMTECH_OVER, dayHours, dayIsOver, dayPlace, dreamtechDay } from "@/lib/dreamtech-event"
+import { useMinute } from "@/components/dreamtech/clock"
+import { TONES } from "@/components/dreamtech/tones"
 
 /**
  * The homepage's own sections, in the order of what DEVSA is and does (November 2026):
@@ -103,11 +105,10 @@ export function ComingUp() {
   const [all, setAll] = useState<UpcomingEvent[] | null>(null)
   // The clock the section reads, ticking each minute (as the /events list does), so an event that is on now says
   // "Happening now", and one that has ended drops off and the next event takes the poster, without a reload.
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000)
-    return () => clearInterval(id)
-  }, [])
+  // In development, ?at=2027-01-20T09:00 shows the section as it will be then.
+  const minute = useMinute()
+  const [loaded] = useState(() => new Date())
+  const now = minute ? new Date(minute) : loaded
   const rail = useRef<HTMLUListElement>(null)
   useEffect(() => {
     let live = true
@@ -130,7 +131,8 @@ export function ComingUp() {
 
   // The row shows as many posters as fit its width, whole, and no more: no scrolling, no arrows. A poster is at
   // least TILE px wide; the count is worked out from the row's width and kept current as the window resizes.
-  const TILE = 132
+  // Smaller while DreamTech leads: its days take a row of their own, and the section still has to fit one screen.
+  const TILE = now < DREAMTECH_OVER ? 112 : 132
   const GAP = 16
   const [fit, setFit] = useState(4)
   useEffect(() => {
@@ -141,7 +143,7 @@ export function ComingUp() {
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [all])
+  }, [all, TILE])
 
   const events = all === null ? null : all.filter((e) => getEventStatus(e, now) !== "ended")
   const next = events?.[0]
@@ -149,11 +151,26 @@ export function ComingUp() {
   /*
    * Until DreamTech ends (January 29, 2027), its poster leads instead of the next event, and leads to its schedule; the
    * row is every other group's events, from the soonest, since its fifty-odd sessions would fill it for two weeks
-   * (Jesse, 2026-12-30). When the last session ends, the next event takes the poster back by itself.
+   * (Jesse, 2026-12-30). From January 16 the lead is the day itself: today's poster until its last session ends, then
+   * the next day's. The served page can't know the day, so it shows the program's. When the last session ends, the next event takes the poster back by itself.
    */
   const dreamtech = now < DREAMTECH_OVER
   const rest = dreamtech ? (events ?? []).filter((e) => !dreamtechSession(e.externalRsvpUrl)) : (events ?? []).slice(1)
-  const lead = dreamtech
+  const day = minute && dreamtech ? dreamtechDay(now) : null
+  const away = day ? sanAntonioDay(new Date(`${day.date}T12:00:00-06:00`)) - sanAntonioDay(now) : 0
+  const lead = day
+    ? {
+        href: `${DREAMTECH_PATH}#${day.key}`,
+        src: `/api/og/dreamtech/${day.key}`,
+        alt: `DreamTech at DreamWeek San Antonio, ${day.weekday}, January ${day.day}: ${day.hook} ${day.theme}, ${dayHours(day)}, ${dayPlace(day)}`,
+        title: `DreamTech: ${day.theme}`,
+        line: `${day.sessions.length} free session${day.sessions.length === 1 ? "" : "s"} at ${dayPlace(day)}, part of DreamWeek San Antonio`,
+        action: `See ${away === 0 ? "today" : away === 1 ? "tomorrow" : day.weekday}’s session${day.sessions.length === 1 ? "" : "s"}`,
+        slug: `dreamtech-2027-${day.key}`,
+        image: `/api/og/dreamtech/${day.key}`,
+        text: `DreamTech at DreamWeek San Antonio, ${day.weekday}, January ${day.day}`,
+      }
+    : dreamtech
     ? {
         href: DREAMTECH_PATH,
         src: DREAMTECH_POSTER,
@@ -218,7 +235,7 @@ export function ComingUp() {
                 <div>
                   {dreamtech ? (
                     <p className="text-lg font-semibold text-[#d1305c] md:text-xl">
-                      {now < DREAMTECH_BEGINS ? "January 16–29" : "On now through January 29"}
+                      {day ? `${away === 0 ? "Today" : away === 1 ? "Tomorrow" : `${day.weekday}, January ${day.day}`} · ${dayHours(day)}` : "January 16–29"}
                     </p>
                   ) : next && nextLive ? (
                     // On now: a pulsing dot, as the /events list marks it, and when it ends.
@@ -257,6 +274,7 @@ export function ComingUp() {
                       {lead.action} <ArrowUpRight className="h-4 w-4" />
                     </Link>
                     <ShareImageMenu
+                      key={lead.slug}
                       slug={lead.slug}
                       image={lead.image}
                       title={lead.title}
@@ -282,6 +300,27 @@ export function ComingUp() {
                   <div className="h-12 w-full animate-pulse rounded bg-gray-100" />
                   <div className="h-6 w-64 animate-pulse rounded bg-gray-100" />
                 </div>
+              )}
+
+              {/* DreamTech's ten days, each the way to its own sessions. A day that is over goes gray. */}
+              {dreamtech && (
+                <nav aria-label="DreamTech, day by day" className="grid grid-cols-5 gap-px overflow-hidden rounded-xl bg-white sm:grid-cols-10">
+                  {DREAMTECH_DAYS.map((d, i) => {
+                    const over = dayIsOver(d, now)
+                    return (
+                      <Link
+                        key={d.key}
+                        href={`${DREAMTECH_PATH}#${d.key}`}
+                        aria-label={`${d.weekday}, January ${d.day}: ${d.theme}${over ? " (over)" : ""}`}
+                        title={d.theme}
+                        className={`py-2.5 text-center transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current ${over ? "bg-gray-100 text-gray-600" : TONES[i % 3].fill}`}
+                      >
+                        <span className="block text-sm font-semibold leading-none">{away === 0 && d.key === day?.key ? "Today" : d.weekday.slice(0, 3)}</span>
+                        <span className="mt-1 block text-2xl font-black leading-none tracking-[-0.03em] tabular-nums">{d.day}</span>
+                      </Link>
+                    )
+                  })}
+                </nav>
               )}
 
               {/* The rest: one row of as many posters as fit, then "All events" for everything after. */}
@@ -316,7 +355,7 @@ export function ComingUp() {
                             className="aspect-4/5 w-full rounded-xl bg-neutral-900 object-cover ring-1 ring-black/5"
                           />
                           <span className="mt-2 block text-sm font-semibold text-gray-900 underline-offset-4 group-hover:underline">
-                            {relativeDay(e.date)}
+                            {relativeDay(e.date, now)}
                           </span>
                         </Link>
                       </li>
