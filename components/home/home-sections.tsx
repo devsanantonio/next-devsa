@@ -131,8 +131,7 @@ export function ComingUp() {
 
   // The row shows as many posters as fit its width, whole, and no more: no scrolling, no arrows. A poster is at
   // least TILE px wide; the count is worked out from the row's width and kept current as the window resizes.
-  // Smaller while DreamTech leads: its days take a row of their own, and the section still has to fit one screen.
-  const TILE = now < DREAMTECH_OVER ? 112 : 132
+  const TILE = 132
   const GAP = 16
   const [fit, setFit] = useState(4)
   useEffect(() => {
@@ -143,7 +142,7 @@ export function ComingUp() {
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [all, TILE])
+  }, [all])
 
   const events = all === null ? null : all.filter((e) => getEventStatus(e, now) !== "ended")
   const next = events?.[0]
@@ -155,6 +154,10 @@ export function ComingUp() {
    * the next day's. The served page can't know the day, so it shows the program's. When the last session ends, the next event takes the poster back by itself.
    */
   const dreamtech = now < DREAMTECH_OVER
+  // While DreamTech leads, one grid: five posters under ten days, so every poster sits under exactly two of them, and
+  // two under five on a phone. The first version had solid color tiles over six small posters, and nothing lined up:
+  // "too busy", "more scattered" (Jesse, 2026-12-30).
+  const shown = dreamtech ? 5 : fit
   const rest = dreamtech ? (events ?? []).filter((e) => !dreamtechSession(e.externalRsvpUrl)) : (events ?? []).slice(1)
   const day = minute && dreamtech ? dreamtechDay(now) : null
   const away = day ? sanAntonioDay(new Date(`${day.date}T12:00:00-06:00`)) - sanAntonioDay(now) : 0
@@ -223,7 +226,7 @@ export function ComingUp() {
                   alt={lead.alt}
                   width={1080}
                   height={1350}
-                  className="aspect-4/5 w-full -rotate-1 rounded-2xl bg-neutral-900 object-cover shadow-[0_24px_50px_-12px_rgba(0,0,0,.45)] ring-1 ring-black/5 motion-reduce:rotate-0 lg:h-[min(calc(100vh-260px),720px)] lg:w-auto"
+                  className={`aspect-4/5 w-full rounded-2xl bg-neutral-900 object-cover ring-1 ring-black/5 lg:w-auto ${dreamtech ? "lg:h-[min(calc(100vh-260px),580px)]" : "-rotate-1 shadow-[0_24px_50px_-12px_rgba(0,0,0,.45)] motion-reduce:rotate-0 lg:h-[min(calc(100vh-260px),720px)]"}`}
                 />
               </Link>
             ) : (
@@ -286,13 +289,16 @@ export function ComingUp() {
                     />
                   </div>
                   {/* For organizers: what posting here gives them, in one line. All three run today: RSVPs and
-                      the waitlist in /api/rsvp, check-in at the door in the admin (components/admin/checkin-door.tsx). */}
+                      the waitlist in /api/rsvp, check-in at the door in the admin (components/admin/checkin-door.tsx).
+                      Left out while DreamTech leads, when the section already has its days to show. */}
+                  {!dreamtech && (
                   <p className="mt-4 text-sm text-gray-600">
                     <Link href="/organizers" className="font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900">
                       Run a group?
                     </Link>{" "}
                     Post your event and get RSVPs, a waitlist and check-in at the door.
                   </p>
+                  )}
                 </div>
               ) : (
                 <div aria-hidden className="space-y-4">
@@ -302,9 +308,10 @@ export function ComingUp() {
                 </div>
               )}
 
-              {/* DreamTech's ten days, each the way to its own sessions. A day that is over goes gray. */}
+              {/* DreamTech's ten days, each the way to its own sessions: a rule in the day's color over plain type. A
+                  day that is over goes gray. */}
               {dreamtech && (
-                <nav aria-label="DreamTech, day by day" className="grid grid-cols-5 gap-px overflow-hidden rounded-xl bg-white sm:grid-cols-10">
+                <nav aria-label="DreamTech, day by day" className="grid grid-cols-5 gap-x-4 gap-y-5 sm:grid-cols-10">
                   {DREAMTECH_DAYS.map((d, i) => {
                     const over = dayIsOver(d, now)
                     return (
@@ -313,10 +320,11 @@ export function ComingUp() {
                         href={`${DREAMTECH_PATH}#${d.key}`}
                         aria-label={`${d.weekday}, January ${d.day}: ${d.theme}${over ? " (over)" : ""}`}
                         title={d.theme}
-                        className={`py-2.5 text-center transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current ${over ? "bg-gray-100 text-gray-600" : TONES[i % 3].fill}`}
+                        className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00b2a9]"
                       >
-                        <span className="block text-sm font-semibold leading-none">{away === 0 && d.key === day?.key ? "Today" : d.weekday.slice(0, 3)}</span>
-                        <span className="mt-1 block text-2xl font-black leading-none tracking-[-0.03em] tabular-nums">{d.day}</span>
+                        <span aria-hidden className={`block h-1 rounded-full ${over ? "bg-gray-200" : TONES[i % 3].fill}`} />
+                        <span className="mt-2.5 block text-sm leading-none text-gray-600">{away === 0 && d.key === day?.key ? "Today" : d.weekday.slice(0, 3)}</span>
+                        <span className={`mt-1.5 block text-2xl font-semibold leading-none tracking-[-0.02em] tabular-nums decoration-2 underline-offset-4 group-hover:underline ${over ? "text-gray-500" : "text-gray-900"}`}>{d.day}</span>
                       </Link>
                     )
                   })}
@@ -338,11 +346,11 @@ export function ComingUp() {
                   </div>
                   <ul
                     ref={rail}
-                    className="mt-3 grid gap-4"
-                    style={{ gridTemplateColumns: `repeat(${fit}, minmax(0, 1fr))` }}
+                    className={`mt-3 grid gap-4 ${dreamtech ? "grid-cols-2 sm:grid-cols-5" : ""}`}
+                    style={dreamtech ? undefined : { gridTemplateColumns: `repeat(${fit}, minmax(0, 1fr))` }}
                   >
-                    {rest.slice(0, fit).map((e) => (
-                      <li key={e.id} className="min-w-0">
+                    {rest.slice(0, shown).map((e, i) => (
+                      <li key={e.id} className={`min-w-0 ${dreamtech && i > 1 ? "hidden sm:block" : ""}`}>
                         <Link href={`/events/${e.slug}`} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00b2a9]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
