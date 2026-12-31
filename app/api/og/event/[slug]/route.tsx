@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og"
 import { NextRequest } from "next/server"
+import { dreamtechSession } from "@/data/dreamtech/schedule-2027"
+import { dreamtechEventImage } from "@/lib/og-dreamtech"
 import { LogoSticker, Sticker, StickerCard, stickerFonts, stickers } from "@/lib/og-sticker-card"
 import { getEventBySlug, eventWhen, eventHosts } from "@/lib/og-event"
 
@@ -43,6 +45,9 @@ export async function GET(
       { width: 1200, height: 630, fonts }
     )
   }
+  // A DreamTech session has its banner's look from dreamweek.org, at this size.
+  const dreamtech = dreamtechSession(event.rsvpUrl)
+  if (dreamtech) return dreamtechEventImage(event, dreamtech, "card", slug)
   const when = eventWhen(event)
 
   /*

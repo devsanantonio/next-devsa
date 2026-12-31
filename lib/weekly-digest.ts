@@ -2,6 +2,7 @@ import { getDb, COLLECTIONS } from '@/lib/firebase-admin';
 import { isListed } from '@/lib/event-visibility';
 import { centralDayKey, centralWeekDayKeys } from '@/lib/event-week';
 import type { DigestEvent } from '@/lib/discord';
+import { foldDreamtech } from '@/lib/dreamtech-event';
 import { TXLF, txlfDayIn } from '@/data/txlf';
 
 /**
@@ -35,7 +36,7 @@ export async function gatherWeekDigestEvents(now: Date = new Date()): Promise<{ 
     .get();
 
   // A link-only event is posted to nobody: the digest is a public channel.
-  const events: DigestEvent[] = snapshot.docs
+  const listed: (DigestEvent & { rsvpUrl?: string })[] = snapshot.docs
     .filter((doc) => isListed(doc.data()))
     .map((doc) => {
       const data = doc.data();
@@ -57,6 +58,7 @@ export async function gatherWeekDigestEvents(now: Date = new Date()): Promise<{ 
         eventType: data.eventType as string | undefined,
         description: data.description as string | undefined,
         summary: data.summary as string | undefined,
+        rsvpUrl: data.externalRsvpUrl as string | undefined,
       };
     })
     .filter((event) => {
@@ -66,6 +68,16 @@ export async function gatherWeekDigestEvents(now: Date = new Date()): Promise<{ 
       return weekKeys.has(centralDayKey(at));
     })
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  // DreamTech is one entry a day here, linking to that day's schedule (lib/dreamtech-event.ts).
+  const events: DigestEvent[] = foldDreamtech(listed, (e) => e.rsvpUrl, (first, day) => ({
+    ...first,
+    title: `DreamTech: ${day.count} free events`,
+    href: `https://www.devsa.community${day.href}`,
+    communityName: 'DreamWeek San Antonio, powered by DEVSA',
+    summary: day.theme,
+    count: day.count,
+  }));
 
   // Texas Linux Fest, the calendar's featured event, is not a Firestore record.
   // Added on the same day and by the same rule as the weekly graphic, so the

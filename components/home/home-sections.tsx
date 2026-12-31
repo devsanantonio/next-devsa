@@ -8,6 +8,9 @@ import { ShareImageMenu } from "@/components/events/share-image-menu"
 import { topicFilters, type TopicFilter } from "@/lib/community-topics"
 import { CommunityNetwork } from "@/components/community-network"
 import { getEventStatus } from "@/lib/event-display"
+import { dreamtechSession } from "@/data/dreamtech/schedule-2027"
+import { DREAMTECH_PATH } from "@/data/dreamtech/2027"
+import { DREAMTECH_BEGINS, DREAMTECH_COUNT, DREAMTECH_OVER } from "@/lib/dreamtech-event"
 
 /**
  * The homepage's own sections, in the order of what DEVSA is and does (November 2026):
@@ -41,6 +44,7 @@ interface UpcomingEvent {
   url?: string
   venue?: string
   communityName?: string
+  externalRsvpUrl?: string | null
 }
 
 const TZ = "America/Chicago"
@@ -76,6 +80,7 @@ function relativeDay(iso: string, now = new Date()) {
   return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TZ })
 }
 
+const DREAMTECH_POSTER = "/api/og/dreamtech/series"
 const poster = (slug: string) => `/api/og/event/${slug}/social`
 const posterAlt = (e: UpcomingEvent) =>
   `${e.title}, ${when(e.date)}${e.communityName ? `, hosted by ${e.communityName}` : ""}${e.venue ? `, at ${e.venue}` : ""}`
@@ -138,11 +143,42 @@ export function ComingUp() {
     return () => ro.disconnect()
   }, [all])
 
-  const events = all === null ? null : all.filter((e) => getEventStatus(e, now) !== "ended").slice(0, 9)
+  const events = all === null ? null : all.filter((e) => getEventStatus(e, now) !== "ended")
   const next = events?.[0]
   const nextLive = next ? getEventStatus(next, now) === "happening" : false
-  const rest = events?.slice(1) ?? []
-  const empty = events !== null && events.length === 0
+  /*
+   * Until DreamTech ends (January 29, 2027), its poster leads instead of the next event, and leads to its schedule; the
+   * row is every other group's events, from the soonest, since its fifty-odd sessions would fill it for two weeks
+   * (Jesse, 2026-12-30). When the last session ends, the next event takes the poster back by itself.
+   */
+  const dreamtech = now < DREAMTECH_OVER
+  const rest = dreamtech ? (events ?? []).filter((e) => !dreamtechSession(e.externalRsvpUrl)) : (events ?? []).slice(1)
+  const lead = dreamtech
+    ? {
+        href: DREAMTECH_PATH,
+        src: DREAMTECH_POSTER,
+        alt: "DreamTech at DreamWeek San Antonio, powered by DEVSA: ten free days of talks, workshops and build nights, January 16–29",
+        title: "DreamTech at DreamWeek San Antonio",
+        line: `${DREAMTECH_COUNT} free talks, workshops and build nights downtown, powered by DEVSA`,
+        action: "See the schedule",
+        slug: "dreamtech-2027",
+        image: DREAMTECH_POSTER,
+        text: "DreamTech at DreamWeek San Antonio, January 16–29",
+      }
+    : next
+      ? {
+          href: `/events/${next.slug}`,
+          src: poster(next.slug),
+          alt: posterAlt(next),
+          title: next.title,
+          line: [next.communityName, next.venue].filter(Boolean).join(" · "),
+          action: "Details & RSVP",
+          slug: next.slug,
+          image: undefined,
+          text: `${next.title}, ${when(next.date)}`,
+        }
+      : null
+  const empty = !lead && events !== null
 
   return (
     // One screen from lg: at least the window below the 48px navbar, its content centred, so the next section
@@ -162,12 +198,12 @@ export function ComingUp() {
             (1440x790 and up) without scrolling. Stacked below lg. */}
         {!empty && (
           <div className="mt-8 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
-            {next ? (
-              <Link href={`/events/${next.slug}`} className="mx-auto block w-full max-w-[15rem] rounded-2xl sm:max-w-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00b2a9] lg:mx-0 lg:w-auto lg:max-w-none">
+            {lead ? (
+              <Link href={lead.href} className="mx-auto block w-full max-w-[15rem] rounded-2xl sm:max-w-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00b2a9] lg:mx-0 lg:w-auto lg:max-w-none">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={poster(next.slug)}
-                  alt={posterAlt(next)}
+                  src={lead.src}
+                  alt={lead.alt}
                   width={1080}
                   height={1350}
                   className="aspect-4/5 w-full -rotate-1 rounded-2xl bg-neutral-900 object-cover shadow-[0_24px_50px_-12px_rgba(0,0,0,.45)] ring-1 ring-black/5 motion-reduce:rotate-0 lg:h-[min(calc(100vh-260px),720px)] lg:w-auto"
@@ -178,9 +214,13 @@ export function ComingUp() {
             )}
 
             <div className="flex min-w-0 flex-col justify-between gap-6">
-              {next ? (
+              {lead ? (
                 <div>
-                  {nextLive ? (
+                  {dreamtech ? (
+                    <p className="text-lg font-semibold text-[#d1305c] md:text-xl">
+                      {now < DREAMTECH_BEGINS ? "January 16–29" : "On now through January 29"}
+                    </p>
+                  ) : next && nextLive ? (
                     // On now: a pulsing dot, as the /events list marks it, and when it ends.
                     <p className="flex items-center gap-2 text-lg font-semibold text-[#d1305c] md:text-xl">
                       <span aria-hidden className="relative flex h-2.5 w-2.5">
@@ -192,7 +232,7 @@ export function ComingUp() {
                         ? ` · until ${new Date(next.endTime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ })}`
                         : ""}
                     </p>
-                  ) : (
+                  ) : next && (
                     <p className="text-lg font-semibold text-[#d1305c] md:text-xl">
                       {relativeDay(next.date, now)} · {new Date(next.date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ })}
                     </p>
@@ -200,27 +240,28 @@ export function ComingUp() {
                   <h3 className="mt-1.5 text-balance text-3xl font-semibold leading-tight tracking-[-0.02em] text-gray-900 xl:text-4xl">
                     {/* At most two lines, so no title can push the section past one screen; the full title is on
                         the poster beside it, in the tooltip, and on the event page. */}
-                    <Link href={`/events/${next.slug}`} title={next.title} className="line-clamp-2 decoration-2 underline-offset-[6px] hover:underline">
-                      {next.title}
+                    <Link href={lead.href} title={lead.title} className={`${dreamtech ? "" : "line-clamp-2 "}decoration-2 underline-offset-[6px] hover:underline`}>
+                      {lead.title}
                     </Link>
                   </h3>
                   <p className="mt-1.5 text-base text-gray-600">
-                    {[next.communityName, next.venue].filter(Boolean).join(" · ")}
+                    {lead.line}
                   </p>
 
                   {/* Two actions, not four: the event, and its poster. Add-to-calendar lives on the event page. */}
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <Link
-                      href={`/events/${next.slug}`}
+                      href={lead.href}
                       className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
                     >
-                      Details &amp; RSVP <ArrowUpRight className="h-4 w-4" />
+                      {lead.action} <ArrowUpRight className="h-4 w-4" />
                     </Link>
                     <ShareImageMenu
-                      slug={next.slug}
-                      title={next.title}
-                      text={`${next.title}, ${when(next.date)}`}
-                      url={`${SITE}/events/${next.slug}`}
+                      slug={lead.slug}
+                      image={lead.image}
+                      title={lead.title}
+                      text={lead.text}
+                      url={`${SITE}${lead.href}`}
                       size="md"
                       label="Share the poster"
                       showCopyLink
@@ -248,7 +289,7 @@ export function ComingUp() {
                 <div className="min-w-0">
                   <div className="flex items-end justify-between gap-4">
                     <h3 className="text-xl font-semibold tracking-[-0.02em] text-gray-900 md:text-2xl">
-                      After that <span className="font-serif font-normal text-gray-500">on the calendar</span>
+                      {dreamtech ? "Also" : "After that"} <span className="font-serif font-normal text-gray-500">on the calendar</span>
                     </h3>
                     <div className="flex items-center gap-4">
                       <Link href="/events" className="inline-flex items-center gap-1 text-sm font-semibold text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900">

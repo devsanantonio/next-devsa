@@ -35,6 +35,7 @@ export function ShareImageMenu({
   prefetch = false,
   className = "",
   buttonClassName = "",
+  image,
 }: {
   slug: string
   title: string
@@ -51,6 +52,8 @@ export function ShareImageMenu({
   /** Extra classes for the wrapper and the button, to size it to a row. */
   className?: string
   buttonClassName?: string
+  /** The graphic's address, when it isn't one event's. */
+  image?: string
 }) {
   const [open, setOpen] = useState(false)
   const [file, setFile] = useState<File | null>(null)
@@ -62,7 +65,7 @@ export function ShareImageMenu({
   const menu = useRef<HTMLDivElement>(null)
   // Where the menu sits, in viewport pixels, set from the button on open.
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
-  const src = `/api/og/event/${slug}/social`
+  const src = image ?? `/api/og/event/${slug}/social`
 
   const load = () => {
     if (loading.current || file) return

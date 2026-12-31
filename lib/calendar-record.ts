@@ -1,5 +1,6 @@
 import { getDb, COLLECTIONS } from '@/lib/firebase-admin';
 import { isListed } from '@/lib/event-visibility';
+import { dreamtechSession } from '@/data/dreamtech/schedule-2027';
 
 /**
  * The community calendar's record since 2024, for the About page's timeline.
@@ -23,6 +24,8 @@ const LUMA_EVENTS = 214 + 204 + 8;
  * SA Startup + Tech Week on), so 28 ran on Luma before devsa.community and are fixed. Everything since is
  * read live, so the count moves when the admin adds one. No official event on Firestore predates
  * September 2026, so none of the Luma 28 is counted twice.
+ *
+ * DreamTech's sessions (January 2027) are left out: about 50 talks in one program would double the figure sponsors read.
  */
 const LUMA_OWN_EVENTS = 28;
 
@@ -31,9 +34,9 @@ export async function ownEventCount(): Promise<number | null> {
     const snap = await getDb()
       .collection(COLLECTIONS.EVENTS)
       .where('isOfficial', '==', true)
-      .select('unlisted', 'status')
+      .select('unlisted', 'status', 'externalRsvpUrl')
       .get();
-    return LUMA_OWN_EVENTS + snap.docs.map((d) => d.data()).filter((e) => isListed(e) && e.status === 'published').length;
+    return LUMA_OWN_EVENTS + snap.docs.map((d) => d.data()).filter((e) => isListed(e) && e.status === 'published' && !dreamtechSession(e.externalRsvpUrl)).length;
   } catch (err) {
     console.error('own event count:', err);
     return null;

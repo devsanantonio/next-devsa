@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og"
 import { NextRequest } from "next/server"
+import { dreamtechSession } from "@/data/dreamtech/schedule-2027"
+import { dreamtechEventImage } from "@/lib/og-dreamtech"
 import { eventHosts, eventPlace, eventWhenParts, getEventBySlug } from "@/lib/og-event"
 import { EventSocial, socialAssets } from "@/lib/og-event-social"
 import { stickerFonts } from "@/lib/og-sticker-card"
@@ -34,6 +36,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const [event, fonts, assets] = await Promise.all([getEventBySlug(slug), stickerFonts(), socialAssets()])
   // No poster for an event that is not published: see getEventBySlug.
   if (!event.found) return new Response("Event not found", { status: 404 })
+  // A DreamTech session has its banner's look from dreamweek.org, at this size.
+  const dreamtech = dreamtechSession(event.rsvpUrl)
+  if (dreamtech) return dreamtechEventImage(event, dreamtech, "poster", slug)
   const { date, time } = eventWhenParts(event)
   const { shown, logos, names, aspects } = await eventHosts(event)
   const coHosts = event.official && event.hosts.length ? event.hosts.map((h) => h.name).join(" + ") : null

@@ -568,3 +568,23 @@ body {
   55% { transform: rotate(7deg); }
   80% { transform: rotate(-3deg); }
 }
+
+/* DreamTech (/events/dreamtech): movement tied to something people do, never on a loop (Jesse, 2026-12-30). The
+   hero's bars stand still on load (sliding them in was tried and dropped), and slide slowly apart as the
+   page scrolls (only where the browser can tie an animation to the scroll; drifting down instead cut them off at the
+   hero's edge). A new day sweeps its color over the last one's. All of it is off
+   under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .dt-sweep { animation: dt-sweep 0.38s cubic-bezier(0.65, 0, 0.35, 1) backwards; --dt-clip: inset(0 100% 0 0); }
+  .dt-sweep[data-back="true"] { --dt-clip: inset(0 0 0 100%); }
+  .dt-rise { animation: dt-rise 0.34s 0.12s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .dt-row { animation: dt-row 0.2s ease-out backwards; animation-delay: calc(0.14s + min(var(--i), 8) * 0.018s); }
+  @supports (animation-timeline: scroll()) {
+    .dt-drift { animation: dt-drift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; --dt-out: -45%; }
+    .dt-right .dt-drift { --dt-out: 45%; }
+  }
+}
+@keyframes dt-sweep { from { clip-path: var(--dt-clip); } to { clip-path: inset(0); } }
+@keyframes dt-rise { from { transform: translateY(0.45em); opacity: 0; } }
+@keyframes dt-row { from { transform: translateY(12px); opacity: 0; } }
+@keyframes dt-drift { to { transform: translateX(var(--dt-out)); } }

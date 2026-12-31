@@ -6,7 +6,7 @@
  * DEVSA's DreamTech days are its own official events, at Geekdom: Tuesday to Thursday of each of the summit's last
  * two weeks. Two more DreamTech events were booked by their own hosts before DEVSA joined (the Radius Center on
  * January 22 and 23, Geekdom on the 29th); the forms offer only DEVSA's six days, but the page shows all of DreamTech
- * as one programme (Jesse, 2026-12-07: "alignment, collaboration and easy"), so those two are DREAMTECH_ALSO below.
+ * as one programme (Jesse, 2026-12-07: "alignment, collaboration and easy"), so those two are in schedule-2027.ts with the rest.
  */
 
 /** The page lives at /events/dreamtech, with /dreamtech redirecting there for posters and QR codes. */
@@ -49,14 +49,14 @@ export const DREAMTECH_WEEKS = [
 export const DREAMTECH_EITHER_WEEK = "Either week"
 
 /**
- * DreamWeek San Antonio at a glance, in its own published figures (its 2027 partner deck, DWSA2027_DreamTech-deck.pdf,
- * slides 3 and 5). Only the ones that need no footnote: the deck's 300K+ participants counts the MLK March, so it stays off.
+ * DreamWeek San Antonio at a glance, in its own published figures: days and categories from its 2027 partner deck, the
+ * event count from dreamweek.org's footer (250+, December 30, 2026; the deck said 200+). The deck's 300K+ participants
+ * counts the MLK March, so it stays off.
  */
 export const DWSA_FACTS = [
-  { value: "15", label: "years of DreamWeek San Antonio" },
-  { value: "200+", label: "events every January" },
+  { value: "17", label: "days, Jan 15–31" },
   { value: "15", label: "categories, DreamTech one of them" },
-  { value: "17 days", label: "January 15–31, across the city" },
+  { value: "250+", label: "events across the city" },
 ] as const
 
 /** DreamWeek San Antonio's own description of DreamTech, from its Empower page, word for word. */
@@ -68,33 +68,3 @@ export const DREAMTECH_TOPICS = ["Technology", "Media", "AI", "Cybersecurity", "
 
 export const DREAMTECH_FORMATS = ["Talk (20–30 min)", "Lightning talk (under 10 min)", "Workshop or hands-on demo", "Panel", "Not sure yet"] as const
 export const DREAMTECH_AUDIENCE = ["Beginner", "Intermediate", "Advanced", "All levels"] as const
-
-/**
- * The rest of DreamTech: events DreamWeek San Antonio's hosting partners booked themselves, shown on the page beside
- * DEVSA's days, never apart from them. Facts as their DWSA pages give them (2026-12-07); RSVPs happen there.
- */
-export const DREAMTECH_ALSO = [
-  {
-    title: "The Colors of Ai",
-    day: "Fri–Sat",
-    date: "Jan 22–23",
-    host: "VODPOD MEDIA",
-    where: "The Radius Center",
-    url: "https://dreamweek.org/event/colors-of-ai-day/",
-    // for the page's structured data, as their DWSA page gives them (Day 1 8:45 AM–6:30 PM; Day 2 from 9:45 AM)
-    startDate: "2027-01-22T08:45:00-06:00",
-    endDate: "2027-01-23",
-    address: { street: "106 Auditorium Circle", postal: "78205" },
-  },
-  {
-    title: "Your Stories Were Grant Evidence All Along.",
-    day: "Fri",
-    date: "Jan 29",
-    host: "Elisa Cuellar, Storiecue Collective, with GrantAppli",
-    where: "Geekdom",
-    url: "https://dreamweek.org/event/stories-were-grant-evidence/",
-    startDate: "2027-01-29T14:00:00-06:00",
-    endDate: "2027-01-29T15:30:00-06:00",
-    address: null,
-  },
-] as const

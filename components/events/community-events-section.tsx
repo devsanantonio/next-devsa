@@ -11,6 +11,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { logoOnLight, logoOnDark } from "@/lib/logo-invert"
 import { getEventBrand } from "@/lib/event-brands"
+import { DreamtechCard, DreamtechDayCard } from "@/components/events/dreamtech-card"
+import { dreamtechSession } from "@/data/dreamtech/schedule-2027"
 import { EventBrandLockup } from "@/components/events/event-brand-lockup"
 import { ShareImageMenu } from "@/components/events/share-image-menu"
 import { StartupWeekBand, isFirstStartupWeekDay } from "@/components/events/startup-week-band"
@@ -52,6 +54,7 @@ interface FirestoreEvent {
   isOfficial?: boolean
   brand?: string
   detailsUrl?: string
+  externalRsvpUrl?: string | null
   eventType?: 'in-person' | 'hybrid' | 'virtual'
 }
 
@@ -275,6 +278,7 @@ interface MergedEvent {
   isOfficial?: boolean
   brand?: string
   detailsUrl?: string
+  externalRsvpUrl?: string | null
   slug?: string
   eventType?: 'in-person' | 'hybrid' | 'virtual'
   source: "firestore" | "static"
@@ -767,6 +771,8 @@ export function CommunityEventsSection({
   
   const [search, setSearch] = useState("")
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
+  // the DreamTech days someone has opened, by day key
+  const [openDreamtech, setOpenDreamtech] = useState<string[]>([])
   const [showRssFeed, setShowRssFeed] = useState(false)
   const [showCalendarSubscribe, setShowCalendarSubscribe] = useState(false)
   const [showMobileCalendar, setShowMobileCalendar] = useState(false)
@@ -827,6 +833,7 @@ export function CommunityEventsSection({
       isOfficial: event.isOfficial,
       brand: event.brand,
       detailsUrl: event.detailsUrl,
+      externalRsvpUrl: event.externalRsvpUrl,
       slug: event.slug,
       eventType: event.eventType,
       source: "firestore" as const,
@@ -1350,6 +1357,19 @@ export function CommunityEventsSection({
                   className="pointer-events-none absolute bottom-2 left-1.75 top-2 w-px border-l border-dashed border-gray-200"
                 />
                 {eventsByDay.map((day) => {
+                  /* DreamTech's sessions at Geekdom that day, as one card that opens (DreamtechDayCard). Searching, or
+                     picking a day in the grid, asks for the events themselves, so nothing is folded then. */
+                  const sessionOf = (event: MergedEvent) => {
+                    const s = dreamtechSession(event.externalRsvpUrl)
+                    return s && !s.at ? s : null
+                  }
+                  const dreamtech = hasActiveFilters ? [] : day.events.filter(sessionOf)
+                  const folds = dreamtech.length > 1
+                  const isOpen = openDreamtech.includes(day.key)
+                  // Opened, the sessions stay together under their card; the day's other events come around them.
+                  const dayEvents = folds
+                    ? day.events.flatMap((event) => (event === dreamtech[0] ? (isOpen ? dreamtech : [event]) : sessionOf(event) ? [] : [event]))
+                    : day.events
                   const relative = relativeDayLabel(day.key, currentTime)
                   /* Introduces the week once, above the first of its days that
                      is actually in the filtered list. See startup-week-band. */
@@ -1408,7 +1428,29 @@ export function CommunityEventsSection({
                       </h2>
 
                       <div className="space-y-5">
-                        {day.events.map((event, index) => {
+                        {dayEvents.map((event, index) => {
+                          // A DreamTech session has a card of its own.
+                          const session = dreamtechSession(event.externalRsvpUrl)
+                          if (session && folds && event === dreamtech[0]) {
+                            const status = getEventStatus(event, currentTime)
+                            return (
+                              <div key={`dreamtech-${day.key}`} className="space-y-5">
+                                <DreamtechDayCard
+                                  day={session.day}
+                                  sessions={dreamtech.flatMap((e) => sessionOf(e) ?? [])}
+                                  happening={dreamtech.some((e) => getEventStatus(e, currentTime) === "happening")}
+                                  open={isOpen}
+                                  onToggle={() => setOpenDreamtech((keys) => (isOpen ? keys.filter((k) => k !== day.key) : [...keys, day.key]))}
+                                />
+                                {isOpen && <DreamtechCard event={event} session={session} status={status} nextUp={false} />}
+                              </div>
+                            )
+                          }
+                          if (session) {
+                            const status = getEventStatus(event, currentTime)
+                            const nextUp = day.key === eventsByDay[0]?.key && index === 0 && status === "upcoming"
+                            return <DreamtechCard key={event.id} event={event} session={session} status={status} nextUp={nextUp} />
+                          }
                           // Support comma-separated communityIds for collaborative events
                           const communityIds = (event.communityId || '').split(',').map(id => id.trim()).filter(Boolean)
                           const eventCommunities = communityIds.map(id => {

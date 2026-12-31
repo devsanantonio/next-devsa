@@ -2,6 +2,9 @@ import { ImageResponse } from "next/og"
 import { NextRequest } from "next/server"
 import { getDb, COLLECTIONS } from "@/lib/firebase-admin"
 import { isListed } from "@/lib/event-visibility"
+import { foldDreamtech } from "@/lib/dreamtech-event"
+import { dreamtechSession } from "@/data/dreamtech/schedule-2027"
+import { png } from "@/lib/og-sticker-card"
 import { centralDayKey, centralWeekDayKeys, upcomingWeekDayKeys } from "@/lib/event-week"
 import { loadBrandFonts, loadBrandMonoFonts } from "@/lib/og-fonts"
 import { BRAND_GRADIENT_STOPS, DevsaLogoMark, LOGO_COLORS } from "@/lib/og-brand"
@@ -129,10 +132,12 @@ export async function GET(request: NextRequest) {
     loadBrandMonoFonts(),
   ])
 
-  const docs = snapshot.docs
+  const inTheWeek = snapshot.docs
     .map((d) => d.data())
     .filter((e) => isListed(e) && e.date && !isNaN(new Date(e.date).getTime()) && inWeek.has(centralDayKey(new Date(e.date))))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+  // DreamTech is one card a day (lib/dreamtech-event.ts), or its sessions would take all six.
+  const docs = foldDreamtech(inTheWeek, (e) => e.externalRsvpUrl as string, (first, day) => ({ ...first, title: `DreamTech: ${day.count} free events`, dreamtechDay: true }))
 
   const firestore = await Promise.all(
     docs.slice(0, MAX_CARDS).map(async (data) => {
@@ -148,9 +153,9 @@ export async function GET(request: NextRequest) {
           .join(" · ")
           .toUpperCase(),
         // DEVSA's own events name the groups it ran them with.
-        host: card.official ? ["DEVSA", ...card.hosts.map((h) => h.name)].join(" + ") : names,
-        logo: logos[0] ?? null,
-        official: card.official,
+        host: data.dreamtechDay ? "DreamWeek San Antonio, powered by DEVSA" : card.official ? ["DEVSA", ...card.hosts.map((h) => h.name)].join(" + ") : names,
+        logo: dreamtechSession(card.rsvpUrl) ? await png("dreamtech", "poster", "mark.png") : (logos[0] ?? null),
+        official: card.official && !dreamtechSession(card.rsvpUrl),
         txlf: false,
         at: new Date(data.date).getTime(),
       }

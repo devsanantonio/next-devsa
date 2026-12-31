@@ -2,16 +2,10 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- /events/dreamtech's share image, 1200x630, built from the page's hero (rebuilt Dec 14, 2026, in the look of DEVSA's
-     DreamTech day banners): DreamWeek San Antonio's template bars down both sides, whole, at the card's full height;
-     BRINGING THE / BUILDERS TO / DREAMTECH.; what DreamTech is; the dates; one line that changes with the call; and
-     DWSA, DEVSA and Geekdom's marks. Rendered by og.cjs to public/dreamtech/.
-
-       ?s=open    while the call is open: "Apply by Monday, December 21"   -> og-open.png
-       ?s=closed  after December 21: "RSVP at dreamweek.org", the registration line DWSA's partner kit asks for on
-                  every graphic                                            -> og-closed.png
-
-     Marks are their files, untouched. After DWSA approves DEVSA's days, add the Official Event badge and re-render. -->
+<!-- /events/dreamtech's share image, 1200x630, built from the page's hero: DreamWeek San Antonio's template bars down
+     both sides, whole, at the card's full height; TECHNOLOGY / FOR PEOPLE.; the partnership; the dates; the
+     registration line DWSA's partner kit asks for on every graphic; and DWSA, DEVSA and Geekdom's marks, untouched.
+     Rendered by og.cjs to public/dreamtech/og-schedule.png. Keep it matching the hero. -->
 <style>
   @font-face { font-family: MO; src: url(Montserrat-VF.ttf); font-weight: 100 900 }
   * { margin: 0; box-sizing: border-box }
@@ -20,9 +14,9 @@
   .bar { position: absolute; top: 0; height: 630px; width: auto }
   .bar.l { left: 0 } .bar.r { right: 0 }
   .mid { position: absolute; left: 264px; right: 264px; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
-  h1 { font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .88; font-size: 80px; white-space: nowrap }
-  .sub { margin-top: 20px; font-weight: 700; font-size: 27px; color: #5ab0ea; white-space: nowrap }
-  .when { margin-top: 6px; font-weight: 600; font-size: 21px; color: #c7ccdb; white-space: nowrap }
+  h1 { font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .88; font-size: 86px; white-space: nowrap }
+  .sub { margin-top: 20px; font-weight: 700; font-size: 27px; line-height: 1.2; color: #5ab0ea; white-space: nowrap }
+  .when { margin-top: 12px; font-weight: 600; font-size: 21px; color: #c7ccdb; white-space: nowrap }
   .call { margin-top: 20px; font-weight: 800; font-size: 17px; letter-spacing: .2em; text-transform: uppercase; color: #fbb731 }
   .call b { color: #fff; font-weight: 800 }
   .logos { margin-top: 30px; display: flex; align-items: center; gap: 20px }
@@ -33,10 +27,10 @@
 <img class="bar l" src="../../public/dreamtech/dwsa27-bars-left.png" alt="">
 <img class="bar r" src="../../public/dreamtech/dwsa27-bars-right.png" alt="">
 <div class="mid">
-  <h1 id="h">Bringing the<br>builders to<br>DreamTech.</h1>
-  <p class="sub" id="sub">DreamWeek San Antonio&rsquo;s tech category</p>
-  <p class="when">Jan 19&ndash;23 &amp; 26&ndash;29, 2027 &middot; Geekdom, 3rd Floor</p>
-  <p class="call" id="call"></p>
+  <h1 id="h">Technology<br>for people.</h1>
+  <p class="sub" id="sub">DreamTech at DreamWeek San Antonio,<br>powered by DEVSA for the first time.</p>
+  <p class="when">January 16&ndash;29, 2027 &middot; Downtown San Antonio</p>
+  <p class="call" id="call">RSVP at <b>dreamweek.org</b></p>
   <div class="logos">
     <img src="../../public/dreamtech/dwsa27-logo-reverse.png" style="height:40px" alt="">
     <span></span>
@@ -46,8 +40,6 @@
   </div>
 </div>
 <script>
-const closed = new URLSearchParams(location.search).get('s') === 'closed'
-document.getElementById('call').innerHTML = closed ? 'RSVP at <b>dreamweek.org</b>' : 'Apply by Monday, December 21'
 window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => {
   // keep every line inside the column between the bars, with a margin
   for (const id of ['h', 'sub']) { const el = document.getElementById(id), w = el.scrollWidth

@@ -182,6 +182,7 @@ export async function getEventBySlug(slug: string) {
     eventType: null as string | null,
     brand: null as string | null,
     registers: false,
+    rsvpUrl: null as string | null,
     hosts: [] as Host[],
     official: false,
     unlisted: false,
@@ -252,6 +253,8 @@ export async function eventCardFromData(db: ReturnType<typeof getDb>, data: Fire
     brand: (data.brand as string | undefined) ?? null,
     // Somewhere to sign up: DEVSA's RSVP form, the group's own page, or another registration link.
     registers: data.rsvpEnabled === true || !!data.url || !!data.externalRsvpUrl,
+    // A dreamweek.org listing makes the event a DreamTech one, with its own art (lib/og-dreamtech.tsx).
+    rsvpUrl: (data.externalRsvpUrl as string | undefined) ?? null,
     hosts,
     // DEVSA's own events (see Event.isOfficial) keep the DEVSA mark.
     official: data.isOfficial === true,

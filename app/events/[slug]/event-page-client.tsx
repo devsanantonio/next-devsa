@@ -1,6 +1,9 @@
 "use client"
 import { RSVP_STAGES } from "@/lib/rsvp-stage"
+import { track } from "@vercel/analytics"
 import { DiscordIcon } from "@/components/icons/social-icons"
+import { dreamtechSession } from "@/data/dreamtech/schedule-2027"
+import { DREAMTECH_PATH } from "@/data/dreamtech/2027"
 import { ShareImageMenu } from "@/components/events/share-image-menu"
 
 import { useState, useEffect } from "react"
@@ -8,6 +11,7 @@ import { useRouter } from "next/navigation"
 import { type TechCommunity } from "@/data/communities"
 
 import Image from "next/image"
+import Link from "next/link"
 import { EventDescription } from "@/components/events/event-description"
 import { Calendar, ArrowLeft, ExternalLink, Globe, Loader2, Check, Link2 } from "lucide-react"
 import { arrivalNoteRuns } from "@/lib/arrival-note"
@@ -298,6 +302,8 @@ export function EventPageClient({ slug }: EventPageClientProps) {
    * this page was wrong, and nothing surfaced the disagreement.
    */
   const eventStatus = getEventStatus(event, currentTime)
+  // Part of DreamTech: its poster beside the title, and the RSVP in the hero, since that is on dreamweek.org.
+  const dreamtech = dreamtechSession(event.externalRsvpUrl)
 
   const handleCopyLink = async () => {
     try {
@@ -396,7 +402,7 @@ export function EventPageClient({ slug }: EventPageClientProps) {
           grammar. The page had invented a third form — sans at mono's size
           with tracking-widest — which is exactly the drift the design-system
           skill was written to stop. */}
-      <section className="relative bg-[#0a0a0a]" data-bg-type="dark">
+      <section className={`relative ${dreamtech ? "bg-[#14141e]" : "bg-[#0a0a0a]"}`} data-bg-type="dark">
         {/* pt clears the fixed navbar. The hero is the first thing under it
               and the back link was sitting almost against the bar. */}
           <div className="page-shell pb-10 pt-24 md:pb-14 md:pt-28">
@@ -408,6 +414,8 @@ export function EventPageClient({ slug }: EventPageClientProps) {
             {hasHistory ? "Back" : "All events"}
           </button>
 
+          <div className={dreamtech ? "grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16" : undefined}>
+          <div className="min-w-0">
           {/* Every host, marks and names, joined with "+" — the same model the
               calendar rows and the OG card use. This page said " × ", which
               made one relationship read two ways depending on where you met
@@ -543,6 +551,37 @@ export function EventPageClient({ slug }: EventPageClientProps) {
               )}
             </p>
           )}
+          {dreamtech && (
+            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+              {eventStatus !== "ended" && (
+                <a
+                  href={httpUrl(event.externalRsvpUrl) ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track("dreamtech_rsvp", { session: dreamtech.slug, from: "event" })}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#fbb731] px-6 py-3 text-base font-bold text-[#14141e] transition-colors hover:bg-[#ffc95e]"
+                >
+                  RSVP on dreamweek.org
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              )}
+              <Link href={`${DREAMTECH_PATH}#${dreamtech.day.key}`} className="text-base font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                See the DreamTech schedule
+              </Link>
+            </div>
+          )}
+          </div>
+          {dreamtech && (
+            // eslint-disable-next-line @next/next/no-img-element -- drawn by our own route at its size
+            <img
+              src={`/api/og/event/${event.slug}/social`}
+              alt={`${dreamtech.hook.join(" ")} ${dreamtech.sub}`}
+              width={1080}
+              height={1350}
+              className="mx-auto aspect-4/5 w-full max-w-sm rounded-xl ring-1 ring-white/15"
+            />
+          )}
+          </div>
         </div>
       </section>
 
@@ -748,7 +787,7 @@ export function EventPageClient({ slug }: EventPageClientProps) {
             {/* RSVP — external registration button */}
             {/* httpUrl again here, not only on save: a link stored before the API checked
                 it never reaches an href unless it is http(s). */}
-            {!event.rsvpEnabled && httpUrl(event.externalRsvpUrl) && eventStatus === "upcoming" && (
+            {!dreamtech && !event.rsvpEnabled && httpUrl(event.externalRsvpUrl) && eventStatus === "upcoming" && (
               <div className="p-6 bg-gray-50 rounded-2xl border border-gray-200">
                 <h3 className="text-lg font-bold tracking-tight text-gray-900 mb-2">Register for this event</h3>
                 <p className="text-sm text-gray-600 mb-4">

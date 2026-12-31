@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 type OgFont = {
   name: string
   data: Buffer
-  weight: 400 | 500 | 600 | 700 | 800
+  weight: 400 | 500 | 600 | 700 | 800 | 900
   style: "normal"
 }
 
@@ -116,4 +116,29 @@ export async function loadSerifFonts(): Promise<OgFont[]> {
 
   cachedSerif = [...brand, { name: "Geist Serif", data: serif, weight: 400, style: "normal" }]
   return cachedSerif
+}
+
+/**
+ * Montserrat, for the DreamTech posters (lib/og-dreamtech.tsx): DreamWeek San Antonio's banners are set in it. Static
+ * cuts of the variable font (OFL), kept to Latin and punctuation, because Satori can't read a variable one.
+ */
+let cachedDreamtech: OgFont[] | null = null
+
+export async function loadDreamtechFonts(): Promise<OgFont[]> {
+  if (cachedDreamtech) return cachedDreamtech
+
+  const [semibold, bold, extrabold, black] = await Promise.all([
+    read(new URL("./og-fonts/Montserrat-600.ttf", import.meta.url)),
+    read(new URL("./og-fonts/Montserrat-700.ttf", import.meta.url)),
+    read(new URL("./og-fonts/Montserrat-800.ttf", import.meta.url)),
+    read(new URL("./og-fonts/Montserrat-900.ttf", import.meta.url)),
+  ])
+
+  cachedDreamtech = [
+    { name: "Montserrat", data: semibold, weight: 600, style: "normal" },
+    { name: "Montserrat", data: bold, weight: 700, style: "normal" },
+    { name: "Montserrat", data: extrabold, weight: 800, style: "normal" },
+    { name: "Montserrat", data: black, weight: 900, style: "normal" },
+  ]
+  return cachedDreamtech
 }

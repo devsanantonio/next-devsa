@@ -44,6 +44,8 @@ export interface DigestEvent {
   href?: string;
   /** Shown in place of the start time, for a multi-day event ("Nov 6–7"). */
   when?: string;
+  /** How many events this entry stands for, when it is a day of them (DreamTech). Counted in the headline. */
+  count?: number;
 }
 
 /** Emerald, matching the "happening" state on the calendar. */
@@ -228,6 +230,7 @@ export function buildWeeklyDigestPayload(events: DigestEvent[], at: Date = new D
   if (packed.shown < events.length) packed = packFields(events, siteUrl, false);
   const { fields, shown } = packed;
 
+  const total = events.reduce((n, e) => n + (e.count ?? 1), 0);
   const dropped = events.length - shown;
   const description =
     `*Find your people. Build your future.*` +
@@ -236,7 +239,7 @@ export function buildWeeklyDigestPayload(events: DigestEvent[], at: Date = new D
       : '');
 
   return {
-    content: `📅 **This week from the tech community** — ${events.length} event${events.length !== 1 ? 's' : ''}`,
+    content: `📅 **This week from the tech community** — ${total} event${total !== 1 ? 's' : ''}`,
     embeds: [{ ...base, description, fields }],
   };
 }
