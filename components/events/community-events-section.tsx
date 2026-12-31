@@ -771,8 +771,6 @@ export function CommunityEventsSection({
   
   const [search, setSearch] = useState("")
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
-  // the DreamTech days someone has opened, by day key
-  const [openDreamtech, setOpenDreamtech] = useState<string[]>([])
   const [showRssFeed, setShowRssFeed] = useState(false)
   const [showCalendarSubscribe, setShowCalendarSubscribe] = useState(false)
   const [showMobileCalendar, setShowMobileCalendar] = useState(false)
@@ -1365,11 +1363,7 @@ export function CommunityEventsSection({
                   }
                   const dreamtech = hasActiveFilters ? [] : day.events.filter(sessionOf)
                   const folds = dreamtech.length > 1
-                  const isOpen = openDreamtech.includes(day.key)
-                  // Opened, the sessions stay together under their card; the day's other events come around them.
-                  const dayEvents = folds
-                    ? day.events.flatMap((event) => (event === dreamtech[0] ? (isOpen ? dreamtech : [event]) : sessionOf(event) ? [] : [event]))
-                    : day.events
+                  const dayEvents = folds ? day.events.filter((event) => event === dreamtech[0] || !sessionOf(event)) : day.events
                   const relative = relativeDayLabel(day.key, currentTime)
                   /* Introduces the week once, above the first of its days that
                      is actually in the filtered list. See startup-week-band. */
@@ -1432,18 +1426,13 @@ export function CommunityEventsSection({
                           // A DreamTech session has a card of its own.
                           const session = dreamtechSession(event.externalRsvpUrl)
                           if (session && folds && event === dreamtech[0]) {
-                            const status = getEventStatus(event, currentTime)
                             return (
-                              <div key={`dreamtech-${day.key}`} className="space-y-5">
-                                <DreamtechDayCard
-                                  day={session.day}
-                                  sessions={dreamtech.flatMap((e) => sessionOf(e) ?? [])}
-                                  happening={dreamtech.some((e) => getEventStatus(e, currentTime) === "happening")}
-                                  open={isOpen}
-                                  onToggle={() => setOpenDreamtech((keys) => (isOpen ? keys.filter((k) => k !== day.key) : [...keys, day.key]))}
-                                />
-                                {isOpen && <DreamtechCard event={event} session={session} status={status} nextUp={false} />}
-                              </div>
+                              <DreamtechDayCard
+                                key={`dreamtech-${day.key}`}
+                                day={session.day}
+                                events={dreamtech.flatMap((e) => { const s = sessionOf(e); return s ? [{ event: e, session: s }] : [] })}
+                                now={currentTime}
+                              />
                             )
                           }
                           if (session) {
