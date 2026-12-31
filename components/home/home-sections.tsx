@@ -204,7 +204,7 @@ export function ComingUp() {
     // One screen from lg: at least the window below the 48px navbar, its content centred, so the next section
     // starts below the fold. The poster grows with the window (to 720px on a large monitor), so a tall screen
     // gives its space to the poster rather than to empty margins. Phones scroll as they are.
-    <section className="flex flex-col justify-center bg-white py-12 lg:min-h-[calc(100svh-48px)]" data-bg-type="light">
+    <section className={`flex flex-col justify-center bg-white py-12 lg:min-h-[calc(100svh-48px)] ${dreamtech ? "lg:[@media(max-height:830px)]:py-7" : ""}`} data-bg-type="light">
       <div className="page-shell w-full">
         {/* The title alone, like every other section's. The way to the full calendar is a text link beside the
             rail, where the posters run out; the hero and the navbar already carry the Community Calendar button. */}
@@ -217,17 +217,24 @@ export function ComingUp() {
             rest of the calendar as a rail under them. Measured to fit a 13" MacBook Air's browser window
             (1440x790 and up) without scrolling. Stacked below lg. */}
         {!empty && (
-          <div className="mt-8 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
+          <div className="@container">
+          <div className={`mt-8 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12 ${dreamtech ? "lg:[@media(max-height:830px)]:mt-6" : ""}`}>
             {lead ? (
-              <Link href={lead.href} className="mx-auto block w-full max-w-[15rem] rounded-2xl sm:max-w-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00b2a9] lg:mx-0 lg:w-auto lg:max-w-none">
+              // DreamTech's poster ends level with the row beside it on every screen (Jesse, 2026-12-30: right on a large
+              // monitor, short on a MacBook Air, where it followed the window's height). Its width is worked out from
+              // the section's, so that 4:5 comes to the height of that column; it grows on a tall window, and when a
+              // long title makes the column taller the poster stretches to match, trimming a little off its sides.
+              <Link href={lead.href} className={`mx-auto block w-full max-w-[15rem] rounded-2xl sm:max-w-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00b2a9] lg:mx-0 lg:max-w-none ${dreamtech ? "lg:relative lg:w-[max(calc(212px+16.67cqw),min(calc((100vh-260px)*0.8),464px))]" : "lg:w-auto"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={lead.src}
                   alt={lead.alt}
                   width={1080}
                   height={1350}
-                  className={`aspect-4/5 w-full rounded-2xl bg-neutral-900 object-cover ring-1 ring-black/5 lg:w-auto ${dreamtech ? "lg:h-[min(calc(100vh-260px),580px)]" : "-rotate-1 shadow-[0_24px_50px_-12px_rgba(0,0,0,.45)] motion-reduce:rotate-0 lg:h-[min(calc(100vh-260px),720px)]"}`}
+                  className={`aspect-4/5 w-full rounded-2xl bg-neutral-900 object-cover ring-1 ring-black/5 ${dreamtech ? "lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" : "lg:w-auto -rotate-1 shadow-[0_24px_50px_-12px_rgba(0,0,0,.45)] motion-reduce:rotate-0 lg:h-[min(calc(100vh-260px),720px)]"}`}
                 />
+                {/* holds the poster's own height on a tall window, where it is the taller side */}
+                {dreamtech && <span aria-hidden className="hidden aspect-4/5 w-full lg:block" />}
               </Link>
             ) : (
               <div aria-hidden className="mx-auto aspect-4/5 w-full max-w-[15rem] sm:max-w-xs animate-pulse rounded-2xl bg-gray-100 lg:mx-0 lg:h-[min(calc(100vh-260px),720px)] lg:w-auto" />
@@ -372,6 +379,7 @@ export function ComingUp() {
                 </div>
               )}
             </div>
+          </div>
           </div>
         )}
       </div>
