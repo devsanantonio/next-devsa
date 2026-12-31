@@ -5,6 +5,8 @@ import { SUBSCRIBE_CODE } from '@/lib/calendar-subscribe';
 import { isListed } from '@/lib/event-visibility';
 import { communityDocs, publishedEventDocs } from '@/lib/public-data';
 import { eventDescriptionToPlainText } from '@/lib/event-markdown';
+import { foldDreamtech } from '@/lib/dreamtech-event';
+import { clock, dreamtechSession, meridiem } from '@/data/dreamtech/schedule-2027';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.devsa.community';
 
@@ -106,7 +108,7 @@ export async function GET(request: NextRequest) {
 
     const now = new Date();
     // Link-only events never reach a subscriber's calendar.
-    const events = docs
+    const listed = docs
       .filter(doc => isListed(doc.data))
       .map(doc => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -127,10 +129,37 @@ export async function GET(request: NextRequest) {
           communityName,
           eventType: (data.eventType || 'in-person') as string,
           url: data.url as string | undefined,
+          page: `/events/${data.slug}`,
+          rsvpUrl: data.externalRsvpUrl as string | undefined,
+          allDay: false,
         };
       })
-      .filter(event => new Date(event.date) >= now)
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    // A day of DreamTech is one entry with its schedule in the notes: ten a day would bury a subscriber's own calendar
+    // (Jesse, 2026-12-30). Its id is the day's, so it stays the same entry however the sessions change.
+    const events = foldDreamtech(listed, e => e.rsvpUrl, (first, day) => {
+      const key = dreamtechSession(first.rsvpUrl)!.day.key;
+      const sessions = listed.flatMap(e => {
+        const s = dreamtechSession(e.rsvpUrl);
+        return s && !s.at && s.day.key === key ? [{ ...s, title: e.title, endTime: e.endTime }] : [];
+      });
+      return {
+        ...first,
+        id: `dreamtech-2027-${key}`,
+        title: `DreamTech: ${day.theme}`,
+        endTime: sessions.reduce<string | undefined>((end, s) => (!end || (s.endTime && s.endTime > end) ? s.endTime : end), undefined),
+        location: 'Geekdom, 110 E Houston St, 3rd Floor, San Antonio, TX 78205',
+        description: `${day.count} free sessions. Come for one or stay all day.\n\n${sessions
+          .map(s => `${clock(s.start)} ${meridiem(s.start)}: ${s.title}`)
+          .join('\n')}\n\nSee who is speaking and RSVP: ${SITE_URL}${day.href}`,
+        communityName: '',
+        url: undefined,
+        page: day.href,
+        allDay: true,
+      };
+    // An event leaves once it starts; a day of DreamTech stays until it ends.
+    }).filter(event => new Date(event.allDay && event.endTime ? event.endTime : event.date) >= now);
 
     const vevents = events.map(event => {
       const startDate = new Date(event.date);
@@ -141,7 +170,7 @@ export async function GET(request: NextRequest) {
       // A real newline: escapeICalText turns it into the \n the format wants.
       // This used to write the escape itself, which escapeICalText then
       // escaped again, so calendars showed a literal "\n\n" before the link.
-      const plain = eventDescriptionToPlainText(event.description);
+      const plain = event.allDay ? event.description : eventDescriptionToPlainText(event.description);
       const description = event.url ? `${plain}\n\nMore info: ${event.url}` : plain;
 
       const lines = [
@@ -153,7 +182,9 @@ export async function GET(request: NextRequest) {
         foldLine(`SUMMARY:${escapeICalText(event.title)}`),
         foldLine(`LOCATION:${escapeICalText(event.location)}`),
         foldLine(`DESCRIPTION:${escapeICalText(description)}`),
-        foldLine(`URL:${SITE_URL}/events/${event.slug}`),
+        foldLine(`URL:${SITE_URL}${event.page}`),
+        // Shows the subscriber as free: a day to drop in on shouldn't block ten hours of their calendar.
+        event.allDay ? 'TRANSP:TRANSPARENT' : null,
         event.communityName ? foldLine(`ORGANIZER;CN=${escapeICalText(event.communityName)}:mailto:jesse@devsanantonio.com`) : null,
         'END:VEVENT',
       ].filter(Boolean);
