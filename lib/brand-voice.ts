@@ -22,7 +22,8 @@
  * change them there too.
  */
 
-export const TAGLINE = "Find Your People. Build Your Future."
+/** Jesse, January 1, 2027: the homepage's and share card's line. It was "Find Your People. Build Your Future." */
+export const TAGLINE = "Where San Antonio Builds."
 
 export const AUDIENCE =
   "San Antonio's learners and builders: students and career-changers, developers and engineers, designers, founders and creatives. Name the people, not the industry. Not \"San Antonio tech\"."
@@ -39,7 +40,7 @@ export const PROBLEM_STATEMENT = [
 ]
 
 export const VALUE_PROPOSITION =
-  "The rooms where San Antonio's learners and builders find each other: DEVSA's conferences and the meetups of 25 community groups, from Python and Linux to AI, security, game dev and UX. One channel makes every room easy to find, and nothing on it is a sales pitch."
+  "The rooms where San Antonio's learners and builders find each other: DEVSA's conferences and the events of 32 community groups, from Python and Linux to AI, security, game dev and UX. One channel makes every room easy to find, and nothing on it is a sales pitch."
 
 export const VOICE_TRAITS: { trait: string; desc: string }[] = [
   { trait: "Plain and honest", desc: "Say the modest fact, and let the real one land. No sales pitch" },
@@ -52,7 +53,7 @@ export const VOICE_TRAITS: { trait: string; desc: string }[] = [
 
 export const WRITING_DO = [
   "\"The next Alamo Python meetup is on the calendar\"",
-  "\"30 tech groups, one channel\"",
+  "\"32 tech groups, one channel\"",
   "\"Find the room for what you're into\"",
   "\"For San Antonio's learners and builders\"",
 ]

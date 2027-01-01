@@ -250,7 +250,7 @@ export function BrandingKitPage() {
             and four conferences a year of its own, governed by a volunteer board. The groups that use it still run themselves.
           </p>
           <p className="text-neutral-400 text-sm leading-relaxed mb-6">
-            Our tagline: <span className="text-white font-medium">&quot;Find Your People. Build Your Future.&quot;</span>
+            Our tagline: <span className="text-white font-medium">&quot;{TAGLINE}&quot;</span>
           </p>
           <div className="flex flex-wrap gap-2">
             {["Learners & Builders", "Nonprofit", "San Antonio", "Conferences", "Community Calendar", "Open Source"].map((tag) => (
@@ -359,6 +359,8 @@ export function BrandingKitPage() {
                 <ConferenceMark conference={conference} size="card" />
               </div>
               <div className="p-6 bg-neutral-900/30">
+                {/* PySanAntonio's mark is an image; the other three are set as headings themselves */}
+                {conference.key === "pysanantonio" && <h3 className="sr-only">{conference.name}</h3>}
                 <ul className="text-xs text-neutral-400 space-y-2 leading-relaxed mb-4">
                   {(CONFERENCE_RULES[conference.key] ?? []).map((rule) => (
                     <li key={rule} className="flex items-start gap-2">
@@ -367,7 +369,7 @@ export function BrandingKitPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="flex flex-wrap items-center gap-4">
+                <p className="flex flex-wrap items-center gap-4">
                   <Link
                     href={conference.href ?? "/events"}
                     className="inline-flex items-center gap-1 text-xs font-medium text-white hover:text-[#ef426f] transition-colors"
@@ -380,7 +382,7 @@ export function BrandingKitPage() {
                       {label}
                     </a>
                   ))}
-                </div>
+                </p>
               </div>
             </div>
           ))}
@@ -391,6 +393,7 @@ export function BrandingKitPage() {
               <img src="/branding/localhost/localhost-210-wordmark-dark.svg" alt="localhost:210" className="h-8 w-auto" />
             </div>
             <div className="p-6 bg-neutral-900/30">
+              <h3 className="sr-only">localhost:210</h3>
               <ul className="text-xs text-neutral-400 space-y-2 leading-relaxed mb-4">
                 <li className="flex items-start gap-2">
                   <span className="text-neutral-500 mt-0.5">—</span>
@@ -398,10 +401,10 @@ export function BrandingKitPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-neutral-500 mt-0.5">—</span>
-                  &quot;A DEVSA project,&quot; never &quot;data from DEVSA.&quot; The data is the City&apos;s, Bexar County&apos;s and VIA&apos;s
+                  &quot;A DEVSA project,&quot; never &quot;data from DEVSA.&quot; The data belongs to the eight agencies that publish it
                 </li>
               </ul>
-              <div className="flex flex-wrap gap-4">
+              <p className="flex flex-wrap gap-4">
                 <a
                   href="https://github.com/devsanantonio/localhost"
                   className="inline-flex items-center gap-1 text-xs font-medium text-white hover:text-[#ef426f] transition-colors"
@@ -415,7 +418,7 @@ export function BrandingKitPage() {
                 <a href="/branding/localhost/localhost-210-lockup-light.svg" download className="text-xs text-neutral-400 hover:text-white transition-colors">
                   Lockup SVG (light)
                 </a>
-              </div>
+              </p>
             </div>
           </div>
 
@@ -428,6 +431,7 @@ export function BrandingKitPage() {
               <img src="/branding/devsa-tv/devsa-tv-mark-closed.svg" alt="" className="h-16 w-auto" />
             </div>
             <div className="p-6 bg-neutral-900/30">
+              <h3 className="sr-only">DEVSA TV</h3>
               <ul className="text-xs text-neutral-400 space-y-2 leading-relaxed mb-4">
                 <li className="flex items-start gap-2">
                   <span className="text-neutral-500 mt-0.5">—</span>
@@ -438,7 +442,7 @@ export function BrandingKitPage() {
                   The DEVSA mark as a clapperboard, a variant of it: never set &quot;DEVSA TV&quot; beside it, never recolor or invert it, and use it on dark gray #161616 or light
                 </li>
               </ul>
-              <div className="flex flex-wrap gap-4">
+              <p className="flex flex-wrap gap-4">
                 <a href="/tv" className="inline-flex items-center gap-1 text-xs font-medium text-white hover:text-[#ef426f] transition-colors">
                   DEVSA TV
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -455,7 +459,7 @@ export function BrandingKitPage() {
                 <a href="/branding/devsa-tv/devsa-tv-icon.png" download className="text-xs text-neutral-400 hover:text-white transition-colors">
                   Icon PNG
                 </a>
-              </div>
+              </p>
             </div>
           </div>
 
@@ -467,6 +471,7 @@ export function BrandingKitPage() {
               <img src="/branding/devsa-fm/devsa-fm-alt-mark.svg" alt="DEVSA FM, alt" className="h-20 w-auto" />
             </div>
             <div className="p-6 bg-neutral-900/30">
+              <h3 className="sr-only">DEVSA FM</h3>
               <ul className="text-xs text-neutral-400 space-y-2 leading-relaxed mb-4">
                 <li className="flex items-start gap-2">
                   <span className="text-neutral-500 mt-0.5">—</span>
@@ -481,7 +486,7 @@ export function BrandingKitPage() {
                   Use the alt, in one color, beside color: over a scene, a photo or a partner&apos;s palette. The ASCII scenes are MIT; the marks are not
                 </li>
               </ul>
-              <div className="flex flex-wrap gap-4">
+              <p className="flex flex-wrap gap-4">
                 <a href="/fm" className="inline-flex items-center gap-1 text-xs font-medium text-white hover:text-[#ef426f] transition-colors">
                   DEVSA FM
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -505,7 +510,7 @@ export function BrandingKitPage() {
                 <a href="/branding/devsa-fm/devsa-fm-alt-mark.png" download className="text-xs text-neutral-400 hover:text-white transition-colors">
                   Alt PNG
                 </a>
-              </div>
+              </p>
             </div>
           </div>
         </div>
@@ -569,8 +574,8 @@ export function BrandingKitPage() {
             </p>
             <div className="space-y-3 border-t border-neutral-800/50 pt-5">
               <div className="flex items-baseline justify-between">
-                <span className="text-white text-2xl font-black tracking-[-0.02em]">Headings — Black</span>
-                <span className="text-[10px] text-neutral-600 font-mono">900</span>
+                <span className="text-white text-2xl font-semibold tracking-[-0.03em]">Headings — SemiBold</span>
+                <span className="text-[10px] text-neutral-600 font-mono">600</span>
               </div>
               <div className="flex items-baseline justify-between">
                 <span className="text-white text-lg font-medium">Subheadings — Medium</span>
@@ -581,8 +586,8 @@ export function BrandingKitPage() {
                 <span className="text-[10px] text-neutral-600 font-mono">400</span>
               </div>
               <div className="flex items-baseline justify-between">
-                <span className="text-white/50 text-sm font-light italic">Muted clause — Light italic</span>
-                <span className="text-[10px] text-neutral-600 font-mono">300</span>
+                <span className="text-white/60 text-xl font-serif font-normal">Muted clause — Geist Serif</span>
+                <span className="text-[10px] text-neutral-600 font-mono">400</span>
               </div>
             </div>
           </div>
@@ -614,27 +619,18 @@ export function BrandingKitPage() {
         {/* Type scale: the design system's, not a generic ladder. See
             .claude/skills/design-system/SKILL.md. */}
         <div className="mt-8 border border-neutral-800/50 rounded-2xl p-6 bg-neutral-900/30">
-          <h3 className="text-sm font-medium text-white mb-5">Headings and eyebrows</h3>
-          <p className="text-[10px] text-neutral-600 font-mono mb-2">SECTION HEADING</p>
-          <p className="text-balance font-sans leading-[0.95] font-black tracking-[-0.02em] text-white text-4xl md:text-5xl">
-            Find Your People.{" "}
-            <span className="font-light italic text-white/50">Build Your Future.</span>
+          <h3 className="text-sm font-medium text-white mb-5">Headings and labels</h3>
+          <p className="text-[10px] text-neutral-600 font-mono mb-2">HEADING</p>
+          <p className="text-balance font-sans leading-[0.95] font-semibold tracking-[-0.03em] text-white text-4xl md:text-5xl">
+            Where San&nbsp;Antonio <span className="font-serif font-normal text-white/60">Builds</span>.
           </p>
           <p className="text-xs text-neutral-500 mt-3 mb-8">
-            Black, tight, with the second clause in light italic. On marketing pages it runs up to text-7xl.
+            SemiBold and tight, with one clause in Geist Serif, muted and upright: never bold or italic. The heading opens the
+            section alone, with no label above it.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <p className="text-[10px] text-neutral-600 font-mono mb-2">EYEBROW · MARKETING PAGES</p>
-              <p className="text-sm md:text-base font-medium uppercase tracking-[0.2em] text-white/50">Building Together</p>
-              <p className="text-xs text-neutral-500 mt-2">Sans, for the homepage and Building Together.</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-neutral-600 font-mono mb-2">EYEBROW · EVENT AND CONFERENCE PAGES</p>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-white/50">Community Calendar</p>
-              <p className="text-xs text-neutral-500 mt-2">Mono, for /events and the conferences. Never mix the two.</p>
-            </div>
-          </div>
+          <p className="text-[10px] text-neutral-600 font-mono mb-2">LABEL · CONFERENCE PAGES</p>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-white/50">First edition, powered by</p>
+          <p className="text-xs text-neutral-500 mt-2">Geist Mono, for the conferences only.</p>
         </div>
       </section>
 

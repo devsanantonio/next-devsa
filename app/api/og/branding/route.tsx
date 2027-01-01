@@ -12,9 +12,9 @@ export async function GET() {
   return new ImageResponse(
     (
       <StickerCard
-        headline="The logo, the colors."
-        serif="And how to use them."
-        body="Logos, colors, type and voice, plus the conference wordmarks. For press, partners and community use."
+        headline="Get the logo."
+        serif="Get it right."
+        body="Logos, colors, type and voice, plus the conference wordmarks. For press, partners and groups."
         path="/branding"
         art={
           <>
