@@ -126,8 +126,9 @@ function Window({ t, i }: { t: Tile; i: number }) {
   )
 }
 
-export function HeroBridge() {
-  const groupCount = useGroupCount(30) // the directory's live count (lib/use-group-count.ts)
+/** `groupCount` is the directory's, read on the server, so the HTML has it too; the hook keeps it live after that. */
+export function HeroBridge({ groupCount: counted }: { groupCount: number }) {
+  const groupCount = useGroupCount(counted)
 
   return (
     <section

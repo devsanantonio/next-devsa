@@ -28,13 +28,14 @@ import { Rooms } from "@/components/home/rooms"
  * third time. Building Together's hero owns it now, and the homepage keeps the overview: the long "how DEVSA
  * works", the partner grid and the audience lanes went, the founder's quote and the recap video to /about.
  */
-export function HomePage() {
+/** `groupCount` is how many groups the directory has, from app/page.tsx: 30 was written here while it grew to 32. */
+export function HomePage({ groupCount }: { groupCount: number }) {
   return (
     <div className="w-full min-h-screen bg-white overflow-x-clip">
       <main className="relative w-full">
-        <HeroBridge />
+        <HeroBridge groupCount={groupCount} />
         <ComingUp />
-        <Rooms />
+        <Rooms groupCount={groupCount} />
         <StayConnected />
         <WaysIn />
         <LocalhostStrip />

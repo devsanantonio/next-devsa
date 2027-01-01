@@ -1,5 +1,6 @@
 "use client"
 
+import { countInWords } from "@/lib/count-words"
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
@@ -104,7 +105,8 @@ function Mark({ src, alt, w, h, letters = false, open = false }: { src: string; 
   )
 }
 
-export function Rooms() {
+export function Rooms({ groupCount }: { groupCount: number }) {
+  const groups = `${countInWords(groupCount)} groups`
   // The calendar's record ("600+" events since 2024), live from /api/stats, as the proof that the groups' rooms
   // are full: what makes "DEVSA makes them easier to run" earned. Until it arrives the line reads without it.
   const [record, setRecord] = useState<string | null>(null)
@@ -144,7 +146,7 @@ export function Rooms() {
             href="/events"
             name="Events"
             color="#00b2a9"
-            line={record ? `Thirty groups, ${record} events since 2024, every one on one calendar.` : "Thirty groups run their own rooms, every one on one calendar."}
+            line={record ? `${groups}, ${record} events since 2024, every one on one calendar.` : `${groups} run their own rooms, every one on one calendar.`}
             className="aspect-4/3 md:row-span-2 md:aspect-auto"
           >
             <Image

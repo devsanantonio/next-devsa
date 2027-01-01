@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { FollowPage } from "@/components/follow/follow-page"
 import { jsonLdScript } from "@/lib/json-ld"
+import { listCommunities } from "@/lib/communities"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
@@ -13,8 +14,12 @@ const SHORT =
  * here (next.config.ts). The page itself is components/follow/follow-page.tsx.
  */
 export const metadata: Metadata = {
-  title: TITLE,
-  description: SHORT,
+  // What search shows (January 2027): the channels by name, since people look for "DEVSA Discord" or "DEVSA Instagram".
+  // Absolute, so the layout's template doesn't add DEVSA a second time. Shares keep "One Channel".
+  title: { absolute: "Follow DEVSA: Discord, Instagram, LinkedIn and YouTube" },
+  description:
+    "Every way to follow DEVSA, San Antonio's channel for learners and builders: the calendar, Discord, Instagram, LinkedIn, X, YouTube, DEVSA TV and DEVSA FM.",
+  keywords: ["follow DEVSA", "DEVSA Discord", "DEVSA Instagram", "DEVSA LinkedIn", "DEVSA YouTube", "devsatx", "San Antonio tech Discord", "DEVSA TV", "DEVSA FM"],
   alternates: { canonical: "/follow" },
   openGraph: {
     title: TITLE,
@@ -55,7 +60,8 @@ const CHANNELS: { name: string; url: string }[] = [
   { name: "GitHub", url: "https://github.com/devsanantonio" },
 ]
 
-export default function Page() {
+export default async function Page() {
+  const groupCount = (await listCommunities()).length || 32
   return (
     <>
       <script
@@ -76,7 +82,7 @@ export default function Page() {
           }),
         }}
       />
-      <FollowPage />
+      <FollowPage groupCount={groupCount} />
     </>
   )
 }

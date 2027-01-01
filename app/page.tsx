@@ -90,7 +90,8 @@ export default async function Page() {
 
   return (
     <>
-      <HomePage />
+      {/* 32 only if the directory can't be read */}
+      <HomePage groupCount={communities.length || 32} />
       {/* One fixed string, not JSX children: with JSX inside <noscript>, React's streaming tried to place content
           into the block, which browsers don't parse when JavaScript is on, and threw on the homepage. */}
       <noscript dangerouslySetInnerHTML={{ __html: html }} />

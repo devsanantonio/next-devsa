@@ -54,8 +54,9 @@ function SideStickers() {
   )
 }
 
-export function FollowPage() {
-  const groupCount = useGroupCount(30)
+/** `groupCount` is the directory's, read on the server, so the HTML has it too; the hook keeps it live after that. */
+export function FollowPage({ groupCount: counted }: { groupCount: number }) {
+  const groupCount = useGroupCount(counted)
   return (
     <main className="relative overflow-hidden bg-[#0a0a0a] text-white" data-bg-type="dark">
       <SideStickers />
