@@ -12,6 +12,13 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 // characters) is the whole pitch; the episode on air follows, from lib/devsa-tv.ts, so it changes with the show. A function, not a
 // constant: the page renders per request, and moves to a new episode when it airs without a deploy.
 const TITLE = "DEVSA TV — Watch San Antonio Build, Twice a Week on TVSA"
+// What search shows (January 2027): that it is a tech show, and where to watch. The page's own line stays on the share
+// card. The title is absolute, so the layout's template doesn't add DEVSA a second time.
+const SEARCH_TITLE = "DEVSA TV: San Antonio's Tech Show on TVSA and YouTube"
+const SEARCH_DESCRIPTION =
+  "San Antonio's tech show: a local group and a featured talk, twice a week on TVSA (Spectrum 20, Grande 19, AT&T 99) and anytime on YouTube. Made by DEVSA."
+const KEYWORDS = ["DEVSA TV", "San Antonio tech show", "TVSA", "TVSA public access", "San Antonio public access TV", "San Antonio tech talks", "tech talks on TV", "San Antonio tech YouTube", "RowdyHacks", "DreamWeek San Antonio", "DEVSA"]
+
 const short = () => {
   const { onAir } = tvEpisodes()
   return (
@@ -30,8 +37,9 @@ const short = () => {
 export function generateMetadata(): Metadata {
   const description = short()
   return {
-    title: TITLE,
-    description,
+    title: { absolute: SEARCH_TITLE },
+    description: SEARCH_DESCRIPTION,
+    keywords: KEYWORDS,
     alternates: { canonical: "/tv" },
     openGraph: {
       title: TITLE,
@@ -61,6 +69,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default function TvPage() {
+  const { watchable } = tvEpisodes()
   return (
     <>
       {/* What the page is, for search and for assistants: a TV series from DEVSA on
@@ -78,7 +87,7 @@ export default function TvPage() {
               "@type": "TVSeries",
               name: "DEVSA TV",
               description:
-                "Programming from DEVSA, San Antonio's tech community nonprofit, featuring the groups, speakers and builders it connects.",
+                "A tech show from DEVSA, the nonprofit connecting San Antonio's tech groups: each episode spotlights a local group and features a talk by one of the city's builders.",
               startDate: "2026-12-03",
               numberOfEpisodes: TV_LISTED.length,
               episode: TV_LISTED.map((e) => ({
@@ -88,6 +97,21 @@ export default function TvPage() {
                 description: `A community spotlight on ${e.spotlight.what} with ${e.spotlight.who}, and a featured talk, "${e.talk.title}", by ${e.talk.who}, ${e.talk.role}.`,
                 datePublished: e.airs.slice(0, 10),
                 ...(e.youtubeId ? { url: tvWatchUrl(e.youtubeId) } : {}),
+                // the episode's video, once it has premiered: what a video result needs
+                ...(e.youtubeId && watchable(e)
+                  ? {
+                      video: {
+                        "@type": "VideoObject",
+                        name: `DEVSA TV Episode ${Number(e.n)}: ${e.talk.title}`,
+                        description: `A community spotlight on ${e.spotlight.what} with ${e.spotlight.who}, and a featured talk by ${e.talk.who}, ${e.talk.role}.`,
+                        thumbnailUrl: `https://i.ytimg.com/vi/${e.youtubeId}/maxresdefault.jpg`,
+                        uploadDate: e.onYoutube,
+                        ...(e.seconds && { duration: `PT${Math.floor(e.seconds / 60)}M${e.seconds % 60}S` }),
+                        embedUrl: `https://www.youtube.com/embed/${e.youtubeId}`,
+                        url: tvWatchUrl(e.youtubeId),
+                      },
+                    }
+                  : {}),
               })),
               inLanguage: "en-US",
               productionCompany: { "@type": "Organization", name: "DEVSA", url: siteUrl },

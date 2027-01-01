@@ -115,8 +115,9 @@ export function TvCrtHero() {
                     and "Twice a week on TVSA." at lg. */}
                 <span className="lg:max-[1399px]:hidden">One channel. </span>
                 <span className="font-serif font-normal text-white/70">
-                  <span className="lg:max-xl:hidden">Now on cable, twice a week on</span>
-                  <span className="hidden lg:max-xl:inline">Twice a week on</span>
+                  {/* one phrase, its first letter a capital at lg: as two spans, readers of the HTML got it twice */}
+                  <span className="lg:max-xl:hidden">Now on cable, </span>
+                  <span className="lg:max-xl:inline-block lg:max-xl:first-letter:uppercase">twice a week on</span>
                 </span>{" "}
                 <span className="whitespace-nowrap">
                   <Image src="/tv/tvsa.png" alt="TVSA" width={858} height={292} className="inline-block h-[0.8em] w-auto translate-y-[0.06em] align-baseline" />

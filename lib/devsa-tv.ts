@@ -46,6 +46,8 @@ export type TvEpisode = {
   youtubeId: string | null
   /** When the video can be watched: the YouTube premiere. */
   onYoutube: string | null
+  /** The video's length in seconds, from YouTube, for the structured data. */
+  seconds?: number
   /** public/tv/first-session/<desk>.mp4 and -poster.webp: the graphic on the TV in the front of the desk. */
   desk: string
   /** A frame from the episode itself, for its card until the video is published (preferred over the desk loop). */
@@ -71,6 +73,7 @@ export const TV_EPISODES: TvEpisode[] = [
     // The YouTube premiere, Friday 2026-12-04 at 10 AM CT (Jesse, 2026-12-03).
     youtubeId: "wIlKIybbDVQ",
     onYoutube: "2026-12-04T10:00:00-06:00",
+    seconds: 1162,
     desk: "desk-christmas",
     still: "/tv/hero/episode-1-still.webp",
     loop: { src: "/tv/hero/episode-1-loop.mp4", poster: "/tv/hero/episode-1-loop-poster.webp" },
@@ -108,6 +111,7 @@ export const TV_EPISODES: TvEpisode[] = [
     // The YouTube premiere, Friday 2027-01-01 at 10:15 AM CT, as scheduled on YouTube.
     youtubeId: "GRq1YlPBnUs",
     onYoutube: "2027-01-01T10:15:00-06:00",
+    seconds: 1079,
     desk: "desk-new-year",
     loop: { src: "/tv/hero/episode-2-loop.mp4", poster: "/tv/hero/episode-2-loop-poster.webp" },
     spotlight: {
