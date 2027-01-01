@@ -40,6 +40,11 @@ describe('notFoundMarkdown', () => {
 });
 
 describe('htmlToMarkdown', () => {
+  it('reads an image inside a sentence as its alt text', () => {
+    const md = htmlToMarkdown('<main><p>They run the rooms. <img src="/a.svg" alt="DEVSA"/> helps, and <img src="/a.svg" alt="DEVSA"/>’s calendar does too.<img alt="" src="/b.png"></p></main>', 'https://www.devsa.community/');
+    expect(md).toContain('They run the rooms. DEVSA helps, and DEVSA’s calendar does too.');
+  });
+
   it('closes a gap before punctuation, but keeps the space before .NET', () => {
     const md = htmlToMarkdown('<main><p>What’s New in .NET 11 <b>today</b> , at noon .</p></main>', 'https://www.devsa.community/');
     expect(md).toContain('What’s New in .NET 11 today, at noon.');

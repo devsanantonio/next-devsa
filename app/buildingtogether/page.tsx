@@ -5,7 +5,8 @@ import {
   type LogoItem,
 } from "@/components/partners/logo-showcase"
 import { listCommunities, listCommunityProfiles } from "@/lib/communities"
-import { topicFilters } from "@/lib/community-topics"
+import { groupsByTopic, topicFilters } from "@/lib/community-topics"
+import { firstSentence } from "@/lib/llms"
 import { listPartners } from "@/lib/partners"
 import { StudentLeaders } from "@/components/partners/student-leaders"
 import { HowWeHelp } from "@/components/partners/how-we-help"
@@ -19,9 +20,14 @@ import { jsonLdScript } from "@/lib/json-ld"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
+// What search shows (January 2027): the title and description name what people type, a directory of San Antonio tech
+// groups. "Building Together" is the page's name to people who already know it, so it stays on the share card only.
+const SEARCH_DESCRIPTION =
+  "DEVSA's directory of San Antonio tech groups and student orgs: AI, Python, cybersecurity, Linux, .NET, game design and more. Find yours or partner with us."
+
 export const metadata: Metadata = {
-  title: "Building Together: Groups, Partners and Sponsors",
-  description: "San Antonio's tech groups and student orgs in one directory, and the ways in: partner with DEVSA, sponsor a pop-up or conference, or donate.",
+  title: "San Antonio Tech Groups & Student Orgs Directory",
+  description: SEARCH_DESCRIPTION,
   keywords: [
     "San Antonio tech communities",
     "tech groups San Antonio",
@@ -79,6 +85,26 @@ export const metadata: Metadata = {
     creator: "@devsatx",
     site: "@devsatx",
   },
+}
+
+/**
+ * The directory as plain text with links, for readers that don't run JavaScript: AI assistants and some crawlers. On the
+ * page the groups are a wall of logos, so until January 2027 an assistant read "32 groups" and not one name. Browsers
+ * never show it; lib/agent-markdown.ts reads it into the page's Markdown. One string, for the reason in app/page.tsx.
+ */
+function plainDirectory(profiles: { id: string; name: string; description: string }[]) {
+  const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  const byTopic = groupsByTopic(profiles)
+  const filed = new Set(byTopic.flatMap(([, gs]) => gs.map((g) => g.id)))
+  const rest = profiles.filter((p) => !filed.has(p.id))
+  const list = (gs: typeof profiles) =>
+    `<ul>${gs.map((g) => {
+      const line = firstSentence(g.description)
+      return `<li><a href="${siteUrl}/buildingtogether/${esc(g.id)}">${esc(g.name)}</a>${line ? `: ${esc(line)}` : ""}</li>`
+    }).join("")}</ul>`
+  return `<section class="page-shell py-12"><h2>San Antonio tech groups and student orgs, by topic</h2>${[...byTopic, ...(rest.length ? [["More groups", rest] as const] : [])]
+    .map(([topic, gs]) => `<h3>${esc(topic)}</h3>${list([...gs])}`)
+    .join("")}</section>`
 }
 
 /**
@@ -140,8 +166,8 @@ export default async function GroupsPage({
           __html: jsonLdScript({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Building Together: Groups, Partners and Sponsors",
-            description: "San Antonio's tech groups and student orgs in one directory, and the ways in: partner with DEVSA, sponsor a pop-up or conference, or donate.",
+            name: "San Antonio tech groups and student orgs",
+            description: SEARCH_DESCRIPTION,
             url: `${siteUrlValue}/buildingtogether`,
             isPartOf: {
               "@type": "WebSite",
@@ -156,6 +182,11 @@ export default async function GroupsPage({
               "@type": "Organization",
               name: "DEVSA",
               url: siteUrlValue,
+            },
+            mainEntity: {
+              "@type": "ItemList",
+              numberOfItems: profiles.length,
+              itemListElement: profiles.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: `${siteUrlValue}/buildingtogether/${p.id}` })),
             },
           }),
         }}
@@ -189,6 +220,7 @@ export default async function GroupsPage({
       {/* The page ends on the donation ask. The close strip that followed it ("No sales funnel. No false
           promises.") moved into the hero's paragraph in November 2026. */}
       </main>
+      {profiles.length > 0 && <noscript dangerouslySetInnerHTML={{ __html: plainDirectory(profiles) }} />}
     </>
   )
 }

@@ -71,11 +71,13 @@ const decode = (s: string) =>
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
     .replace(/&([a-z0-9#]+);/gi, (m, e) => ENTITIES[e.toLowerCase()] ?? m)
 // Block-ish boundaries (line breaks, the end of a span or div) become spaces, so "<span>A</span><span>B</span>"
-// reads "A B" rather than "AB"; other tags are dropped.
+// reads "A B" rather than "AB"; other tags are dropped. An image reads as its alt text: pages set DEVSA as its mark
+// inside a sentence, which read "doesn't run them" with no subject.
 const text = (s: string) =>
-  decode(s.replace(/<br\s*\/?>|<\/(span|div|p|li|dt|dd)>/gi, " ").replace(/<[^>]+>/g, ""))
+  decode(s.replace(/<img\b[^>]*?\balt="([^"]*)"[^>]*>/gi, " $1 ").replace(/<br\s*\/?>|<\/(span|div|p|li|dt|dd)>/gi, " ").replace(/<[^>]+>/g, ""))
     .replace(/\s+/g, " ")
     .replace(/\s+([.,:;!?])(?![A-Za-z0-9])/g, "$1")
+    .replace(/\s+(['’]s\b)/g, "$1")
     .trim()
 
 /**

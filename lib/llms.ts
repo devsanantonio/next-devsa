@@ -25,11 +25,16 @@ const SITE = "https://www.devsa.community"
  * (PyTexas Foundation, Texas Linux Fest). Assistants repeat what they are
  * told; nothing here should claim a place DEVSA does not work in.
  */
-/** A group's first sentence, for its line in the full list. */
-function firstSentence(text: string) {
-  const t = text.replace(/\s+/g, " ").trim()
-  const m = t.match(/^.*?[.!?](\s|$)/)
-  return (m ? m[0] : t).trim().slice(0, 200)
+/** A group's opening line, for its entry in a list: its first sentence, and the next ones while it's too short to say
+ *  anything ("Howdy!"), cut at a word if it runs long. */
+export function firstSentence(text: string) {
+  const sentences = text.replace(/\s+/g, " ").trim().match(/.*?[.!?](?=\s|$)|.+$/g) ?? []
+  let line = ""
+  for (const s of sentences) {
+    if (line.length >= 60) break
+    line = `${line} ${s.trim()}`.trim()
+  }
+  return line.length > 220 ? `${line.slice(0, 220).replace(/[\s,;:–—-]+\S*$/, "")}…` : line
 }
 
 export async function buildLlmsText({ full }: { full: boolean }): Promise<string> {
