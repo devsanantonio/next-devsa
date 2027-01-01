@@ -14,9 +14,17 @@ const TITLE = "DEVSA FM — Music for Whatever You're Building"
 const DESCRIPTION =
   "DEVSA FM: music to focus, study and build to, over an animated San Antonio. Each edition runs about two and a half hours on YouTube."
 
+// What search shows (January 2027): what it is, in the words people type, since a search for "DEVSA FM San Antonio" found
+// the city's radio stations. The hook stays on the page and the share card. Absolute, so the layout's template doesn't add
+// DEVSA a second time.
+const SEARCH_TITLE = "DEVSA FM: Focus Music Over an Animated San Antonio"
+const SEARCH_DESCRIPTION =
+  "Two and a half hours of music to focus, study and build to, over an animated San Antonio. Pick an edition and press play on YouTube. Made by DEVSA."
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: { absolute: SEARCH_TITLE },
+  description: SEARCH_DESCRIPTION,
+  keywords: ["DEVSA FM", "focus music", "study music", "music to build to", "music to work to", "animated San Antonio", "San Antonio River Walk animation", "Casa Rosa", "Tejano lofi", "San Antonio YouTube", "DEVSA"],
   alternates: { canonical: "/fm" },
   openGraph: {
     title: TITLE,
@@ -109,6 +117,18 @@ const CODE: [string, string?][] = [
   ["fm.start(render)"],
 ]
 
+
+/**
+ * The editions as plain text with their YouTube links, for readers that don't run JavaScript or read only text: on the page
+ * the links are buttons and thumbnails, so an assistant got the scenes and no way to play them. Browsers never show it.
+ * One string, for the reason in app/page.tsx.
+ */
+function plainEditions() {
+  const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  return `<section><h2>Watch DEVSA FM on YouTube</h2><ul>${FM_EDITIONS.map(
+    (e) => `<li><a href="${esc(fmWatchUrl(e))}">${esc(e.name)}</a> (${fmLength(e)}, premiered ${fmPremiereDate(e)}): ${esc(e.summary)} ${esc(e.music.credit)}.</li>`
+  ).join("")}</ul></section>`
+}
 
 export default function FmPage() {
   const now = featuredEdition()
@@ -330,6 +350,7 @@ export default function FmPage() {
           </div>
         </section>
       </main>
+      <noscript dangerouslySetInnerHTML={{ __html: plainEditions() }} />
     </>
   )
 }

@@ -45,6 +45,21 @@ describe('htmlToMarkdown', () => {
     expect(md).toContain('They run the rooms. DEVSA helps, and DEVSA’s calendar does too.');
   });
 
+  it('keeps a nested list apart from the item that holds it', () => {
+    const md = htmlToMarkdown('<main><ul><li><h3>A dream</h3><ol><li>Ribbons</li><li>River</li></ol></li></ul></main>', 'https://www.devsa.community/');
+    expect(md).toMatch(/- A dream\s+- Ribbons\s+- River/);
+  });
+
+  it('puts the pieces of a streamed page back where they go', () => {
+    const md = htmlToMarkdown(
+      '<main><h1>One</h1><template id="P:1"></template><h2>Four</h2></main><script>x</script>' +
+        '<div hidden id="S:1"><div><h2>Two</h2></div><template id="P:2"></template></div><script>$RS("S:1","P:1")</script>' +
+        '<div hidden id="S:2"><p>Three</p></div><script>$RS("S:2","P:2")</script>',
+      'https://www.devsa.community/',
+    );
+    expect(md).toMatch(/## One[\s\S]*### Two[\s\S]*Three[\s\S]*### Four/);
+  });
+
   it('closes a gap before punctuation, but keeps the space before .NET', () => {
     const md = htmlToMarkdown('<main><p>What’s New in .NET 11 <b>today</b> , at noon .</p></main>', 'https://www.devsa.community/');
     expect(md).toContain('What’s New in .NET 11 today, at noon.');

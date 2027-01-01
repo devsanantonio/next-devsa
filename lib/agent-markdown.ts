@@ -81,6 +81,23 @@ const text = (s: string) =>
     .trim()
 
 /**
+ * Puts a streamed page back together. React sends a long page in pieces: a <template id="P:1"> (or B:1) where a piece goes,
+ * and the piece itself later, in <div hidden id="S:1">, for a script to move. Nothing runs the script here, so in
+ * production the sections after the first piece of /buildingtogether and DreamTech were left out (January 2027).
+ */
+export function inPlace(html: string): string {
+  const pieces = new Map<string, string>()
+  const rest = html.replace(/<div hidden id="S:([0-9a-f]+)">([\s\S]*?)<\/div>(?=<script>\$R)/gi, (_, id, piece) => {
+    pieces.set(id, piece)
+    return ""
+  })
+  if (!pieces.size) return html
+  const fill = (h: string, depth = 0): string =>
+    depth > 20 ? h : h.replace(/<template id="[PB]:([0-9a-f]+)"><\/template>/gi, (m, id) => (pieces.has(id) ? fill(pieces.get(id)!, depth + 1) : m))
+  return fill(rest)
+}
+
+/**
  * A page's HTML as readable Markdown: its title and description, then the headings, paragraphs, list items
  * and links of its main content, in order. Not a full converter; it keeps what an agent reads a page for and
  * drops navigation, scripts and styling. `<noscript>` content counts, since pages put their no-JavaScript
@@ -89,6 +106,7 @@ const text = (s: string) =>
 export function htmlToMarkdown(html: string, url: string): string {
   const title = text(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "")
   const description = decode(html.match(/<meta[^>]+name="description"[^>]+content="([^"]*)"/i)?.[1] ?? "")
+  html = inPlace(html)
   const main = html.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? html.match(/<body[\s\S]*?<\/body>/i)?.[0] ?? html
   // A page's no-JavaScript text can sit outside <main> (the event pages put it after the client component), so
   // every <noscript> block is read as well; text already seen in <main> isn't repeated.
@@ -98,10 +116,13 @@ export function htmlToMarkdown(html: string, url: string): string {
     .replace(/<\/?noscript[^>]*>/gi, "")
     .replace(/<(nav|footer|header)[\s\S]*?<\/\1>/gi, "")
 
+  // A list inside a list item: end the outer item where the inner list begins, or its text runs into the first inner item.
+  const flat = body.replace(/<(ul|ol)\b/gi, "</li><$1")
+
   const out: string[] = []
   const seen = new Set<string>()
   const re = /<(h[1-6]|p|li|blockquote|dt|dd)\b[^>]*>([\s\S]*?)<\/\1>/gi
-  for (let m = re.exec(body); m; m = re.exec(body)) {
+  for (let m = re.exec(flat); m; m = re.exec(flat)) {
     const tag = m[1].toLowerCase()
     // links inside a block become Markdown links
     const inner = m[2].replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
