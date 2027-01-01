@@ -17,9 +17,16 @@ const TITLE = "localhost:210 — Build With San Antonio's Open Data"
 const DESCRIPTION =
   "San Antonio has eight open-data APIs and no one place to find them. localhost:210 brings all eight together in one open repo, with three small experiments to see what's in there: race a real VIA bus up San Pedro, watch the City permit what's being built, and follow the water through three centuries of downtown. A DEVSA project."
 
+// What search shows (January 2027): the words someone looking for the data types, ahead of a name they won't know, and a
+// description Google shows whole. Shares keep TITLE and DESCRIPTION.
+const SEARCH_TITLE = "San Antonio Open Data APIs in One Repo: localhost:210"
+const SEARCH_DESCRIPTION =
+  "Eight San Antonio agencies publish open data, with no one place to find it. localhost:210 brings it together in one open repo, with starters in Python."
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEARCH_TITLE,
+  description: SEARCH_DESCRIPTION,
+  keywords: ["San Antonio open data", "San Antonio API", "San Antonio open data API", "Bexar County GIS data", "VIA GTFS", "VIA Metropolitan Transit API", "San Antonio building permits data", "San Antonio 311 data", "Edwards Aquifer data", "open data MCP server", "localhost:210", "DEVSA"],
   alternates: { canonical: "/localhost" },
   openGraph: {
     title: TITLE,
@@ -27,7 +34,7 @@ export const metadata: Metadata = {
     url: `${siteUrl}/localhost`,
     siteName: "DEVSA",
     type: "website",
-    images: [{ url: `${siteUrl}/api/og/localhost`, width: 1200, height: 630, alt: "localhost:210: San Antonio has an API.", type: "image/png" }],
+    images: [{ url: `${siteUrl}/api/og/localhost`, width: 1200, height: 630, alt: "Eight APIs. No one place to find them. localhost:210 brings San Antonio's open data together in one open repo.", type: "image/png" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -167,7 +174,7 @@ export default function LocalhostPage() {
               "@type": "SoftwareSourceCode",
               name: "localhost:210",
               description:
-                "Starters, a catalog and an MCP server for building with San Antonio's open data from the City of San Antonio, Bexar County, VIA Metropolitan Transit and other public agencies.",
+                "Starters, a catalog and an MCP server for building with San Antonio's open data from eight public agencies: the City of San Antonio, Bexar County, VIA Metropolitan Transit, the San Antonio River Authority, the Alamo Area MPO, Opportunity Home San Antonio, the Edwards Aquifer Authority and the Texas Department of Transportation. Not affiliated with any of them.",
               codeRepository: REPO,
               programmingLanguage: "Python",
               license: "https://opensource.org/licenses/MIT",
