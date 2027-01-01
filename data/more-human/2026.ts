@@ -19,6 +19,13 @@ export const MH_HOOK = {
 } as const
 
 /**
+ * The next edition (Jesse, January 1, 2027): "early 2027" until the day is set, since it could move from February, and
+ * downtown rather than a room, since the conferences may outgrow Geekdom's. Once there is a date, say it here and give
+ * the page's structured data a real 2027 Event, which search engines won't list without one.
+ */
+export const MH_NEXT = "The second edition is coming in early 2027, in downtown San Antonio."
+
+/**
  * The partner who powered the first edition (February 2026), beside DEVSA's
  * own mark. Labeled by edition on the page: the conference is DEVSA's, and the
  * next one is open to others. 434 MEDIA's mark is black on transparent; the

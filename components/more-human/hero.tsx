@@ -2,7 +2,7 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { MoreHumanWordmark } from "@/components/brand/more-human"
 import { getConference } from "@/data/conferences"
-import { MH_HOOK, MH_ORGANIZERS } from "@/data/more-human/2026"
+import { MH_HOOK, MH_NEXT, MH_ORGANIZERS } from "@/data/more-human/2026"
 
 const MH_AMBER = "#ff9900"
 
@@ -22,7 +22,7 @@ const MH_AMBER = "#ff9900"
  * is happening: both run, as two AI conferences pointed at different
  * industries, verticals and workflows. There is no date for the next edition
  * yet, so this says nothing about one — but it does not retire a conference
- * that is coming back.
+ * that is coming back. (Since January 2027 it says when, in one line: MH_NEXT.)
  *
  * ## The art is the head, and it autoplays here
  *
@@ -160,6 +160,7 @@ export function MoreHumanHero() {
             <p className="mt-6 text-pretty text-lg leading-relaxed text-white/80 md:text-xl">
               {MH_HOOK.positioning} {MH_HOOK.turn}
             </p>
+            <p className="mt-5 text-pretty text-lg font-semibold leading-relaxed text-white md:text-xl">{MH_NEXT}</p>
 
             {/* By edition: 434 MEDIA powered the first one. The conference is
                 DEVSA's, and the next edition is open to other partners. */}
