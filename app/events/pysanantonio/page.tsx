@@ -1,7 +1,9 @@
 import { PysaHero } from "@/components/pysa/2026/hero"
 import { ConferenceBackLink } from "@/components/events/conference-back-link"
 import { pysaSummary } from "@/components/pysa/2026/event-facts"
-import { PYSA_COLORS } from "@/data/pysa/2026"
+import { PYSA_2026, PYSA_COLORS, PYSA_DESCRIPTION, SASTW_URL } from "@/data/pysa/2026"
+import { jsonLdScript } from "@/lib/json-ld"
+import { sessionEvents } from "@/lib/conference-sessions-jsonld"
 import { ArchiveCta2025 } from "@/components/pysa/2026/archive-cta"
 import { PysaRoom } from "@/components/pysa/2026/room"
 import { ConferenceLineup } from "@/components/events/conference-sections"
@@ -29,11 +31,57 @@ import { getConference } from "@/data/conferences"
  */
 export const revalidate = 3600
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
+
 export default function PySanAntonioPage() {
   const conference = getConference("pysanantonio")
+  const location = {
+    "@type": "Place",
+    name: PYSA_2026.venue,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: PYSA_2026.address.street,
+      addressLocality: PYSA_2026.address.city,
+      addressRegion: PYSA_2026.address.region,
+      postalCode: PYSA_2026.address.postalCode,
+      addressCountry: PYSA_2026.address.country,
+    },
+  }
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: PYSA_2026.name,
+    description: PYSA_DESCRIPTION,
+    startDate: PYSA_2026.start,
+    endDate: PYSA_2026.end,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    url: `${siteUrl}/events/pysanantonio`,
+    location,
+    subEvent: sessionEvents("pysanantonio", "2026-10-02", "-05:00", location),
+    // The week that contains this event — the schema.org-correct way to say
+    // "part of SA Startup + Tech Week" rather than listing it as an organizer.
+    superEvent: {
+      "@type": "Event",
+      name: PYSA_2026.superEvent.name,
+      startDate: PYSA_2026.superEvent.start,
+      endDate: PYSA_2026.superEvent.end,
+      url: SASTW_URL,
+    },
+    // DEVSA alone: the partners are named in the description, and schema.org
+    // has no "community partner" role that would not overstate them.
+    organizer: {
+      "@type": "Organization",
+      name: "DEVSA",
+      url: "https://www.devsa.community/",
+    },
+    // Geekdom gave the room in kind and is the location; on this site "sponsor" means paid.
+    image: `${siteUrl}/api/og/pysanantonio`,
+  }
 
   return (
     <main className="overflow-x-hidden bg-[#0a0a0a]" data-bg-type="dark">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
       <ConferenceBackLink accent={PYSA_COLORS.blue} />
       <PysaHero />
       {/* The afternoon, whose intro line carries the edition's date, hours, room and count (December 2026;

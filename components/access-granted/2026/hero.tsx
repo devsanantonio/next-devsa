@@ -4,6 +4,7 @@ import {
   ACCESS_GREEN,
   AG_LOCK,
   AG_HOOK,
+  AG_NEXT,
   AG_ORGANIZERS,
 } from "@/data/access-granted/2026"
 import { primaryButton } from "@/components/access-granted/2026/button-styles"
@@ -87,6 +88,7 @@ export function AccessGrantedHero() {
             <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-white/80 md:text-xl">
               {AG_HOOK.positioning} {AG_HOOK.turn}
             </p>
+            <p className="mt-5 max-w-xl text-pretty text-lg font-semibold leading-relaxed text-white md:text-xl">{AG_NEXT}</p>
 
             <div className="mt-10">
               {/* By edition: these groups powered the first one. Access Granted

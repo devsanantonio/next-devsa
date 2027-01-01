@@ -109,8 +109,8 @@ export default function HeroSection() {
             </p>
 
             <p className="text-lg leading-relaxed text-gray-400">
-              The whole day is still here — watch the livestream, browse every
-              session, and meet us for the second edition.
+              The whole day is still here: watch the livestream and browse every
+              session.
             </p>
           </div>
 

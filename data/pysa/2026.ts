@@ -33,7 +33,8 @@ export const PYSA_2026 = {
   venue: "Geekdom",
   venueDetail: "3rd Floor",
   address: {
-    street: "131 Soledad St",
+    // The Rand's own address, as the rest of the site gives it; it said 131 Soledad until January 2027.
+    street: "110 E Houston St",
     city: "San Antonio",
     region: "TX",
     postalCode: "78205",
@@ -130,6 +131,15 @@ export const PYSA_HOOK = {
   positioning: "DEVSA's Python conference for the people writing Python in San Antonio.",
   turn: "An afternoon of talks on agents, testing and what AI is doing to the craft, with a round of Python Jeopardy to close.",
 } as const
+
+/**
+ * The next edition (Jesse, January 1, 2027): "fall 2027" until the day is set, and downtown rather than a room. Once there
+ * is a date, say it here and give the structured data a real 2027 Event.
+ */
+export const PYSA_NEXT = "Year three is coming in fall 2027, in downtown San Antonio."
+
+/** The whole description, for shares and the structured data. */
+export const PYSA_DESCRIPTION = `PySanAntonio is ${PYSA_HOOK.positioning} ${PYSA_HOOK.turn} ${PYSA_NEXT} Community partners: Alamo Python and the PyTexas Foundation. The second edition ran October 2, 2026 at Geekdom.`
 
 export const PYSA_COLORS = {
   ink: "#0a0a0a",

@@ -126,7 +126,8 @@ export function htmlToMarkdown(html: string, url: string): string {
     const tag = m[1].toLowerCase()
     // links inside a block become Markdown links
     const inner = m[2].replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
-      const l = text(label)
+      // a logo link can carry its name twice, as the image's alt and as its hover label
+      const l = text(label).replace(/^(.+) \1$/, "$1")
       if (!l) return ""
       const abs = href.startsWith("/") ? `${SITE}${href}` : href
       return `[${l}](${decode(abs)})`

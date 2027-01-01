@@ -77,7 +77,7 @@ export default function PySanAntonio2025Layout({
       name: "Geekdom",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "131 Soledad St",
+        streetAddress: "110 E Houston St",
         addressLocality: "San Antonio",
         addressRegion: "TX",
         postalCode: "78205",

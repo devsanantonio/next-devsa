@@ -68,7 +68,8 @@ export const ACCESS_GRANTED = {
   // this page's header is not where someone places the room inside the week's
   // program. Re-add here if that changes.
   address: {
-    street: "131 Soledad St",
+    // The Rand's own address, as the rest of the site gives it; it said 131 Soledad until January 2027.
+    street: "110 E Houston St",
     city: "San Antonio",
     region: "TX",
     postalCode: "78205",
@@ -99,6 +100,12 @@ export const AG_HOOK = {
   positioning: "DEVSA's security conference, built with San Antonio's hacker community.",
   turn: "An afternoon of people taking technology apart: hacker talks and a lockpicking village.",
 } as const
+
+/**
+ * The next edition (Jesse, January 1, 2027): "summer 2027" until the day is set, and downtown rather than a room. Once
+ * there is a date, say it here and give the structured data a real 2027 Event.
+ */
+export const AG_NEXT = "The second edition is coming in summer 2027, in downtown San Antonio."
 
 /**
  * The line the whole activation hangs on, in two halves.

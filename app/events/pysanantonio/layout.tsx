@@ -1,7 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { PYSA_2026, PYSA_HOOK, SASTW_URL } from "@/data/pysa/2026"
-import { jsonLdScript } from "@/lib/json-ld"
+import { PYSA_DESCRIPTION } from "@/data/pysa/2026"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
@@ -28,11 +27,13 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 // partners. This said "led by Alamo Python", and the JSON-LD and publisher
 // named Alamo Python as organizer; neither organizes it or holds its brand.
 // Leads with the hero's line (PYSA_HOOK, December 2026), so search and shares say what the page says.
-const description = `PySanAntonio is ${PYSA_HOOK.positioning} ${PYSA_HOOK.turn} Community partners: Alamo Python and the PyTexas Foundation. The second edition ran October 2, 2026 at Geekdom.`
+const description = PYSA_DESCRIPTION
 
 export const metadata: Metadata = {
   title: "PySanAntonio — San Antonio's Python Conference",
-  description,
+  // What search shows, short enough for Google to show whole; shares and the structured data keep the long one.
+  description:
+    "DEVSA's Python conference in San Antonio: an afternoon of talks on agents, testing and AI, with Python Jeopardy to close. Back for year three in fall 2027.",
   keywords: [
     "PySanAntonio",
     "PySanAntonio 2026",
@@ -91,63 +92,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function PySanAntonioLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: PYSA_2026.name,
-    description,
-    startDate: PYSA_2026.start,
-    endDate: PYSA_2026.end,
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    url: `${siteUrl}/events/pysanantonio`,
-    location: {
-      "@type": "Place",
-      name: PYSA_2026.venue,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: PYSA_2026.address.street,
-        addressLocality: PYSA_2026.address.city,
-        addressRegion: PYSA_2026.address.region,
-        postalCode: PYSA_2026.address.postalCode,
-        addressCountry: PYSA_2026.address.country,
-      },
-    },
-    // The week that contains this event — the schema.org-correct way to say
-    // "part of SA Startup + Tech Week" rather than listing it as an organizer.
-    superEvent: {
-      "@type": "Event",
-      name: PYSA_2026.superEvent.name,
-      startDate: PYSA_2026.superEvent.start,
-      endDate: PYSA_2026.superEvent.end,
-      url: SASTW_URL,
-    },
-    // DEVSA alone: the partners are named in the description, and schema.org
-    // has no "community partner" role that would not overstate them.
-    organizer: {
-      "@type": "Organization",
-      name: "DEVSA",
-      url: "https://www.devsa.community/",
-    },
-    sponsor: [
-      { "@type": "Organization", name: "Geekdom", url: "https://geekdom.com/" },
-    ],
-    performer: { "@type": "Organization", name: "Python Community" },
-    image: `${siteUrl}/api/og/pysanantonio`,
-  }
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
-      />
-      {children}
-    </>
-  )
+/** The 2026 event's structured data is in page.tsx: here, it was also on /events/pysanantonio/2025, beside that year's. */
+export default function PySanAntonioLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>
 }

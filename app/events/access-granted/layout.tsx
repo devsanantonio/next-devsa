@@ -1,7 +1,8 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { ACCESS_GRANTED, AG_HOOK, SASTW_URL } from "@/data/access-granted/2026"
+import { ACCESS_GRANTED, AG_HOOK, AG_NEXT, SASTW_URL } from "@/data/access-granted/2026"
 import { jsonLdScript } from "@/lib/json-ld"
+import { sessionEvents } from "@/lib/conference-sessions-jsonld"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
@@ -9,13 +10,18 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 // speakers and volunteers, a career corner and a threat-modeling workshop, and
 // say "this week", all of which went stale on October 1.
 // Leads with the hero's line (AG_HOOK, December 2026), so search and shares say what the page says.
-const description = `Access Granted is ${AG_HOOK.positioning} ${AG_HOOK.turn} The first edition ran September 30, 2026 at Geekdom, powered by BSides San Antonio, DEF CON Group San Antonio, the San Antonio Hackers Association, UTSA CyberJedis and Alamo City Locksport.`
+const description = `Access Granted is ${AG_HOOK.positioning} ${AG_HOOK.turn} ${AG_NEXT} The first edition ran September 30, 2026 at Geekdom, powered by BSides San Antonio, DEF CON Group San Antonio, the San Antonio Hackers Association, UTSA CyberJedis and Alamo City Locksport.`
 
 const title = "Access Granted — DEVSA's security conference in San Antonio"
 
+// What search shows (January 2027), short enough for Google to show whole; shares and the structured data keep the long one.
+const searchTitle = "Access Granted: Security Conference in San Antonio"
+const searchDescription =
+  "DEVSA's security conference in San Antonio, built with the city's hacker community: hacker talks and a lockpicking village. Back in summer 2027."
+
 export const metadata: Metadata = {
-  title,
-  description,
+  title: searchTitle,
+  description: searchDescription,
   keywords: [
     "Access Granted",
     "Access Granted San Antonio",
@@ -81,6 +87,18 @@ export default function AccessGrantedLayout({
 }: {
   children: React.ReactNode
 }) {
+  const location = {
+    "@type": "Place",
+    name: ACCESS_GRANTED.venue,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: ACCESS_GRANTED.address.street,
+      addressLocality: ACCESS_GRANTED.address.city,
+      addressRegion: ACCESS_GRANTED.address.region,
+      postalCode: ACCESS_GRANTED.address.postalCode,
+      addressCountry: ACCESS_GRANTED.address.country,
+    },
+  }
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -100,18 +118,8 @@ export default function AccessGrantedLayout({
       priceCurrency: "USD",
       url: `${siteUrl}/events/access-granted`,
     },
-    location: {
-      "@type": "Place",
-      name: ACCESS_GRANTED.venue,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: ACCESS_GRANTED.address.street,
-        addressLocality: ACCESS_GRANTED.address.city,
-        addressRegion: ACCESS_GRANTED.address.region,
-        postalCode: ACCESS_GRANTED.address.postalCode,
-        addressCountry: ACCESS_GRANTED.address.country,
-      },
-    },
+    location,
+    subEvent: sessionEvents("access-granted", "2026-09-30", "-05:00", location),
     // The week that contains this event — the schema.org-correct way to say
     // "part of SA Startup + Tech Week" rather than listing it as an organizer.
     superEvent: {
@@ -129,9 +137,7 @@ export default function AccessGrantedLayout({
       name: "DEVSA",
       url: "https://www.devsa.community/",
     },
-    sponsor: [
-      { "@type": "Organization", name: "Geekdom", url: "https://geekdom.com/" },
-    ],
+    // Geekdom gave the room in kind and is the location; on this site "sponsor" means paid.
     image: `${siteUrl}/api/og/access-granted`,
   }
 

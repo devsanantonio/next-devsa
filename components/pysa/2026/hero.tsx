@@ -5,7 +5,7 @@ import { motion } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
 import { MascotClip } from "@/components/pysa/2026/mascot-clip"
 import { primaryButton } from "@/components/pysa/2026/button-styles"
-import { PYSA_COLORS, PYSA_HOOK, PYSA_ORGANIZERS, PYSA_WORDMARK } from "@/data/pysa/2026"
+import { PYSA_COLORS, PYSA_HOOK, PYSA_NEXT, PYSA_ORGANIZERS, PYSA_WORDMARK } from "@/data/pysa/2026"
 
 /**
  * Feathers the clip's left edge — the one facing the copy — so its box never
@@ -195,6 +195,7 @@ export function PysaHero() {
               <p className="max-w-xl text-pretty text-base leading-relaxed text-white/80 sm:text-lg md:text-xl">
                 {PYSA_HOOK.positioning} {PYSA_HOOK.turn}
               </p>
+              <p className="max-w-xl text-pretty text-base font-semibold leading-relaxed text-white sm:text-lg md:text-xl">{PYSA_NEXT}</p>
             </div>
 
 
