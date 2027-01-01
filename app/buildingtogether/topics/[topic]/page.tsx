@@ -61,8 +61,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website" },
-    twitter: { card: "summary_large_image", title, description },
+    openGraph: { title, description, url, siteName: "DEVSA", type: "website", images: [{ url: `${SITE}/api/og/buildingtogether`, width: 1200, height: 630, alt: "Make the rooms easier to run: DEVSA's groups, partners and the ways in" }] },
+    twitter: { card: "summary_large_image", title, description, images: [`${SITE}/api/og/buildingtogether`] },
   }
 }
 

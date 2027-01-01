@@ -120,6 +120,7 @@ DEVSA's code and docs are public at https://github.com/devsanantonio:
 
 - Started as a Discord server in September 2023; incorporated as a 501(c)(3) in March 2024.
 - Board: Jesse Hernandez (Founder & Executive Director), Zaquariah Holland (Community Director), Ileana Gonzalez (Board Member).
+- DEVSA is not the City of San Antonio's Development Services Department (DSD), which handles permits and zoning. To reach DEVSA: ${SITE}/contact
 - Based in San Antonio, Texas, and connected across the Austin–San Antonio corridor through statewide partners such as the PyTexas Foundation and Texas Linux Fest.
 - Code of conduct, adopted by the board October 12, 2026: ${SITE}/code-of-conduct
 - IRS record: verify DEVSA's status in the IRS Tax Exempt Organization Search (EIN 99-2066455). Story and board: ${SITE}/about

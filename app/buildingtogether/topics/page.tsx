@@ -17,7 +17,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: `${SITE}/buildingtogether/topics` },
-  openGraph: { title, description, url: `${SITE}/buildingtogether/topics`, type: "website" },
+  openGraph: { title, description, url: `${SITE}/buildingtogether/topics`, siteName: "DEVSA", type: "website", images: [{ url: `${SITE}/api/og/buildingtogether`, width: 1200, height: 630, alt: "Make the rooms easier to run: DEVSA's groups, partners and the ways in" }] },
+  twitter: { card: "summary_large_image", title, description, images: [`${SITE}/api/og/buildingtogether`] },
 }
 
 export default async function TopicsPage() {

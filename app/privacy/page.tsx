@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title: "Privacy",
   description: DESCRIPTION,
   alternates: { canonical: "/privacy" },
-  openGraph: { title: "DEVSA Privacy", description: DESCRIPTION, url: `${siteUrl}/privacy`, siteName: "DEVSA", type: "website" },
+  openGraph: { title: "DEVSA Privacy", description: DESCRIPTION, url: `${siteUrl}/privacy`, siteName: "DEVSA", type: "website", images: [{ url: `${siteUrl}/api/og/home`, width: 1200, height: 630, alt: "Where San Antonio builds" }] },
 }
 
 const p = "mt-3 text-base leading-[1.7] text-gray-600"

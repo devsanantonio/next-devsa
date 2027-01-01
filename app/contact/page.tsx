@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Handshake, HeartHandshake, Mic, ShieldAlert, Users, MessagesSquare } from "lucide-react"
 import { FUNDER_CONTACT } from "@/lib/contact"
+import { jsonLdScript } from "@/lib/json-ld"
 import { Animated, StickerLink } from "@/components/follow/stickers"
 
 /**
@@ -18,11 +19,18 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 const DESCRIPTION =
   "How to reach DEVSA, San Antonio's tech community nonprofit: partnerships and sponsorship, running a group, giving a talk, donations, conduct reports and general questions."
 
+const CARD = { url: `${siteUrl}/api/og/contact`, width: 1200, height: 630, alt: "Say hello. There's a door for that. How to reach DEVSA" }
+
 export const metadata: Metadata = {
-  title: "Contact",
-  description: DESCRIPTION,
+  // What search shows (January 2027): what DEVSA is, beside its name. A search for how to contact it was answered with the
+  // City's Development Services Department, DSD. Absolute, so the layout's template doesn't add DEVSA a second time.
+  title: { absolute: "Contact DEVSA, San Antonio's Tech Nonprofit" },
+  description:
+    "Reach DEVSA, the nonprofit connecting San Antonio's tech groups: partner with us, list your group, give a talk, donate, report a concern or send an email.",
+  keywords: ["contact DEVSA", "DEVSA email", "DEVSA San Antonio", "DEVSA nonprofit", "DEVSA press", "partner with DEVSA", "DEVSA"],
   alternates: { canonical: "/contact" },
-  openGraph: { title: "Contact DEVSA", description: DESCRIPTION, url: `${siteUrl}/contact`, siteName: "DEVSA", type: "website" },
+  openGraph: { title: "Contact DEVSA", description: DESCRIPTION, url: `${siteUrl}/contact`, siteName: "DEVSA", type: "website", images: [CARD] },
+  twitter: { card: "summary_large_image", title: "Contact DEVSA", description: DESCRIPTION, images: [CARD.url], creator: "@devsatx", site: "@devsatx" },
 }
 
 const FROM = "contact"
@@ -76,6 +84,25 @@ const TILTS = [-1.5, 1, -0.5, 1.5, -1, 0.5]
 export default function ContactPage() {
   return (
     <main className="min-h-screen bg-[#0a0a0a] pt-28 text-white md:pt-32" data-bg-type="dark">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript({
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            name: "Contact DEVSA",
+            url: `${siteUrl}/contact`,
+            description: DESCRIPTION,
+            mainEntity: {
+              "@type": "NGO",
+              name: "DEVSA",
+              url: siteUrl,
+              disambiguatingDescription: "A nonprofit for San Antonio's tech groups. Not the City of San Antonio's Development Services Department (DSD).",
+              contactPoint: { "@type": "ContactPoint", contactType: "General inquiries", email: FUNDER_CONTACT, url: `${siteUrl}/contact`, availableLanguage: "English" },
+            },
+          }),
+        }}
+      />
       <div className="page-shell pb-20 md:pb-28">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">

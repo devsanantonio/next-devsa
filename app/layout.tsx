@@ -235,6 +235,8 @@ export default async function RootLayout({
               "@type": "Organization",
               name: "DEVSA",
               alternateName: "DEV San Antonio",
+              // Assistants have taken the name for the City's DSD (January 2027).
+              disambiguatingDescription: "A nonprofit for San Antonio's tech groups. Not the City of San Antonio's Development Services Department (DSD).",
               // The organization, described as /about describes it. The page
               // description above stays builder-first; this is what a
               // search engine or an assistant files DEVSA under.
