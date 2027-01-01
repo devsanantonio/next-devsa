@@ -38,8 +38,8 @@ function staticRoutes(): MetadataRoute.Sitemap {
     // stays at all.
     { url: `${baseUrl}/coworking-space`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${baseUrl}/events/pysanantonio`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    // DEVSA's open call for DreamTech at DreamWeek San Antonio 2027 (January 2027)
-    { url: `${baseUrl}/events/dreamtech`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    // DreamTech's schedule at DreamWeek San Antonio 2027 (January 16–29, 2027)
+    { url: `${baseUrl}/events/dreamtech`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
     { url: `${baseUrl}/events/access-granted`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/events/the-model`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     // Back, because the route is back. This came out of the list when the

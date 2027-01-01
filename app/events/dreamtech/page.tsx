@@ -6,6 +6,7 @@ import { montserrat } from "@/components/dreamtech/font"
 import { DreamTechCountdown, DreamTechSignOff } from "@/components/dreamtech/clock"
 import { DreamTechSchedule } from "@/components/dreamtech/schedule"
 import { jsonLdScript } from "@/lib/json-ld"
+import { DREAMTECH_COUNT } from "@/lib/dreamtech-event"
 import { DREAMTECH_PATH, DREAMTECH_ADDRESS, DREAMTECH_VENUE, DWSA_FACTS } from "@/data/dreamtech/2027"
 import { DREAMTECH_DAYS, DREAMTECH_STARTS, clock, meridiem, sessionUrl } from "@/data/dreamtech/schedule-2027"
 
@@ -49,14 +50,17 @@ const DWSA_SCHEDULE = "https://dreamweek.org/schedule"
 const BAR_HIDE = "[@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:hidden"
 
 /*
- * Search and share. The title keeps what people search for (DreamTech, DreamWeek San Antonio 2027); the share title is
+ * Search and share (January 2027). The title leads with what people type (DreamWeek San Antonio 2027, tech, schedule),
+ * since few know the name DreamTech yet; the description fits what Google shows (~155 characters). The share title is
  * the hero's headline. The image is the hero itself, rendered from design/dreamtech/og.html. No "| DEVSA" in the title:
  * app/layout.tsx's template adds it.
  */
-const TITLE = "DreamTech at DreamWeek San Antonio 2027: Schedule"
+const TITLE = "DreamWeek San Antonio 2027 Tech Schedule: DreamTech"
 
 const SHARE_TITLE = "Technology for people | DreamTech at DreamWeek San Antonio 2027"
-const DESCRIPTION = "DreamTech is the tech category of DreamWeek San Antonio, powered by DEVSA for the first time. Ten free days of talks, workshops and build nights, January 16–29, 2027. RSVP on dreamweek.org."
+const DESCRIPTION = `DreamTech is DreamWeek San Antonio's tech category, powered by DEVSA: ${DREAMTECH_COUNT} free talks, workshops and build nights on AI, security and more, January 16–29.`
+/** Replaces the site-wide list (Python meetup, Linux user group…), which said nothing about this page. */
+const KEYWORDS = ["DreamWeek San Antonio 2027", "DreamWeek 2027", "DreamWeek DEVSA", "DreamWeek tech events", "DreamTech", "DreamTech San Antonio", "DWSA 2027", "free AI talks San Antonio", "San Antonio tech events January 2027", "DEVSA"]
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 const SHARE_ALT = "DreamWeek San Antonio 2027 and DEVSA: Technology for people. DreamTech, January 16–29."
 const SHARE_IMAGE = { url: "/dreamtech/og-schedule.png", width: 1200, height: 630, alt: SHARE_ALT }
@@ -64,6 +68,7 @@ const SHARE_IMAGE = { url: "/dreamtech/og-schedule.png", width: 1200, height: 63
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  keywords: KEYWORDS,
   alternates: { canonical: DREAMTECH_PATH },
   openGraph: { type: "website", title: SHARE_TITLE, description: DESCRIPTION, url: DREAMTECH_PATH, siteName: "DEVSA", images: [SHARE_IMAGE] },
   twitter: { card: "summary_large_image", title: SHARE_TITLE, description: DESCRIPTION, images: [SHARE_IMAGE] },
@@ -101,10 +106,13 @@ export default async function DreamTechPage() {
     image: `${SITE}/dreamtech/og-schedule.png`,
     location: geekdom,
     organizer: { "@type": "Organization", name: "DEVSA", url: SITE },
+    isAccessibleForFree: true,
     subEvent: [
       ...SESSIONS.map((s) => ({
         "@type": "Event",
         name: s.title,
+        ...(s.line && { description: s.line }),
+        eventStatus: "https://schema.org/EventScheduled",
         startDate: `${s.day.date}T${s.start}:00-06:00`,
         endDate: `${s.day.date}T${s.end}:00-06:00`,
         url: sessionUrl(s),
@@ -115,9 +123,10 @@ export default async function DreamTechPage() {
           ? { "@type": "Place", name: s.at.name, address: { "@type": "PostalAddress", streetAddress: s.at.street, addressLocality: "San Antonio", addressRegion: "TX", postalCode: s.at.postal, addressCountry: "US" } }
           : geekdom,
         isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD", url: sessionUrl(s) },
       })),
     ],
-    superEvent: { "@type": "Event", name: "DreamWeek San Antonio 2027", url: "https://dreamweek.org", startDate: "2027-01-15", endDate: "2027-01-31" },
+    superEvent: { "@type": "Event", name: "DreamWeek San Antonio 2027", url: "https://dreamweek.org", startDate: "2027-01-15", endDate: "2027-01-31", location: { "@type": "City", name: "San Antonio", address: { "@type": "PostalAddress", addressLocality: "San Antonio", addressRegion: "TX", addressCountry: "US" } }, organizer: { "@type": "Organization", name: "DreamWeek San Antonio", url: "https://dreamweek.org" } },
   }
 
   return (
@@ -164,7 +173,7 @@ export default async function DreamTechPage() {
               and this page say the same thing (Jesse, 2026-12-30). Beside the bars the size follows the room between
               them: 100vw less both bars (84svh) and a margin, over "TECHNOLOGY"'s width in font sizes. */}
           <h1 className={`${display} text-[clamp(2.6rem,min(7vw,11svh),7.5rem)] leading-[0.88] [@media(min-aspect-ratio:3/2)_and_(min-width:1024px)]:text-[min(7.5rem,12svh,calc((100vw_-_84svh_-_4rem)/7.3))]`}>
-            Technology<br />for people.
+            Technology{" "}<br />for people.
           </h1>
 
           {/* Title, one sentence, the date, one button: nothing else (Jesse, 2026-12-30: with more it was
@@ -205,7 +214,7 @@ export default async function DreamTechPage() {
         <div className="grid lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)]">
           {STARTS.map((x, i) => (
             <div key={x.line} className={`px-(--gutter) py-12 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:px-10 lg:py-14 ${["bg-[#fbb731] text-[#14141e]", "bg-[#ee3e2e] text-[#14141e]", "bg-[#0076c6] text-white"][i]}`}>
-              <h3 className={`${display} text-[clamp(2.2rem,3.4vw,3.25rem)] leading-[0.9] lg:text-[clamp(1.9rem,3vw,3.25rem)]`}>{x.title[0]}<br />{x.title[1]}.</h3>
+              <h3 className={`${display} text-[clamp(2.2rem,3.4vw,3.25rem)] leading-[0.9] lg:text-[clamp(1.9rem,3vw,3.25rem)]`}>{x.title[0]}{" "}<br />{x.title[1]}.</h3>
               <p className="mt-4 text-lg font-semibold leading-snug">{x.line}</p>
               <ul className="mt-8 border-t-2 border-current lg:row-span-3 lg:grid lg:grid-rows-subgrid">
                 {x.sessions.map((s) => (

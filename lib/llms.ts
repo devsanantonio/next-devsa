@@ -2,6 +2,8 @@ import { listCommunities, listCommunityProfiles } from "@/lib/communities"
 import { groupsByTopic } from "@/lib/community-topics"
 import { listPartners } from "@/lib/partners"
 import { whenToUseSection } from "@/lib/agent-guidance"
+import { DREAMTECH_DAYS, clock, meridiem, sessionUrl } from "@/data/dreamtech/schedule-2027"
+import { DREAMTECH_COUNT, dayHours, dayPlace } from "@/lib/dreamtech-event"
 
 const SITE = "https://www.devsa.community"
 
@@ -42,6 +44,18 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
 
   // Near the top, so an agent reads when to reach for DEVSA before the detail (December 2026).
   sections.push(whenToUseSection())
+
+  // DreamTech (January 2027): this file said nothing about it, so an assistant asked for tech at DreamWeek San Antonio
+  // answered that it found none. Built from the page's own schedule. Dated throughout, so it stays true afterward.
+  sections.push(`## DreamTech at DreamWeek San Antonio 2027
+
+DreamWeek San Antonio is an annual citywide summit run by its own organization (https://dreamweek.org); its 15th year is January 15–31, 2027. DreamTech is its tech category, and 2027 is the first year DEVSA powers it: ${DREAMTECH_COUNT} free talks, workshops and build nights across ${DREAMTECH_DAYS.length} days, January 16–29, 2027, mostly at Geekdom, 110 E Houston St, 3rd Floor, in downtown San Antonio. RSVPs are on dreamweek.org. Schedule: ${SITE}/events/dreamtech
+
+${DREAMTECH_DAYS.map((d) => {
+  const day = `- **${d.weekday}, January ${d.day}: ${d.theme}** (${dayHours(d)}, ${dayPlace(d)})`
+  if (!full) return day
+  return [day, ...d.sessions.map((s) => `  - ${clock(s.start)} ${meridiem(s.start)}: [${s.title}](${sessionUrl(s)})${s.people?.length ? `, ${s.people.map((p) => p.name).join(", ")}` : ""}${s.at ? ` (at ${s.at.name})` : ""}${s.line ? `. ${s.line}` : ""}`)].join("\n")
+}).join("\n")}`)
 
   sections.push(`## The problem it addresses
 
@@ -127,6 +141,7 @@ ${partners.map((p) => `- [${p.name}](${SITE}/buildingtogether/${p.id})${p.websit
     sections.push(`## Key pages
 
 - [Community calendar](${SITE}/events)
+- [DreamTech at DreamWeek San Antonio 2027: the schedule, January 16–29](${SITE}/events/dreamtech)
 - [Groups and partners](${SITE}/buildingtogether)
 - [About, the board and the record](${SITE}/about)
 - [Code of conduct](${SITE}/code-of-conduct)

@@ -83,6 +83,8 @@ const nextConfig: NextConfig = {
       // DreamTech's call lives with the other events DEVSA runs; the short address is for posters, QR codes and
       // Discord (December 2026).
       { source: "/dreamtech", destination: "/events/dreamtech", permanent: true },
+      // What people type when they don't know the name DreamTech. Temporary: a later year may want its own answer.
+      { source: "/dreamweek", destination: "/events/dreamtech", permanent: false },
       { source: "/mission", destination: "/buildingtogether", permanent: true },
 
       // localhost:210's short link, for slides, stickers and QR codes. The :210

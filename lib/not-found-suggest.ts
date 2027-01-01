@@ -23,6 +23,7 @@ const PAGES: { href: string; label: string; keys: string[] }[] = [
   { href: "/coworking-space", label: "the coworking space", keys: ["coworking-space", "coworking", "cowork"] },
   { href: "/code-of-conduct", label: "Code of Conduct", keys: ["code-of-conduct", "coc", "conduct"] },
   { href: "/localhost", label: "localhost:210", keys: ["localhost", "210"] },
+  { href: "/events/dreamtech", label: "DreamTech at DreamWeek San Antonio", keys: ["dreamtech", "dreamweek", "dream-tech", "dream-week", "dwsa"] },
   { href: "/events/the-model", label: "The Model", keys: ["the-model", "themodel", "model"] },
   { href: "/events/access-granted", label: "Access Granted", keys: ["access-granted", "accessgranted"] },
   { href: "/events/pysanantonio", label: "PySanAntonio", keys: ["pysanantonio", "pysa", "pysa-2026"] },
