@@ -4,10 +4,19 @@ import { isMarkdownEligiblePath, wantsMarkdown } from "@/lib/agent-markdown";
 
 const OLD_DOMAINS = ["devsanantonio.com", "www.devsanantonio.com"];
 
+/**
+ * Vercel's own address for the production site. It answered 200 with a full copy of every page, and search engines
+ * kept it: in January 2027 it was the first result for "DEVSA San Antonio", with the site's old description, and
+ * www.devsa.community wasn't listed. Pages go to the real address. /api stays, because Vercel calls the crons on
+ * this host and a cron doesn't follow redirects.
+ */
+const VERCEL_HOST = "v0-nextdevsa.vercel.app";
+
 export function proxy(request: NextRequest) {
   const host = request.headers.get("host")?.split(":")[0]; // strip port if present
 
-  if (host && OLD_DOMAINS.includes(host)) {
+  const isApi = request.nextUrl.pathname === "/api" || request.nextUrl.pathname.startsWith("/api/");
+  if (host && (OLD_DOMAINS.includes(host) || (host === VERCEL_HOST && !isApi))) {
     const url = new URL(request.url);
     url.hostname = "www.devsa.community";
     url.protocol = "https:";

@@ -64,14 +64,17 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
  * search for "python meetup san antonio" or "san antonio AI group" had nothing
  * to match on, even though DEVSA lists groups for both.
  *
- * Verticals first, and the whole thing fits. 154 characters against a ~155
+ * January 2027: it names DEVSA and says what it does before the topics. The version before was a list of keywords that
+ * never said whose calendar it was. "Meetups" stays in the title, because people search for it.
+ *
+ * The topics stay, and the whole thing fits. 154 characters against a ~155
  * ceiling before Google truncates — an earlier draft ended on "If it's
  * happening here, it's here", which pushed it to 185 and would have cut the
  * group names, which are the half worth having. That claim lives on the page
  * instead, in the hero and the closing section.
  */
 const SITE_DESCRIPTION =
-  "San Antonio tech meetups, workshops and conferences in one calendar — Python, Linux, .NET, AI, agents, game dev, UX, design, data, security, AWS, Google."
+  "DEVSA puts San Antonio's tech groups on one calendar: events, workshops and conferences in Python, AI, Linux, .NET, security, data, game dev, UX and more."
 
 /**
  * What a shared link says (November 2026). Search keeps the keyword title and description above, which name what
