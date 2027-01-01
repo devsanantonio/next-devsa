@@ -4,13 +4,18 @@ import { CommunityEventsSection } from "@/components/events/community-events-sec
 import { FeaturedDreamtech } from "@/components/events/featured-dreamtech"
 import { listCommunities } from "@/lib/communities"
 import { jsonLdScript } from "@/lib/json-ld"
-import { listPublishedEvents, upcoming, eventItemList } from "@/lib/group-events"
+import { listPublishedEvents, upcoming, eventItemList, type GroupEvent } from "@/lib/group-events"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
+// What search shows, under ~155 characters, and the page's structured data. No "| DEVSA" in the title: app/layout.tsx's
+// template adds it, and with both the name showed twice and the title ran past what Google prints.
+const DESCRIPTION =
+  "Every upcoming tech event in San Antonio on one calendar: Python, AI, Linux, .NET, security, data, game dev, UX and more, published by the city's groups."
+
 export const metadata: Metadata = {
-  title: "Tech Events & Meetups in San Antonio | DEVSA Community Calendar",
-  description: "Every tech meetup, workshop and conference in San Antonio, in one calendar — Python, Linux, .NET, AI, agents, game dev, UX, data, security, AWS, Google.",
+  title: "San Antonio Tech Events & Meetups Calendar",
+  description: DESCRIPTION,
   keywords: [
     "San Antonio tech events",
     "tech meetups San Antonio",
@@ -64,6 +69,23 @@ export const metadata: Metadata = {
 }
 
 /**
+ * Every upcoming event as plain text with links, for readers that don't run JavaScript: AI assistants and some crawlers.
+ * The list on the page is drawn in the browser, so until January 2027 an assistant asked what's on in San Antonio read
+ * the headline and no events. Browsers never show it; lib/agent-markdown.ts reads it into the page's Markdown.
+ * One string, not JSX, for the reason given in app/page.tsx.
+ */
+function plainList(events: GroupEvent[], names: Map<string, string>) {
+  const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  const when = (iso: string) =>
+    new Date(iso).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })
+  const items = events.map((e) => {
+    const hosts = e.communityId.split(",").map((id) => names.get(id.trim())).filter(Boolean).join(" and ")
+    return `<li><a href="${siteUrl}/events/${esc(e.slug)}">${esc(e.title)}</a>: ${esc(when(e.date))}${e.location ? `, ${esc(e.location)}` : ""}${hosts ? `. Hosted by ${esc(hosts)}` : ""}</li>`
+  })
+  return `<section class="page-shell py-12"><h2>Upcoming tech events in San Antonio</h2><ul>${items.join("")}</ul></section>`
+}
+
+/**
  * No `revalidate`. It was set to an hour purely to keep the featured band's
  * call-for-speakers countdown accurate; with that line removed nothing this
  * page renders on the server expires — the event list, the search and the
@@ -86,7 +108,8 @@ export const metadata: Metadata = {
  * real number too.
  */
 export default async function EventsPage() {
-  const [communityCount, events] = await Promise.all([listCommunities().then((c) => c.length), listPublishedEvents()])
+  const [communities, events] = await Promise.all([listCommunities(), listPublishedEvents()])
+  const communityCount = communities.length
   // every upcoming event, as links in the HTML (see eventItemList): the list below is drawn in the browser
   const coming = upcoming(events)
 
@@ -99,7 +122,7 @@ export default async function EventsPage() {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
             name: "Tech Events & Meetups in San Antonio",
-            description: "Find upcoming tech events, developer meetups, coding workshops, hackathons, and networking events in San Antonio.",
+            description: DESCRIPTION,
             url: `${siteUrl}/events`,
             isPartOf: {
               "@type": "WebSite",
@@ -157,6 +180,7 @@ export default async function EventsPage() {
             couldn't act on. The conferences are on the homepage, Building Together and in the footer, and an
             upcoming one appears on this calendar as an event, or in the featured slot above. */}
       </main>
+      {coming.length > 0 && <noscript dangerouslySetInnerHTML={{ __html: plainList(coming, new Map(communities.map((c) => [c.id, c.name]))) }} />}
     </>
   )
 }

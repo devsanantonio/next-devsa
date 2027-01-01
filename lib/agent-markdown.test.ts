@@ -40,6 +40,11 @@ describe('notFoundMarkdown', () => {
 });
 
 describe('htmlToMarkdown', () => {
+  it('closes a gap before punctuation, but keeps the space before .NET', () => {
+    const md = htmlToMarkdown('<main><p>What’s New in .NET 11 <b>today</b> , at noon .</p></main>', 'https://www.devsa.community/');
+    expect(md).toContain('What’s New in .NET 11 today, at noon.');
+  });
+
   const html = `<html><head><title>About DEVSA | DEVSA</title><meta name="description" content="Community &amp; builders."/></head>
   <body><nav><a href="/x">Nav link</a></nav><main><h1>Community infrastructure</h1><script>ignore()</script>
   <p>One channel for <a href="/events">the calendar</a>.</p><ul><li>Groups</li><li>Partners</li></ul>

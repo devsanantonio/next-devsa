@@ -75,7 +75,7 @@ const decode = (s: string) =>
 const text = (s: string) =>
   decode(s.replace(/<br\s*\/?>|<\/(span|div|p|li|dt|dd)>/gi, " ").replace(/<[^>]+>/g, ""))
     .replace(/\s+/g, " ")
-    .replace(/\s+([.,:;!?])/g, "$1")
+    .replace(/\s+([.,:;!?])(?![A-Za-z0-9])/g, "$1")
     .trim()
 
 /**
