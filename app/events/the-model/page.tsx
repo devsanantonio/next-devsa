@@ -5,19 +5,22 @@ import { ConferenceLineup } from "@/components/events/conference-sections"
 import { theModelSummary } from "@/components/the-model/2026/facts"
 import { TheModelRoom } from "@/components/the-model/2026/room"
 import { getConference } from "@/data/conferences"
-import { MODEL_INK, MODEL_LAVENDER, THE_MODEL } from "@/data/the-model/2026"
+import { MODEL_INK, MODEL_LAVENDER, MODEL_NEXT, THE_MODEL } from "@/data/the-model/2026"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
 export const metadata: Metadata = {
-  title: "The Model — Creators, Founders and Builders",
-  // The hero's line (THE_MODEL.tagline), plus where. The OG and Twitter descriptions, the share card and the
-  // structured data in layout.tsx all say the same thing (December 2026).
-  description: `${THE_MODEL.tagline.setup} ${THE_MODEL.tagline.turn} Held at Geekdom in San Antonio.`,
+  // What it is and where (January 2027), as More Human Than Human's says: "The Model" is two common words, so the title
+  // has to carry AI, conference and San Antonio. The description is the hero's line (THE_MODEL.tagline) cut to what Google
+  // shows; the OG and Twitter descriptions, the share card and the structured data in layout.tsx keep it whole.
+  title: "The Model: AI Conference for Creators in San Antonio",
+  description:
+    "DEVSA's AI conference in San Antonio for creators, founders and builders, showing what they've made with AI. The second edition is coming in spring 2027.",
+  keywords: ["The Model conference", "The Model DEVSA", "AI conference San Antonio", "AI conference for creators", "AI for creatives", "AI storytelling", "creator economy San Antonio", "generative AI conference Texas", "DEVSA"],
   alternates: { canonical: "/events/the-model" },
   openGraph: {
     title: "The Model — A DEVSA Conference",
-    description: `${THE_MODEL.tagline.setup} ${THE_MODEL.tagline.turn}`,
+    description: `${THE_MODEL.tagline.setup} ${THE_MODEL.tagline.turn} ${MODEL_NEXT}`,
     url: `${siteUrl}/events/the-model`,
     siteName: "DEVSA",
     type: "website",
@@ -34,7 +37,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "The Model — A DEVSA Conference",
-    description: `${THE_MODEL.tagline.setup} ${THE_MODEL.tagline.turn}`,
+    description: `${THE_MODEL.tagline.setup} ${THE_MODEL.tagline.turn} ${MODEL_NEXT}`,
     images: [`${siteUrl}/api/og/the-model`],
     creator: "@devsatx",
     site: "@devsatx",

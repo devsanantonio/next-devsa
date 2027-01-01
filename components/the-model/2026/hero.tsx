@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
-import { MODEL_INK, MODEL_LAVENDER, MODEL_ORGANIZERS } from "@/data/the-model/2026"
+import { MODEL_INK, MODEL_LAVENDER, MODEL_NEXT, MODEL_ORGANIZERS } from "@/data/the-model/2026"
 import { ModelLabel, ModelWordmark } from "@/components/brand/the-model"
 import { ClaudeMascotField, ClaudeMascotRow } from "./claude-mascots"
 
@@ -96,6 +96,7 @@ export function TheModelHero() {
             afternoon of people showing what they&apos;ve made with AI: the work
             itself, on screen, not slides about it.
           </p>
+          <p className="mt-5 text-pretty text-lg font-semibold leading-relaxed text-white md:text-xl">{MODEL_NEXT}</p>
 
           {/* The coalition, as marks. Access Granted and PySanAntonio have both
               carried their organizers as logos all along; this page was the one
@@ -105,13 +106,10 @@ export function TheModelHero() {
             {/* By edition: these are the partners who helped power the first one.
                 The Model isn't theirs alone, and the next edition is open to others. */}
             <ModelLabel>First edition, powered by</ModelLabel>
-            <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <ul className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-5">
               {MODEL_ORGANIZERS.map((org) => (
-                <Link
-                  key={org.name}
-                  href={org.href}
-                  className="opacity-80 transition-opacity duration-200 hover:opacity-100"
-                >
+                <li key={org.name}>
+                <Link href={org.href} className="block opacity-80 transition-opacity duration-200 hover:opacity-100">
                   <Image
                     src={org.logo}
                     alt={org.name}
@@ -121,8 +119,9 @@ export function TheModelHero() {
                     className={`${org.heightClass} w-auto object-contain`}
                   />
                 </Link>
+                </li>
               ))}
-            </div>
+            </ul>
             {/* The single action, a button as on the other conference heroes (December 2026). */}
             <Link
               href="/buildingtogether#get-involved"

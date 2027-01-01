@@ -52,6 +52,12 @@ export const THE_MODEL = {
 } as const
 
 /**
+ * The next edition (Jesse, January 1, 2027): "spring 2027" until the day is set, and downtown rather than a room, as More
+ * Human Than Human's MH_NEXT says it. Once there is a date, say it here and give the structured data a real 2027 Event.
+ */
+export const MODEL_NEXT = "The second edition is coming in spring 2027, in downtown San Antonio."
+
+/**
  * The selection lavender, sampled from the artwork rather than chosen beside
  * it — it is the single most common ink in the hero image.
  *
