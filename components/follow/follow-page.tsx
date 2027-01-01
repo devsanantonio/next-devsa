@@ -121,7 +121,7 @@ export function FollowPage() {
             href="/fm"
             name="DEVSA FM"
             handle="devsa.community/fm"
-            note="Lofi over San Antonio scenes, live on YouTube"
+            note="Music over an animated San Antonio, on YouTube"
             icon={<Radio className="h-6 w-6" />}
             tilt={1.1}
             external={false}

@@ -7,6 +7,10 @@
  * falls back to the latest stream: it never said which you'd get, and the first edition was unreachable from the
  * page. Every link now names an edition.
  *
+ * Every edition has its own songs and its own look (Jesse, December 31, 2026): the first two drew downtown in ASCII
+ * with Tejano lofi, the third is five illustrated worlds. So words about DEVSA FM as a whole never name a style; an
+ * edition's own entry does.
+ *
  * Add an edition: one entry at the top, a 1280x720 thumbnail in public/fm/editions/ (YouTube's own, saved as
  * WebP), its premiere time and length from YouTube. `featureUntil` makes a seasonal edition lead until a date
  * and then step aside for the next one down.
@@ -46,11 +50,17 @@ export interface FmEdition {
  */
 export interface FmScene {
   video: string
+  /** Sharper or lighter cuts of the same loop, best first; the browser plays the first it can, else `video`. */
+  sources?: { src: string; type: string; media?: string }[]
   poster: string
   /** For screen readers, and the place it shows. */
   label: string
   /** Shows until this instant (exclusive), then the edition's next scene does. */
   until?: string
+  /** Fills the hero edge to edge, behind the words, instead of sitting beside them. Its left side must stay calm. */
+  wide?: boolean
+  /** Seconds into the loop to open on. */
+  start?: number
   /** A line for the hero's hook while this scene shows, when it's seasonal; the evergreen edition has none. */
   season?: string
   /** The track this scene is synced to on the stream, when its audio is on the site (public/fm/audio/): the hero's
@@ -61,15 +71,47 @@ export interface FmScene {
 /** Newest first. */
 export const FM_EDITIONS: FmEdition[] = [
   {
+    key: "dream",
+    name: "A dream in San Antonio",
+    youtubeId: "KSFbdVgFpkA",
+    premiered: "2026-12-31T23:33:41Z",
+    seconds: 9170,
+    thumbnail: "/fm/editions/dream.webp",
+    summary: "San Antonio the way you'd dream it: ten songs from Casa Rosa over five animated worlds, from a night boat on the River Walk to the aquifer, lit from inside.",
+    scenes: [
+      {
+        // The edition's opening scene, reframed for the page without its terminal and footer: a 40 s seamless loop,
+        // slowed to 0.4 of the video's speed (at full speed it raced behind the words). Drawn at 2560x1440, then cut to
+        // 1920 in AV1, and in HEVC for Safari on Macs without AV1; phones get 1280. Made by site-hero.cjs, kept with the
+        // edition's working files.
+        sources: [
+          { src: "/fm/scenes/ribbons-dream.av1.mp4", type: 'video/mp4; codecs="av01.0.08M.10"', media: "(min-width: 768px)" },
+          { src: "/fm/scenes/ribbons-dream.hevc.mp4", type: 'video/mp4; codecs="hvc1.2.4.L120.B0"', media: "(min-width: 768px)" },
+          { src: "/fm/scenes/ribbons-dream-small.av1.mp4", type: 'video/mp4; codecs="av01.0.05M.10"' },
+        ],
+        video: "/fm/scenes/ribbons-dream.mp4",
+        poster: "/fm/scenes/ribbons-dream.webp",
+        label: "Ribbons of pink, gold and teal light sweep across a night sky, with neon flowers blooming off them and a butterfly made of light",
+        wide: true,
+        start: 0,
+      },
+    ],
+    places: [
+      "Ribbons in bloom",
+      "The river ride",
+      "The folk-art garden",
+      "The climb",
+      "The aquifer",
+    ],
+    music: { credit: "Music by Casa Rosa" },
+  },
+  {
     key: "christmas",
     name: "Christmas in San Antonio",
     youtubeId: "xv0-cxHvQJQ",
     premiered: "2026-12-02T18:46:06Z",
     seconds: 8999,
     thumbnail: "/fm/editions/christmas.webp",
-    // Leads through January: the edition opens on the DEVSA TV episode 1 desk's tree and closes on episode 2's New
-    // Year desk, and the hero follows the episodes, the tree in December and the fireworks in January.
-    featureUntil: "2027-02-01T06:00:00Z", // midnight on February 1, Central
     summary: "La Villita, the Rand, San Fernando and the rest of downtown at Christmas, in ASCII, with Tejano Christmas lofi.",
     scenes: [
       {

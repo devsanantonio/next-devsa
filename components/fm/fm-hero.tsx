@@ -17,6 +17,10 @@ import { fmWatchUrl, type FmEdition, type FmScene } from "@/lib/devsa-fm"
  * and its edges fade into the page, so it reads as a picture set into the page rather than a framed video. It was
  * a full-width background behind the words first; that put the words over the scene and never lined them up.
  *
+ * A `wide` scene (A dream in San Antonio's ribbons, December 31, 2026) fills the hero instead, as on that edition's
+ * thumbnail: its left side is calm, a veil keeps the words readable, and it fades into the page at the foot. On
+ * phones it sits under the words, full width.
+ *
  * When a scene's own track is on the site (scene.audio), pressing the radio plays it over the scene: music, no
  * video player. An embedded YouTube player was tried and taken out; the hero keeps the scene. The audio is
  * preload="none", so it loads only on press.
@@ -43,6 +47,8 @@ const secondary =
 // melt into the page with no edge showing, and the subject (the tree's trunk, the barge) keeps its foot
 const fade = "linear-gradient(to right, transparent 0%, #000 20%, #000 80%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 12%, #000 92%, transparent 100%)"
 
+const wideFade = "linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%)"
+
 export function FmHero({ edition, scene: shown, children }: { edition: FmEdition; scene: FmScene; children: React.ReactNode }) {
   const video = useRef<HTMLVideoElement>(null)
   const audio = useRef<HTMLAudioElement>(null)
@@ -61,6 +67,23 @@ export function FmHero({ edition, scene: shown, children }: { edition: FmEdition
     else { a.pause(); setPlaying(false) }
     track("fm_sound", { on, edition: edition.key })
   }
+
+  const clip = (className: string) => (
+    <video
+      ref={video}
+      className={className}
+      poster={shown.poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={shown.label}
+    >
+      {[...(shown.sources ?? []), { src: shown.video, type: "video/mp4", media: undefined }].map((s) => (
+        <source key={s.src} src={`${s.src}#t=${shown.start ?? START_AT}`} type={s.type} media={s.media} />
+      ))}
+    </video>
+  )
 
   return (
     <section className="relative isolate overflow-hidden bg-[#0a0a0a]" data-bg-type="dark">
@@ -124,23 +147,26 @@ export function FmHero({ edition, scene: shown, children }: { edition: FmEdition
         </div>
 
         {/* right: the scene, cropped 4:3 around its subject, its edges faded into the page */}
-        <div
-          className="relative aspect-4/3 w-full"
-          style={{ maskImage: fade, maskComposite: "intersect", WebkitMaskImage: fade, WebkitMaskComposite: "source-in" }}
-        >
-          <video
-            ref={video}
-            className="absolute inset-0 h-full w-full object-cover"
-            src={`${shown.video}#t=${START_AT}`}
-            poster={shown.poster}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label={shown.label}
-          />
-        </div>
+        {!shown.wide && (
+          <div
+            className="relative aspect-4/3 w-full"
+            style={{ maskImage: fade, maskComposite: "intersect", WebkitMaskImage: fade, WebkitMaskComposite: "source-in" }}
+          >
+            {clip("absolute inset-0 h-full w-full object-cover")}
+          </div>
+        )}
       </div>
+
+      {/* a wide scene: behind the words from lg, under them on phones */}
+      {shown.wide && (
+        <div
+          className="relative aspect-4/3 w-full lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto"
+          style={{ maskImage: wideFade, WebkitMaskImage: wideFade }}
+        >
+          {clip("absolute inset-0 h-full w-full object-cover object-right-top")}
+          <div aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-[#0a0a0a] via-[#0a0a0a]/75 via-40% to-transparent to-65% lg:block" />
+        </div>
+      )}
     </section>
   )
 }

@@ -38,7 +38,7 @@ DEVSA's work is the rooms: getting the people who build San Antonio tech into th
 
 **DEVSA TV (`/tv`).** DEVSA's show on TVSA, San Antonio's public access channel, on air since December 3, 2026: Wednesdays at 11:30 AM and Thursdays at 7:30 PM Central on Spectrum 20, Grande 19 and AT&T 99, then on [DEVSA's YouTube](https://www.youtube.com/@devsatx). Each episode pairs a community spotlight with a featured talk. The schedule and episodes live in one file, [lib/devsa-tv.ts](lib/devsa-tv.ts), which the page, its metadata and its JSON-LD all read.
 
-**DEVSA FM (`/fm`).** DEVSA's lofi livestream on YouTube: downtown San Antonio at night, drawn in ASCII, with Tejano lofi. The scenes are open source in [devsa-fm](https://github.com/devsanantonio/devsa-fm), and anyone can draw one and open a pull request.
+**DEVSA FM (`/fm`).** Music over an animated San Antonio, in editions on YouTube, each with its own songs and look (`lib/devsa-fm.ts`). The first two editions' ASCII scenes are open source in [devsa-fm](https://github.com/devsanantonio/devsa-fm), and anyone can draw one and open a pull request.
 
 **Also in here:**
 

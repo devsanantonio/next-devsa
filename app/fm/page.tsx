@@ -9,10 +9,10 @@ import { FM_EDITIONS, featuredEdition, editionScene, fmWatchUrl, fmLength, fmIso
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community"
 
-const TITLE = "DEVSA FM — Lofi Beats, ASCII Streets"
+const TITLE = "DEVSA FM — Music for Whatever You're Building"
 // Under ~155 characters, so search results show all of it.
 const DESCRIPTION =
-  "DEVSA FM: Tejano lofi over downtown San Antonio drawn in text, in editions of two and a half hours on YouTube. Open source; anyone can build a scene."
+  "DEVSA FM: music to focus, study and build to, over an animated San Antonio. Each edition runs about two and a half hours on YouTube."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
         url: `${siteUrl}/api/og/fm`,
         width: 1200,
         height: 630,
-        alt: "The DEVSA FM radio sticker, notes rising off its antenna, beside the DEVSA mark, under the headline: Lofi beats, ASCII streets",
+        alt: "The DEVSA FM radio sticker, notes rising off its antenna, beside the DEVSA mark, under the headline: Music for whatever you're building",
         type: "image/png",
       },
     ],
@@ -56,15 +56,17 @@ export const metadata: Metadata = {
  *                 list like the editions' scenes), and the starter's render loop as the proof that a scene is one
  *                 small HTML file
  *
- * The title is the line, "Lofi beats, ASCII streets": the music and the picture. (The name above it, "DEVSA FM.",
- * was tried and taken out.) The hook names DEVSA FM and says what it is, who it's for, how long an edition runs and that it's open source. A seasonal line in
+ * The title is the hook, "Music for whatever you're building", the same words as the editions' YouTube titles (December
+ * 31, 2026). It was "Lofi beats, ASCII streets", which named the first two editions' sound and look; the third has
+ * neither, and every edition from here on has its own, so the page describes the show and each edition itself. (The name above it, "DEVSA FM.",
+ * was tried and taken out.) The hook names DEVSA FM and says what it is, who it's for and how long an edition runs. A seasonal line in
  * the hook ("Through December: the Christmas tree…") was tried and taken out: it captioned the picture beside it.
  * An earlier "Tejano lofi, in ASCII" put the sound and the picture in one phrase and said neither. The radio was
  * tried as the hero's centrepiece and works better small; the scene carries the hero.
  *
  * DEVSA FM is not always on: each edition premieres live once, runs about two and a half hours, and stays up to
  * play anytime. So nothing here says "livestream" or links to youtube.com/@devsatx/live; every link names an
- * edition. The music is Patrick Robinson's, from the DEVSA community, credited beside the radio.
+ * edition. The leading edition's music is credited beside the radio.
  *
  * Vercel Analytics: fm_youtube (edition, and from hero or editions), fm_sound (on), fm_build (from hero or
  * build), fm_issue (issue).
@@ -129,7 +131,7 @@ export default function FmPage() {
               "@type": "CreativeWork",
               name: "DEVSA FM",
               description:
-                "Editions of downtown San Antonio drawn in ASCII characters, with Tejano lofi, for the city's learners and builders. Each premieres on YouTube and stays up to play anytime.",
+                "Music over an animated San Antonio, for the city's learners and builders. Each edition has its own songs and its own look, premieres on YouTube and stays up to play anytime.",
               creator: { "@type": "Organization", name: "DEVSA", url: siteUrl },
               inLanguage: "en-US",
               sameAs: [YOUTUBE, REPO],
@@ -160,13 +162,12 @@ export default function FmPage() {
       <main className="min-h-screen bg-[#0a0a0a] text-white">
         <FmHero edition={now} scene={scene}>
           <h1 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-5xl lg:text-6xl xl:text-7xl">
-            Lofi Beats,{" "}
-            <span className="font-serif font-normal text-white/70">ASCII Streets</span>.
+            Music for Whatever{" "}
+            <span className="font-serif font-normal text-white/70">You&apos;re Building</span>.
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-white/75">
-            DEVSA FM is music for San Antonio&apos;s learners and builders, set to downtown drawn entirely in text
-            characters. Each edition runs two and a half hours on YouTube, and it&apos;s open source: anyone can draw the
-            next scene.
+            DEVSA FM pairs music with an animated San Antonio, for the city&apos;s learners and builders. Each edition has
+            its own songs and its own look, and runs about two and a half hours on YouTube.
           </p>
         </FmHero>
 
@@ -181,7 +182,7 @@ export default function FmPage() {
               <span className="font-serif font-normal text-white/70">Press Play</span>.
             </h2>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-              Each one premiered live once and stays up on YouTube: two and a half hours, every scene set to its own song.
+              Each one premiered live once and stays up on YouTube: about two and a half hours, every scene set to its own song.
             </p>
 
             <ol className="mt-12 divide-y divide-neutral-900 border-y border-neutral-900 md:mt-16">
@@ -246,8 +247,8 @@ export default function FmPage() {
             things: the pitch (the places waiting to be drawn folded into it as one linked sentence), two buttons (the
             repo, the contributing guide), and on the right the starter's render loop, the proof that a scene is one
             small HTML file. The radio sits above the title, as on the hero and the thumbnails. A numbered list of the
-            places, and the radio perched on the code card, made it too busy. Title: "Your street, next edition.", the
-            answer to the hero's "Lofi beats, ASCII streets." */}
+            places, and the radio perched on the code card, made it too busy. Title: "Your street, in ASCII.": the
+            repo holds the ASCII scenes of the first two editions, not every edition's, so this section says so. */}
         <section id="build" className="scroll-mt-24 border-t border-neutral-900 py-16 md:py-24" data-bg-type="dark">
           <div className="page-shell grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-12">
             <div className="max-w-xl">
@@ -257,11 +258,11 @@ export default function FmPage() {
               </div>
               <h2 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-5xl lg:text-6xl xl:text-7xl">
                 Your Street,{" "}
-                <span className="font-serif font-normal text-white/70">Next Edition</span>.
+                <span className="font-serif font-normal text-white/70">in ASCII</span>.
               </h2>
               <p className="mt-6 text-lg leading-relaxed text-white/75">
-                DEVSA FM is open source, and every scene is one HTML file. Draw a place you know, open a pull request, and it
-                can air in the next edition with your name in the credits.{" "}
+                The scenes that draw downtown in text characters are open source, each one a single HTML file. Draw a place
+                you know, open a pull request, and it can air in a future ASCII edition with your name in the credits.{" "}
                 <FmLink
                   event="fm_build"
                   props={{ from: "places" }}

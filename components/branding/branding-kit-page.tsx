@@ -459,7 +459,7 @@ export function BrandingKitPage() {
             </div>
           </div>
 
-          {/* DEVSA FM: DEVSA's Tejano lofi editions. The >FM radio in color, and its one-color alt cut, the way the
+          {/* DEVSA FM: music over an animated San Antonio, in editions. The >FM radio in color, and its one-color alt cut, the way the
               DEVSA mark has its alt logo. The scenes are MIT; the marks are DEVSA&apos;s (the repo&apos;s ASSETS.md). */}
           <div className="border border-neutral-800/50 rounded-2xl overflow-hidden">
             <div className="bg-neutral-900 px-6 py-8 border-b border-neutral-800/50 min-h-32 flex items-center gap-8">
@@ -470,7 +470,7 @@ export function BrandingKitPage() {
               <ul className="text-xs text-neutral-400 space-y-2 leading-relaxed mb-4">
                 <li className="flex items-start gap-2">
                   <span className="text-neutral-500 mt-0.5">—</span>
-                  DEVSA&apos;s Tejano lofi editions, on YouTube. Music by Patrick Robinson, made with Suno
+                  Music over an animated San Antonio, in editions on YouTube, each with its own songs and its own look
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-neutral-500 mt-0.5">—</span>
@@ -478,7 +478,7 @@ export function BrandingKitPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-neutral-500 mt-0.5">—</span>
-                  Use the alt, in one color, beside color: over a scene, a photo or a partner&apos;s palette. The scenes are MIT; the marks are not
+                  Use the alt, in one color, beside color: over a scene, a photo or a partner&apos;s palette. The ASCII scenes are MIT; the marks are not
                 </li>
               </ul>
               <div className="flex flex-wrap gap-4">
