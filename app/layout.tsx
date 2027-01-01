@@ -245,7 +245,7 @@ export default async function RootLayout({
               // Incorporated March 2024 (it started as a Discord server in
               // September 2023). This said "2020", which was never true.
               foundingDate: "2024-03",
-              nonprofitStatus: "Nonprofit501c3",
+              nonprofitStatus: "https://schema.org/Nonprofit501c3",
               taxID: "99-2066455",
               areaServed: {
                 "@type": "City",

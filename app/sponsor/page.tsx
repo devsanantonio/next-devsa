@@ -61,7 +61,7 @@ export default async function Page() {
       groupCount={communities.length}
       stack={stack}
       since2024={record?.since2024 ?? "600+"}
-      thisYear={record?.thisYear ?? null}
+      in2026={record?.in2026 ?? null}
       ownEvents={own ?? 40}
       discord={discord}
       commitByOpen={commitByOpen()}

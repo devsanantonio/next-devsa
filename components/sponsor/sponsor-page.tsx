@@ -35,7 +35,7 @@ type Props = {
   groupCount: number
   stack: { label: string; short: string; groups: string[] }[]
   since2024: string
-  thisYear: number | null
+  in2026: number | null
   ownEvents: number
   discord: number
   /** Whether the January 31, 2027 commit-by date is still ahead (app/sponsor/page.tsx works it out). */
@@ -361,7 +361,7 @@ function listJoin(xs: string[]): string {
 const INSTAGRAM = 1010
 const LINKEDIN = 755
 
-export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents, discord, commitByOpen }: Props) {
+export function SponsorPage({ groupCount, stack, since2024, in2026, ownEvents, discord, commitByOpen }: Props) {
   const reduce = useReducedMotion()
   const since = parseInt(since2024.replace(/\D/g, ""), 10) || 600
   // The hero's third stat is everyone DEVSA reaches, not one platform (Dec 14): Discord (live) + Instagram + LinkedIn.
@@ -562,7 +562,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
             <div className="mt-24 max-w-4xl border-t border-white/25 pt-8">
               <p className="text-sm font-medium uppercase tracking-[0.15em] text-white/70">The record, by year</p>
               <p className="mt-4 text-lg leading-relaxed text-white/80 md:text-xl">
-                <b className="font-black text-white">214</b> events on the shared calendar in 2024, <b className="font-black text-white">204</b> in 2025 and <b className="font-black text-white">{(thisYear ?? 190).toLocaleString("en-US")}+</b> so far in 2026, with <b className="font-black text-white">{ownEvents}</b> of DEVSA&rsquo;s own since April 2024. The calendar grew from about ten tech groups to {groupCount}. <b className="font-black text-white">{discord.toLocaleString("en-US")}</b> on Discord, <b className="font-black text-white">{INSTAGRAM.toLocaleString("en-US")}</b> on Instagram, <b className="font-black text-white">{LINKEDIN.toLocaleString("en-US")}</b> on LinkedIn, <b className="font-semibold text-white">DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b className="font-semibold text-white">DEVSA FM</b> on YouTube.
+                <b className="font-black text-white">214</b> events on the shared calendar in 2024, <b className="font-black text-white">204</b> in 2025 and <b className="font-black text-white">{(in2026 ?? 190).toLocaleString("en-US")}+</b> in 2026, with <b className="font-black text-white">{ownEvents}</b> of DEVSA&rsquo;s own since April 2024. The calendar grew from about ten tech groups to {groupCount}. <b className="font-black text-white">{discord.toLocaleString("en-US")}</b> on Discord, <b className="font-black text-white">{INSTAGRAM.toLocaleString("en-US")}</b> on Instagram, <b className="font-black text-white">{LINKEDIN.toLocaleString("en-US")}</b> on LinkedIn, <b className="font-semibold text-white">DEVSA TV</b> airing on TVSA Wednesdays at 11:30 AM and Thursdays at 7:30 PM, and <b className="font-semibold text-white">DEVSA FM</b> on YouTube.
               </p>
               <p className="mt-4 text-sm text-white/60">How we counted: Luma 2024&ndash;25, devsa.community 2026. Discord live; Instagram and LinkedIn as of Dec 9, 2026.</p>
             </div>
@@ -608,7 +608,7 @@ export function SponsorPage({ groupCount, stack, since2024, thisYear, ownEvents,
               <div className="flex flex-col gap-6 p-6 md:flex-row md:items-center md:gap-8 md:p-8">
                 <Image src="/dreamtech/dwsa27-15-connections-reverse.png" alt="DreamWeek San Antonio 2027, 15 years of connections" width={1200} height={542} className="h-14 w-auto flex-none self-start md:h-20 md:self-auto" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-[#fbb731]">Before the four &middot; Jan 19&ndash;29, 2027</p>
+                  <p className="text-sm font-medium text-[#fbb731]">Before the four &middot; Jan 16&ndash;29, 2027</p>
                   <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] md:text-3xl">
                     DreamTech, <span className="font-serif font-normal text-[#c7ccdb]">DreamWeek San Antonio&rsquo;s tech category</span>.
                   </p>

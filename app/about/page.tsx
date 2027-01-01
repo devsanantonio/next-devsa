@@ -10,6 +10,7 @@ import { AboutDiscord } from "@/components/about/about-discord"
 import { WhatDevsaDoes } from "@/components/about/what-devsa-does"
 import { FounderQuote } from "@/components/about/founder-quote"
 import { AboutClose } from "@/components/about/about-close"
+import { boardMembers, type BoardMember } from "@/data/board"
 import { listCommunities } from "@/lib/communities"
 import { listPartners } from "@/lib/partners"
 import { calendarRecord } from "@/lib/calendar-record"
@@ -23,9 +24,17 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.devsa.community
 const SHORT =
   "Community infrastructure for San Antonio's learners and builders: the calendar, the directory, DEVSA TV and four conferences a year. A 501(c)(3) since 2024."
 
+// What search shows (January 2027), for someone asking what DEVSA is or who runs it: a nonprofit, what it does, and that
+// the board and the IRS record are here. SHORT, in the page's own words, stays on the share card. The title is absolute,
+// so the layout's template doesn't add DEVSA a second time.
+const SEARCH_TITLE = "About DEVSA: Nonprofit Connecting San Antonio's Tech Groups"
+const SEARCH_DESCRIPTION =
+  "DEVSA is the 501(c)(3) nonprofit connecting San Antonio's learners and builders with its tech groups. Read the story, meet the board and check the record."
+
 export const metadata: Metadata = {
-  title: "About DEVSA — For San Antonio's Learners and Builders",
-  description: SHORT,
+  title: { absolute: SEARCH_TITLE },
+  description: SEARCH_DESCRIPTION,
+  keywords: ["DEVSA", "about DEVSA", "DEVSA San Antonio", "who runs DEVSA", "DEVSA founder", "Jesse Hernandez DEVSA", "DEVSA board", "DEVSA nonprofit", "DEVSA 501(c)(3)", "EIN 99-2066455", "tech nonprofit San Antonio", "San Antonio tech Discord"],
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About DEVSA — For San Antonio's Learners and Builders",
@@ -52,6 +61,8 @@ export const metadata: Metadata = {
     site: "@devsatx",
   },
 }
+
+const person = (m: BoardMember) => ({ "@type": "Person", name: m.name, jobTitle: m.role, image: m.image, ...(m.linkedin && { sameAs: [m.linkedin] }) })
 
 /**
  * The page the site did not have.
@@ -88,17 +99,19 @@ export default async function AboutPage() {
             name: "About DEVSA",
             url: `${siteUrl}/about`,
             description: SHORT,
+            // The organization with who runs it, from data/board.ts, and what a funder's tool checks. The Organization in
+            // app/layout.tsx has the rest.
             mainEntity: {
-              "@type": "Organization",
+              "@type": "NGO",
               name: "DEVSA",
+              legalName: "DEVSA",
               foundingDate: "2024-03",
-              nonprofitStatus: "501(c)(3)",
+              foundingLocation: { "@type": "City", name: "San Antonio, Texas" },
+              nonprofitStatus: "https://schema.org/Nonprofit501c3",
+              taxID: "99-2066455",
               url: siteUrl,
-              founder: {
-                "@type": "Person",
-                name: "Jesse Hernandez",
-                jobTitle: "Founder & Executive Director",
-              },
+              founder: person(boardMembers[0]),
+              member: boardMembers.map(person),
             },
           }),
         }}
