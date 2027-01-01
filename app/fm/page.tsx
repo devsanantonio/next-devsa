@@ -97,24 +97,19 @@ const PLACES: [number, string][] = [
 ]
 
 /**
- * The starter scene's render loop, abridged from devsa-fm's scene/starter.html (same names, same order). Each
- * line is [code, comment]; keep it in step with the starter if that changes.
+ * The open starter's render loop, abridged from devsa-fm's scene/starter-color.html (same names, same order). Each line is
+ * [code, comment]; keep it in step with the starter if that changes. It showed the ASCII starter until January 2027, when
+ * the repo opened to any style.
  */
 const CODE: [string, string?][] = [
-  ["function paint(t) {", "1. the place, in grays"],
-  ["  g.fillStyle = fm.gray(.02)", "the night"],
-  ["  g.fillRect(0, 0, W, H)"],
-  ["  g.fillStyle = fm.gray(.12)", "downtown, dim"],
-  ["  g.fillRect(380, 400, 160, 420)"],
+  ["function render(t) {", "one frame, for second t"],
+  ["  sky()"],
+  ["  downtown(t)", "1. San Antonio, your way"],
+  ["  river(t)"],
+  ["  brand.agent(W / 2, 540)", "2. DEVSA in the picture"],
+  ["  brand.footer(t)", "3. the radio and the song"],
   ["}"],
-  [""],
-  ["function render(t) {"],
-  ["  paint(t)"],
-  ["  fm.ascii(\"#0c0c0c\")", "2. every gray, a character"],
-  ["  stringLights(t); agent(t)", "3. color where there's light"],
-  ["  footer(t)"],
-  ["}"],
-  ["fm.start(render)"],
+  ["fm.start(render, [brand.ready])"],
 ]
 
 
@@ -267,8 +262,8 @@ export default function FmPage() {
             things: the pitch (the places waiting to be drawn folded into it as one linked sentence), two buttons (the
             repo, the contributing guide), and on the right the starter's render loop, the proof that a scene is one
             small HTML file. The radio sits above the title, as on the hero and the thumbnails. A numbered list of the
-            places, and the radio perched on the code card, made it too busy. Title: "Your street, in ASCII.": the
-            repo holds the ASCII scenes of the first two editions, not every edition's, so this section says so. */}
+            places, and the radio perched on the code card, made it too busy. Title: "Your street, your style.": the
+            repo is open to any style since January 2027 (Jesse), with San Antonio as the setting. */}
         <section id="build" className="scroll-mt-24 border-t border-neutral-900 py-16 md:py-24" data-bg-type="dark">
           <div className="page-shell grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-12">
             <div className="max-w-xl">
@@ -278,11 +273,12 @@ export default function FmPage() {
               </div>
               <h2 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-white md:text-5xl lg:text-6xl xl:text-7xl">
                 Your Street,{" "}
-                <span className="font-serif font-normal text-white/70">in ASCII</span>.
+                <span className="font-serif font-normal text-white/70">Your Style</span>.
               </h2>
               <p className="mt-6 text-lg leading-relaxed text-white/75">
-                The scenes that draw downtown in text characters are open source, each one a single HTML file. Draw a place
-                you know, open a pull request, and it can air in a future ASCII edition with your name in the credits.{" "}
+                DEVSA FM is an open canvas. San Antonio is always the setting, and the style is yours: pixels, paper, 3D,
+                ASCII. A scene is one HTML file. Draw a place you know, open a pull request, and it could air in an edition
+                with your name in the footer.{" "}
                 <FmLink
                   event="fm_build"
                   props={{ from: "places" }}
@@ -324,10 +320,10 @@ export default function FmPage() {
               <div className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900">
                 <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3">
                   <a
-                    href={`${REPO}/blob/main/scene/starter.html`}
+                    href={`${REPO}/blob/main/scene/starter-color.html`}
                     className="truncate font-mono text-[12px] text-white/80 underline decoration-white/20 underline-offset-4 hover:decoration-white"
                   >
-                    scene/starter.html
+                    scene/starter-color.html
                   </a>
                   <p className="shrink-0 font-mono text-[11px] uppercase tracking-widest text-white/50">MIT</p>
                 </div>
