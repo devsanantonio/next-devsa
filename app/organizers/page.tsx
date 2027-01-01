@@ -38,9 +38,8 @@ export default function OrganizersPage() {
                 on the words that brought them. It replaced "One platform for everyone building San
                 Antonio", which spoke to everyone on a page that is for organizers and student
                 leaders, in a word ("platform") DEVSA doesn't use for itself. */}
-            <h1 className="font-sans text-4xl font-black leading-[0.95] tracking-[-0.02em] text-balance text-gray-900 md:text-5xl">
-              Your seat is{" "}
-              <span className="font-light italic text-[#ef426f]">open.</span>
+            <h1 className="text-balance font-sans text-4xl font-semibold leading-[0.95] tracking-[-0.03em] text-gray-900 md:text-5xl lg:text-6xl">
+              Your Seat Is <span className="font-serif font-normal text-gray-500">Open</span>.
             </h1>
 
             <p className="max-w-xl text-lg font-light leading-[1.4] text-gray-700 md:text-xl">

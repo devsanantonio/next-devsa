@@ -7,18 +7,21 @@ const title = "Organizer Access"
 const description =
   "Your seat is open. Run a community group or a student org? Organizer access puts it on one calendar, one directory, one audience: post events with co-hosts, keep your group's page current, take RSVPs and open calls for speakers. Free for San Antonio tech communities."
 
+// What search shows (January 2027), in the words someone running a group types. Shares keep "Your seat is open."
+const searchTitle = "List Your Tech Group and Events in San Antonio"
+const searchDescription =
+  "Run a San Antonio tech group or student org? Post events to the community calendar, get a directory page, take RSVPs and find speakers. Free, from DEVSA."
+
 /**
- * noindex, but the share card still matters: this is the link an organizer
- * passes to someone else running a group, so it gets unfurled in Slack and
- * iMessage far more often than it gets crawled.
+ * Open to search since January 2027. It was noindex while it sat in the main nav as "For Organizers", so a group leader
+ * looking for somewhere to list a San Antonio tech event couldn't find the page that does it. Every request is still
+ * reviewed by an admin. The share card matters as much: this is the link one organizer passes to another.
  */
 export const metadata: Metadata = {
-  title,
-  description,
-  robots: {
-    index: false,
-    follow: false,
-  },
+  title: searchTitle,
+  description: searchDescription,
+  keywords: ["list a tech event San Antonio", "San Antonio tech group organizers", "start a tech meetup San Antonio", "San Antonio community calendar submit event", "student org events San Antonio", "tech meetup RSVP", "find speakers San Antonio", "DEVSA"],
+  alternates: { canonical: "/organizers" },
   openGraph: {
     title: `${title} | DEVSA`,
     description,

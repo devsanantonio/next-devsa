@@ -22,7 +22,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: PUBLIC,
-        disallow: ["/api/", "/admin/", "/organizers/", "/slides/"],
+        disallow: ["/api/", "/admin/", "/slides/"],
       },
       {
         userAgent: [
@@ -39,7 +39,7 @@ export default function robots(): MetadataRoute.Robots {
           "Cohere-ai",
         ],
         allow: [...PUBLIC, "/llms.txt", "/llms-full.txt"],
-        disallow: ["/api/", "/admin/", "/organizers/", "/slides/"],
+        disallow: ["/api/", "/admin/", "/slides/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

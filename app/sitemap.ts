@@ -62,6 +62,8 @@ function staticRoutes(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/tv`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/follow`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/fm`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    // Where a group or student org asks to join; open to search since January 2027.
+    { url: `${baseUrl}/organizers`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     // Open calls for speakers change as organizers open and close them.
     { url: `${baseUrl}/give-a-talk`, lastModified: now, changeFrequency: "daily", priority: 0.6 },
   ]
