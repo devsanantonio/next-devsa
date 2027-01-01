@@ -34,6 +34,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The sponsor packet is link-only, like /sponsor (app/sponsor/page.tsx), and a PDF has no meta tag to say so.
+        source: "/sponsor/:file*.pdf",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         // The image proxy serves files as this site, and an SVG opened directly is
         // a document, so its responses run no script at all. Set here, not in the
         // route: a Content-Security-Policy from this file replaces the route's.

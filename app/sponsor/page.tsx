@@ -10,7 +10,7 @@ import { discordMembers } from "@/lib/discord-members"
  *
  * It is sent to sponsors by link (outreach emails, follow-ups), so it carries prices and a commit-by date that
  * the public site does not. Nothing links to it: not the nav, the footer or the sitemap, and its metadata is
- * noindex. It is not in robots.txt's disallow list on purpose, because a crawler that cannot fetch the page
+ * noindex; the PDF says the same in a header (next.config.ts). It is not in robots.txt's disallow list on purpose, because a crawler that cannot fetch the page
  * cannot see its noindex either.
  *
  * Its figures read the live directory and calendar where the site has them (the group count,
@@ -21,11 +21,16 @@ import { discordMembers } from "@/lib/discord-members"
 export const metadata: Metadata = {
   title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
   description: "DEVSA's 2027 sponsorship: four conferences, one a quarter, and the tech groups where San Antonio's learners and builders meet.",
+  // none of the site-wide search keywords: this page isn't for search
+  keywords: null,
   robots: { index: false, follow: false, nocache: true },
   openGraph: {
     title: "Meet San Antonio's Builders · DEVSA 2027 Sponsorship",
     description: "Four conferences a year and one channel for the city's tech groups. DEVSA's 2027 sponsorship.",
-    images: [{ url: "/api/og/sponsor", width: 1200, height: 630 }],
+    url: "/sponsor",
+    siteName: "DEVSA",
+    type: "website",
+    images: [{ url: "/api/og/sponsor", width: 1200, height: 630, alt: "Meet San Antonio's builders: a full room at a DEVSA event. DEVSA's 2027 sponsorship." }],
   },
   // the root layout's twitter card points at the homepage's image, so without this X and some Slack previews kept it
   twitter: {
