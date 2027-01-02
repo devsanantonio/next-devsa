@@ -142,12 +142,20 @@ export function logoOnLight(logo: {
  * wordmark being invisible, but it is worth replacing with whatever Linux SA
  * supplies when asked.
  *
- * Alamo Agents had an entry here for its old gold line art. It came off on
- * 2026-12-08, when the group uploaded a logo with its own dark plate, which
- * reads on any ground; the old substitute would have shown retired artwork.
+ * - Alamo Agents, GRC Engineering Club (2027-01-01): both uploaded logos sit on
+ *   a near-black square, which read as a sticker on the white wall. The square
+ *   is gone; Alamo Agents' white line art is redrawn in its own near-black with
+ *   heavier strokes, so it holds at 48px. GRC is its lettering alone, in its
+ *   orange without the glow: the icons under it were too fine to read at wall
+ *   size. Dark surfaces still show the uploaded files.
+ *
+ * If one of these groups uploads a new logo, remake or remove its entry, or the
+ * light pages will keep showing the old artwork.
  */
 const LIGHT_GROUND_SRC: Array<[string, string]> = [
   ["linux san antonio", "/community-logos/linux-satx-light.webp"],
+  ["alamo agents", "/community-logos/alamo-agents-light.webp"],
+  ["grc engineering club", "/community-logos/grc-engineering-club-light.webp"],
 ]
 
 /**
